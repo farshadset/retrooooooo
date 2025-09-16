@@ -513,6 +513,34 @@
       -webkit-overflow-scrolling: touch;
     }
   }
+  
+  /* اضافه کردن sticky positioning برای دسکتاپ */
+  @media (min-width: 769px) {
+    .sticky-nav {
+      position: sticky;
+      position: -webkit-sticky; /* برای Safari قدیمی */
+      top: 0;
+      z-index: 9999;
+      will-change: transform;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+    }
+    
+    .sticky-nav-backdrop {
+      background-color: hsl(var(--md-background) / 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    
+    /* تنظیم scroll padding برای دسکتاپ */
+    html {
+      scroll-padding-top: 100px;
+    }
+    
+    .category-section {
+      scroll-margin-top: 100px;
+    }
+  }
 }
 
 @layer components {

@@ -1367,11 +1367,11 @@ export function ItemManagement({
                   }
                 }}
               >
-          <Card className="w-96 max-w-[90vw]">
-            <CardHeader>
+          <Card className="w-96 max-w-[90vw] bg-card/95 backdrop-blur-md border border-border shadow-2xl">
+            <CardHeader className="bg-card/95 backdrop-blur-md">
               <CardTitle>ویرایش نوبار</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 bg-card/95 backdrop-blur-md">
               {(() => {
                 const category = localCategories.find(c => c.id === editingCategory)
                 if (!category) return null
@@ -1385,7 +1385,7 @@ export function ItemManagement({
                         type="text"
                         defaultValue={category.name}
                         onChange={(e) => handleUpdateCategory(category.id, { name: e.target.value })}
-                        className="w-full p-3 border border-border rounded-lg"
+                        className="w-full p-3 border border-border rounded-lg bg-background text-foreground"
                         placeholder="نام بخش را وارد کنید..."
                         autoFocus
                       />
@@ -1394,7 +1394,7 @@ export function ItemManagement({
                                               {/* انتخاب آیکون */}
                     <div>
                       <label className="block text-sm font-medium mb-2">انتخاب آیکون</label>
-                            <div className="w-full border border-border rounded-lg p-2">
+                            <div className="w-full border border-border rounded-lg p-2 bg-background">
                               <div className="flex flex-wrap gap-1">
                         {availableIcons.map((iconOption) => (
                           <button
@@ -1419,7 +1419,7 @@ export function ItemManagement({
                       </div>
                     </div>
 
-                    <div className="flex space-x-2 pt-4">
+                    <div className="flex space-x-2 pt-4 bg-card/95 backdrop-blur-md">
                       <Button 
                         onClick={handleSaveCategoryEdit} 
                         className="flex-1"
