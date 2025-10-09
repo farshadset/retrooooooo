@@ -3,6 +3,8 @@ import { Vazirmatn } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { MenuDataProvider } from '@/contexts/MenuDataContext'
+import { IOSNavbarScript } from '@/components/layout/IOSNavbarScript'
+import { IOSDebugConsole } from '@/components/debug/IOSDebugConsole'
 
 
 const vazirmatn = Vazirmatn({ 
@@ -60,13 +62,17 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no, maximum-scale=1" />
         <meta name="theme-color" content="#DC2626" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="format-detection" content="telephone=no" />
+        <meta name="apple-touch-fullscreen" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className={`${vazirmatn.variable} font-body antialiased`}>
+        <IOSNavbarScript />
+        <IOSDebugConsole />
         <ThemeProvider>
           <MenuDataProvider>
             {children}

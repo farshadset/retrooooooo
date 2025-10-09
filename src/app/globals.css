@@ -985,4 +985,65 @@
     z-index: 999999 !important;
     position: relative !important;
   }
+  
+  /* Additional iOS Safari fixes - فقط برای iOS */
+  .ios-safari .sticky-nav {
+    position: fixed !important;
+    top: 0px !important; /* Default: top of screen */
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    contain: layout style paint;
+    transition: all 0.3s ease-in-out !important;
+  }
+  
+  /* وقتی به سربرگ می‌رسد، زیر سربرگ بماند */
+  .ios-safari .sticky-nav.ios-below-header {
+    top: var(--ios-header-height, 0px) !important; /* Below header */
+  }
+  
+  /* وقتی سربرگ از دید خارج شد، بالای سایت بماند */
+  .ios-safari .sticky-nav.ios-scrolled {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+  }
+  
+  .ios-safari .content-section {
+    padding-top: calc(var(--ios-header-height, 0px) + var(--ios-navbar-height, 0px) + 20px) !important;
+  }
+  
+  /* Smooth transitions for iOS */
+  .ios-fixed-nav {
+    transition: all 0.3s ease-in-out !important;
+  }
+  
+  /* iOS-specific scroll behavior - فقط برای iOS Safari */
+  @supports (-webkit-touch-callout: none) {
+    .ios-safari .sticky-nav {
+      position: fixed !important;
+      top: 0px !important; /* Default: top of screen */
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 9999 !important;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      contain: layout style paint;
+      transition: all 0.3s ease-in-out !important;
+    }
+    
+    /* وقتی به سربرگ می‌رسد، زیر سربرگ بماند */
+    .ios-safari .sticky-nav.ios-below-header {
+      top: var(--ios-header-height, 0px) !important; /* Below header */
+    }
+    
+    /* وقتی سربرگ از دید خارج شد، بالای سایت بماند */
+    .ios-safari .sticky-nav.ios-scrolled {
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+    }
+    
+    .ios-safari .content-section {
+      padding-top: calc(var(--ios-header-height, 0px) + var(--ios-navbar-height, 0px) + 20px) !important;
+    }
+  }
 }

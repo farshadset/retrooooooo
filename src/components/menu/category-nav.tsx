@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Category, NavbarStyle } from '@/types/menu'
 import { cn } from '@/lib/utils'
+import { useIOSDetection } from '@/hooks/useIOSDetection'
 import { 
   Coffee,
   Pizza,
@@ -61,27 +62,8 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   const [touchedButton, setTouchedButton] = useState<string | null>(null)
   const [touchStartTime, setTouchStartTime] = useState(0)
   
-  // iOS sticky positioning fallback
-  const [isIOS, setIsIOS] = useState(false)
-
-  // تشخیص iOS و تنظیم fallback برای sticky positioning
-  useEffect(() => {
-    const checkIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    setIsIOS(checkIOS)
-    
-    if (checkIOS && navRef.current) {
-      // برای iOS، از position: fixed استفاده می‌کنیم
-      const nav = navRef.current.parentElement
-      if (nav) {
-        nav.style.position = 'fixed'
-        nav.style.top = '0'
-        nav.style.left = '0'
-        nav.style.right = '0'
-        nav.style.zIndex = '9999'
-      }
-    }
-  }, [])
+  // iOS detection and configuration
+  const iosConfig = useIOSDetection()
 
   // Scroll spy functionality is now handled by useScrollSync hook in the parent component
   // This component only handles click navigation and visual feedback
@@ -169,7 +151,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
         // First try CSS scroll-padding (simple approach)
         const hasScrollPadding = getComputedStyle(document.documentElement).scrollPaddingTop !== 'auto'
         
-        if (hasScrollPadding && !isIOS) {
+        if (hasScrollPadding && !iosConfig.isIOS) {
           // Use CSS scroll-padding for simple cases
           console.log('Using CSS scroll-padding approach')
           categorySection.scrollIntoView({ 
@@ -203,7 +185,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
         }
         
         // Fallback for devices that don't support smooth scrolling
-        if (!hasScrollPadding || isIOS) {
+        if (!hasScrollPadding || iosConfig.isIOS) {
           setTimeout(() => {
             const currentScrollY = window.scrollY
             const expectedPosition = categorySection.offsetTop - (navRef.current?.offsetHeight || 0) - 20
@@ -429,7 +411,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   }
 
   return (
-    <nav className={`sticky-nav sticky-nav-backdrop top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm ${isIOS ? 'ios-fixed-nav' : ''}`}>
+    <nav className={`sticky-nav sticky-nav-backdrop top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm ${iosConfig.needsFixedPositioning ? 'ios-fixed-nav' : ''}`}>
       <div className="mobile-container">
         <div 
           ref={navRef}
