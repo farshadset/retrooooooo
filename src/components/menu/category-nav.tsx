@@ -411,7 +411,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   }
 
   return (
-    <nav className={`sticky-nav sticky-nav-backdrop top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm ${iosConfig.needsFixedPositioning ? 'ios-fixed-nav' : ''}`}>
+    <nav className={`sticky-nav sticky-nav-backdrop z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm ${iosConfig.needsFixedPositioning ? 'ios-fixed-nav' : ''}`}>
       <div className="mobile-container">
         <div 
           ref={navRef}
