@@ -25,32 +25,19 @@ export function IOSNavbarScript() {
 
       const headerHeight = header.offsetHeight
       const navbarHeight = navbar.offsetHeight
-      const safeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)') || '0')
+      const rootStyle = getComputedStyle(document.documentElement)
+      const safeAreaTop =
+        parseInt(rootStyle.getPropertyValue('--safe-area-inset-top') || '0') ||
+        parseInt(rootStyle.getPropertyValue('env(safe-area-inset-top)') || '0') ||
+        0
 
       // Set CSS custom properties
       document.documentElement.style.setProperty('--ios-header-height', `${headerHeight}px`)
       document.documentElement.style.setProperty('--ios-navbar-height', `${navbarHeight}px`)
       document.documentElement.style.setProperty('--ios-safe-area-top', `${safeAreaTop}px`)
-
-      // Apply fixed positioning to navbar - ALWAYS below header on iOS
-      navbar.style.position = 'fixed'
-      navbar.style.top = `${headerHeight}px` // ALWAYS below header
-      navbar.style.left = '0'
-      navbar.style.right = '0'
-      navbar.style.zIndex = '9999'
-      navbar.style.transform = 'translateZ(0)'
-      navbar.style.backfaceVisibility = 'hidden'
-      navbar.style.contain = 'layout style paint'
-      navbar.style.transition = 'all 0.3s ease-in-out'
-
-      // Add padding to content to prevent overlap
-      if (content) {
-        content.style.paddingTop = `calc(${headerHeight}px + ${navbarHeight}px + 20px)`
-      }
-
-      // Add class to body for CSS targeting - فقط برای iOS
-      navbar.classList.add('ios-fixed-nav')
-      document.body.classList.add('ios-safari')
+      
+      // Add class to <html> for CSS targeting - فقط برای iOS
+      document.documentElement.classList.add('is-ios')
       
       console.log('iOS Safari: Navbar positioned below header - NEVER above')
 
@@ -58,35 +45,18 @@ export function IOSNavbarScript() {
         headerHeight,
         navbarHeight,
         safeAreaTop,
-        navbarPosition: navbar.style.position,
-        navbarTop: navbar.style.top
+        navbarPosition: getComputedStyle(navbar).position,
+        navbarTop: getComputedStyle(navbar).top
       })
     }
 
-    // iOS-specific scroll behavior - Navigation ALWAYS stays below header
+    // iOS scroll behavior: only visual shadow toggle, no layout changes
     const handleScroll = () => {
-      // Only apply iOS-specific scroll behavior
       if (!isIOS || !isSafari) return
-
-      const scrollY = window.scrollY
-      const header = document.querySelector('header') as HTMLElement
       const navbar = document.querySelector('.sticky-nav') as HTMLElement
-
-      if (!header || !navbar) return
-
-      const headerHeight = header.offsetHeight
-
-      // Navigation ALWAYS stays below header - no movement above header
-      navbar.style.top = `${headerHeight}px` // ALWAYS below header
-      
-      // Add shadow when scrolling for better visual feedback
-      if (scrollY > 10) {
-        navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
-      } else {
-        navbar.style.boxShadow = 'none'
-      }
-      
-      console.log('iOS: Navbar ALWAYS below header, never above')
+      if (!navbar) return
+      const scrollY = window.scrollY
+      navbar.style.boxShadow = scrollY > 10 ? '0 2px 10px rgba(0,0,0,0.1)' : 'none'
     }
 
     // Apply fixes immediately

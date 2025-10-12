@@ -986,65 +986,61 @@
     position: relative !important;
   }
   
-  /* iOS Safari fixes - Navigation must NEVER go above RETRO header */
-  .ios-safari .sticky-nav {
-    position: fixed !important;
-    top: var(--ios-header-height, 0px) !important; /* ALWAYS below header */
-    left: 0 !important;
-    right: 0 !important;
+  /* iOS fixes driven by .is-ios on <html> - prefer sticky, avoid JS positioning */
+  .is-ios .sticky-nav {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    top: 0 !important;
     z-index: 9999 !important;
     transform: translateZ(0);
     backface-visibility: hidden;
     contain: layout style paint;
-    transition: all 0.3s ease-in-out !important;
+    transition: box-shadow 0.3s ease-in-out !important;
   }
   
-  /* Override any conflicting top positioning for iOS */
-  .ios-safari .sticky-nav.ios-fixed-nav {
-    top: var(--ios-header-height, 0px) !important; /* ALWAYS below header */
+  /* Normalize any legacy fixed class on iOS */
+  .is-ios .sticky-nav.ios-fixed-nav {
+    position: sticky !important;
+    top: 0 !important;
   }
   
-  /* Content section padding to account for header + navbar */
-  .ios-safari .content-section {
-    padding-top: calc(var(--ios-header-height, 0px) + var(--ios-navbar-height, 0px) + 20px) !important;
+  /* Content section padding: header + navbar height if provided, else a safe default */
+  .is-ios .content-section {
+    /* Fallback chain: custom vars -> safe-area -> default */
+    padding-top: calc(
+      var(--ios-header-height, 0px) +
+      var(--ios-navbar-height, 56px) +
+      max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px))
+    ) !important;
   }
   
-  /* iOS-specific padding for desserts section */
-  .ios-safari .desserts-horizontal-section {
-    padding-top: calc(var(--ios-navbar-height, 0px) + 20px) !important;
+  /* iOS-specific padding for desserts section to avoid overlap */
+  .is-ios .desserts-horizontal-section {
+    padding-top: calc(var(--ios-navbar-height, 56px) + max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 12px) !important;
     margin-top: 0 !important;
   }
   
   /* Smooth transitions for iOS */
-  .ios-fixed-nav {
-    transition: all 0.3s ease-in-out !important;
+  .is-ios .sticky-nav {
+    transition: box-shadow 0.3s ease-in-out !important;
   }
   
-  /* iOS-specific scroll behavior - Navigation ALWAYS below header */
+  /* iOS specific engine hint: keep behavior the same via .is-ios */
   @supports (-webkit-touch-callout: none) {
-    .ios-safari .sticky-nav {
-      position: fixed !important;
-      top: var(--ios-header-height, 0px) !important; /* ALWAYS below header */
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 9999 !important;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      contain: layout style paint;
-      transition: all 0.3s ease-in-out !important;
+    .is-ios .sticky-nav {
+      position: sticky !important;
+      position: -webkit-sticky !important;
+      top: 0 !important;
     }
-    
-    .ios-safari .sticky-nav.ios-fixed-nav {
-      top: var(--ios-header-height, 0px) !important; /* ALWAYS below header */
+    .is-ios .content-section {
+      padding-top: calc(
+        var(--ios-header-height, 0px) +
+        var(--ios-navbar-height, 56px) +
+        max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px))
+      ) !important;
     }
-    
-    .ios-safari .content-section {
-      padding-top: calc(var(--ios-header-height, 0px) + var(--ios-navbar-height, 0px) + 20px) !important;
-    }
-    
-    .ios-safari .desserts-horizontal-section {
-      padding-top: calc(var(--ios-navbar-height, 0px) + 20px) !important;
-      margin-top: 0 !important;
+    .is-ios .desserts-horizontal-section {
+      padding-top: calc(var(--ios-navbar-height, 56px) + max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 12px) !important;
     }
   }
 }
