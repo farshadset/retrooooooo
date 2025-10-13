@@ -1093,4 +1093,65 @@
   .is-ios section.desserts-horizontal-section > div {
     padding-top: 0.25rem !important; /* Minimal container padding */
   }
+  
+  /* iOS-specific spacing reduction between horizontal nav and first vertical section */
+  .is-ios .content-section {
+    padding-top: 0.25rem !important; /* Minimal top padding */
+    margin-top: 0 !important; /* Remove any top margin */
+  }
+  
+  /* iOS-specific spacing for the first category section */
+  .is-ios .category-section:first-child {
+    padding-top: 0.25rem !important; /* Minimal top padding for first section */
+    margin-top: 0 !important;
+  }
+  
+  /* iOS-specific spacing for main content container */
+  .is-ios .mobile-container {
+    padding-top: 0.25rem !important; /* Reduce container padding */
+  }
+  
+  /* iOS-specific spacing for content wrapper */
+  .is-ios .max-w-5xl {
+    padding-top: 0 !important; /* Remove any additional padding */
+  }
+  
+  /* iOS-specific spacing for flex container */
+  .is-ios .flex.flex-col.space-y-md-2xl {
+    gap: 0.75rem !important; /* Reduce gap between sections from 2xl to smaller */
+  }
+  
+  /* iOS-specific spacing for desserts section bottom margin */
+  .is-ios .desserts-horizontal-section {
+    margin-bottom: 0.25rem !important; /* Minimal bottom margin */
+  }
+  
+  
+  /* iOS-specific spacing for category section headers */
+  .is-ios .category-section .mb-md-lg {
+    margin-top: 0.25rem !important; /* Minimal top margin for headers */
+    margin-bottom: 0.5rem !important; /* Reduced bottom margin */
+  }
+  
+  /* iOS-specific spacing for the main content area */
+  .is-ios main.content-section {
+    padding-top: 0.25rem !important; /* Minimal top padding for main content */
+  }
+  
+  /* iOS-specific spacing for the gap between horizontal nav and first vertical section */
+  .is-ios .sticky-nav + * {
+    margin-top: 0 !important; /* Remove margin from element after sticky nav */
+  }
+  
+  /* iOS-specific spacing for desserts section when it comes after sticky nav */
+  .is-ios .sticky-nav + .desserts-horizontal-section {
+    margin-top: 0 !important;
+    padding-top: 0.25rem !important;
+  }
+  
+  /* iOS-specific spacing for content section when it comes after desserts section */
+  .is-ios .desserts-horizontal-section + .content-section {
+    margin-top: 0 !important;
+    padding-top: 0.25rem !important;
+  }
 }
