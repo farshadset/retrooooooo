@@ -1014,10 +1014,35 @@
     ) !important;
   }
   
-  /* iOS-specific padding for desserts section to avoid overlap */
+  /* iOS-specific spacing reduction between horizontal nav and content */
   .is-ios .desserts-horizontal-section {
-    padding-top: calc(var(--ios-navbar-height, 56px) + max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 12px) !important;
+    padding-top: 0.75rem !important; /* Reduce from py-6 (1.5rem) to 0.75rem */
+    padding-bottom: 1rem !important; /* Reduce from py-6 (1.5rem) to 1rem */
     margin-top: 0 !important;
+  }
+  
+  /* iOS-specific spacing for category navigation */
+  .is-ios .sticky-nav {
+    padding-bottom: 0.25rem !important; /* Reduce bottom padding */
+  }
+  
+  /* iOS-specific spacing for desserts section header */
+  .is-ios .desserts-horizontal-section .mb-4 {
+    margin-bottom: 0.5rem !important; /* Reduce from mb-4 to mb-2 */
+  }
+  
+  .is-ios .desserts-horizontal-section .mb-6 {
+    margin-bottom: 0.75rem !important; /* Reduce from mb-6 to mb-3 */
+  }
+  
+  /* iOS-specific spacing for desserts section container */
+  .is-ios .desserts-horizontal-section .container {
+    padding-top: 0.5rem !important; /* Reduce container padding */
+  }
+  
+  /* iOS-specific spacing for desserts section header container */
+  .is-ios .desserts-horizontal-section .mb-2 {
+    margin-bottom: 0.25rem !important; /* Reduce from mb-2 to mb-1 */
   }
   
   /* Smooth transitions for iOS */
@@ -1040,7 +1065,32 @@
       ) !important;
     }
     .is-ios .desserts-horizontal-section {
-      padding-top: calc(var(--ios-navbar-height, 56px) + max(var(--ios-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 12px) !important;
+      padding-top: 0.75rem !important; /* Use reduced spacing for iOS */
+      padding-bottom: 1rem !important;
     }
+  }
+  
+  /* iOS-specific spacing for main content sections */
+  .is-ios .category-section {
+    padding-top: 0.5rem !important; /* Reduce spacing between sections */
+    padding-bottom: 1rem !important;
+  }
+  
+  /* iOS-specific spacing for section headers */
+  .is-ios .category-section .mb-md-lg {
+    margin-bottom: 0.75rem !important; /* Reduce from 1.5rem to 0.75rem */
+  }
+  
+  /* iOS-specific override for desserts section spacing - highest priority */
+  .is-ios section.desserts-horizontal-section {
+    padding-top: 0.5rem !important; /* Further reduce top padding */
+    padding-bottom: 0.75rem !important; /* Further reduce bottom padding */
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  
+  /* iOS-specific spacing for desserts section inner elements */
+  .is-ios section.desserts-horizontal-section > div {
+    padding-top: 0.25rem !important; /* Minimal container padding */
   }
 }
