@@ -62,6 +62,22 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground)
       root.style.setProperty('--md-outline', currentTheme.colors.border)
 
+      // Derive auto-foreground based on background lightness for high contrast titles/texts
+      try {
+        const bgParts = currentTheme.colors.background.split(' ')
+        const lightnessRaw = bgParts[2] || '50%'
+        const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
+        const autoForeground = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-foreground', autoForeground)
+
+        // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
+        const autoMutedForeground = lightnessValue < 50 ? '0 0% 95%' : currentTheme.colors.mutedForeground
+        root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
+      } catch {
+        root.style.setProperty('--auto-foreground', '0 0% 9%')
+        root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
+      }
+
       // Apply typography variables
       root.style.setProperty('--font-family', currentTheme.typography.fontFamily)
       root.style.setProperty('--font-headline', currentTheme.typography.headlineFontFamily)

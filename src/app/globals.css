@@ -682,6 +682,15 @@
   }
   
   /* Custom utility classes - animations removed */
+  /* Auto foreground utility for high-contrast titles on varying backgrounds */
+  .text-auto-foreground {
+    color: hsl(var(--auto-foreground));
+  }
+
+  /* Auto muted foreground utility (near-white on dark backgrounds) */
+  .text-auto-muted-foreground {
+    color: hsl(var(--auto-muted-foreground));
+  }
   
   /* Menu card selection styles */
   .menu-card-selected .menu-item-title {
@@ -751,16 +760,50 @@
       position: relative;
       z-index: 1;
       /* Default shadow for cards */
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      background: hsl(var(--card));
+      box-shadow: 0 6px 10px -6px hsl(var(--foreground) / 0.18);
+      /* Glassmorphism effect */
+      background: rgba(255, 255, 255, 0.45);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.225);
     }
   }
   
   /* Desktop cards */
   @media (min-width: 769px) {
     .menu-card {
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      background: hsl(var(--card));
+      box-shadow: 0 10px 16px -12px hsl(var(--foreground) / 0.20);
+      /* Glassmorphism effect */
+      background: rgba(255, 255, 255, 0.45);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.225);
+    }
+  }
+  
+  /* Horizontal menu cards - Mobile */
+  @media (max-width: 768px) {
+    .horizontal-menu-card {
+      /* Glassmorphism effect */
+      background: rgba(255, 255, 255, 0.45);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.225);
+      /* Subtle bottom-only shadow */
+      box-shadow: 0 6px 10px -6px hsl(var(--foreground) / 0.18);
+    }
+  }
+  
+  /* Horizontal menu cards - Desktop */
+  @media (min-width: 769px) {
+    .horizontal-menu-card {
+      /* Glassmorphism effect */
+      background: rgba(255, 255, 255, 0.45);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.225);
+      /* Subtle bottom-only shadow */
+      box-shadow: 0 10px 16px -12px hsl(var(--foreground) / 0.20);
     }
   }
 

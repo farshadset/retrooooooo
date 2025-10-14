@@ -171,12 +171,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         )}
-                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-bold text-foreground" 
+                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-bold text-auto-foreground" 
                             style={{ fontFamily: currentTheme.typography.headlineFontFamily }}>
                           {config.title}
                         </h2>
                       </div>
-                      <p className="text-sm sm:text-base text-muted-foreground mt-4 sm:mt-2">
+                      <p className="text-sm sm:text-base text-auto-muted-foreground mt-4 sm:mt-2">
                         {dessertsItems.length} {config.description}
                       </p>
                     </div>
@@ -229,7 +229,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
               {dessertsItems.map((item) => (
                 <div key={item.id} className="flex-shrink-0">
                   <div 
-                    className={`w-48 sm:w-54 md:w-60 bg-card text-card-foreground shadow-sm border border-border rounded-lg group overflow-hidden relative z-10 cursor-pointer ${
+                    className={`w-48 sm:w-54 md:w-60 horizontal-menu-card text-card-foreground rounded-lg group overflow-hidden relative z-10 cursor-pointer ${
                       selectedCardId === item.id.toString() ? 'menu-card-selected' : ''
                     }`}
                     onClick={() => handleCardClick(item.id)}
@@ -255,12 +255,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                     {/* Content Section - Mobile responsive */}
                     <div className="p-3 sm:p-4 md:p-5 flex flex-col relative z-20">
                       {/* Title - Mobile responsive */}
-                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-2 sm:mb-3 leading-tight font-headline">
+                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-foreground mb-2 sm:mb-3 leading-tight font-headline">
                         {item.title}
                       </h3>
                       
                       {/* Description - Mobile responsive */}
-                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 mb-3 sm:mb-4 line-clamp-2">
+                      <p className="text-sm sm:text-base text-auto-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 mb-3 sm:mb-4 line-clamp-2">
                         {item.description}
                       </p>
                       

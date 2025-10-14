@@ -294,11 +294,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
           
           {/* Content Section - Mobile: 60% width, Desktop: 72% width */}
           <div className="w-[60%] sm:w-[72%] flex flex-col text-right px-3 sm:px-4 md:px-6 py-4 sm:py-5 md:py-6 relative">
-            <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1 sm:mb-2 leading-tight font-headline">
+            <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-foreground mb-1 sm:mb-2 leading-tight font-headline">
               {item.title}
             </h3>
             
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-auto-muted-foreground leading-relaxed font-body mb-3 sm:mb-4">
               {item.description}
             </p>
 
