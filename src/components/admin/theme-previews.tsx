@@ -168,7 +168,7 @@ export function MenuCardPreview({ theme, className }: PreviewProps) {
   return (
     <div className={`${className}`}>
       <div 
-        className="relative overflow-hidden transition-all duration-300"
+        className="relative overflow-hidden"
         style={{ 
           borderRadius: theme.layout.borderRadius.xl,
           boxShadow: theme.layout.shadow.lg,

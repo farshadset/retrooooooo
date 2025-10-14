@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { MenuItem } from '@/types/menu'
 import { cn } from '@/lib/utils'
+import { useSelectedCard } from '@/contexts/SelectedCardContext'
 import { Edit3, X, HelpCircle, Crop, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 
 interface CategoryDiscount {
@@ -32,6 +33,7 @@ interface CropArea {
 export function MenuCard({ item, className, isAdmin = false, onEditItem, categoryDiscounts = {} }: MenuCardProps) {
   console.log('MenuCard props:', { isAdmin, onEditItem: !!onEditItem, itemTitle: item.title })
   
+  const { selectedCardId, setSelectedCardId } = useSelectedCard()
   const [showEditModal, setShowEditModal] = useState(false)
   const [editTitle, setEditTitle] = useState(item.title)
   const [editDescription, setEditDescription] = useState(item.description)
@@ -231,16 +233,26 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
     }
   }
 
+  const handleCardClick = () => {
+    // If this card is already selected, deselect it
+    if (selectedCardId === item.id.toString()) {
+      setSelectedCardId(null)
+    } else {
+      // Otherwise, select this card (this will automatically deselect the previous one)
+      setSelectedCardId(item.id.toString())
+    }
+  }
+
   return (
     <>
-      <Card className={cn(
-        "group relative rounded-xl border-2 border-transparent transition-all duration-300 ease-in-out overflow-hidden touch-manipulation max-w-4xl mx-auto menu-card",
-        // Desktop hover effects
-        "hover:-translate-y-2 hover:shadow-2xl",
-        // Mobile optimized - only shadow and smooth lift
-        "active:shadow-2xl active:-translate-y-1",
+      <Card 
+        className={cn(
+          "group relative rounded-xl border-2 border-transparent overflow-hidden touch-manipulation max-w-4xl mx-auto menu-card",
+          selectedCardId === item.id.toString() && "menu-card-selected",
         className
-      )}>
+        )}
+        onClick={handleCardClick}
+      >
         {/* Edit Button - Only visible when admin is logged in */}
         {isAdmin && onEditItem && (
           <div className="absolute top-3 right-3 z-[9999]">
@@ -253,7 +265,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                 console.log('Edit button clicked for item:', item.title)
                 handleEditClick()
               }}
-              className="p-3 bg-red-500 hover:bg-red-600 text-white border-2 border-white shadow-lg rounded-full cursor-pointer transition-all duration-200 hover:scale-110"
+              className="p-3 bg-red-500 text-white border-2 border-white shadow-lg rounded-full cursor-pointer"
               title="ویرایش آیتم"
               style={{ 
                 zIndex: 9999,
@@ -282,11 +294,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
           
           {/* Content Section - Mobile: 60% width, Desktop: 72% width */}
           <div className="w-[60%] sm:w-[72%] flex flex-col text-right px-3 sm:px-4 md:px-6 py-4 sm:py-5 md:py-6 relative">
-            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1 sm:mb-2 leading-tight font-headline group-hover:text-primary transition-colors duration-300">
+            <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1 sm:mb-2 leading-tight font-headline">
               {item.title}
             </h3>
             
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 transition-colors duration-300 mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body mb-3 sm:mb-4">
               {item.description}
             </p>
 
@@ -488,7 +500,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
               variant="ghost"
               size="sm"
               onClick={() => setShowEditModal(false)}
-              className="absolute top-3 right-3 p-1 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-background/50 rounded-full"
+              className="absolute top-3 right-3 p-1 h-8 w-8 text-foreground/70 rounded-full"
             >
               <X size={16} />
             </Button>
@@ -529,7 +541,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                     <div className="flex items-center justify-center gap-2">
                       <label
                         htmlFor={`image-upload-${item.id}`}
-                        className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg cursor-pointer hover:bg-primary/90 transition-colors"
+                        className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg cursor-pointer"
                       >
                         تغییر تصویر
                       </label>
@@ -537,7 +549,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                         variant="ghost"
                         size="sm"
                         onClick={() => setShowHelp(!showHelp)}
-                        className="p-2 text-muted-foreground hover:text-foreground"
+                        className="p-2 text-muted-foreground"
                         title="راهنمای آپلود"
                       >
                         <HelpCircle size={16} />

@@ -70,22 +70,7 @@ export function M3Card({
       {...variantProps}
       className={`m3-card ${props.className || ''}`}
       style={{
-        ...props.style,
-        transition: 'all 0.2s ease-in-out',
-        transform: 'translateY(0)',
-        ...(props.style?.transform && { transform: props.style.transform })
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-2px)'
-        const newElevation = Math.min(elevation + 1, 5) as keyof typeof theme.elevation
-        e.currentTarget.style.boxShadow = theme.elevation[newElevation].boxShadow
-        props.onMouseEnter?.(e)
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)'
-        const currentElevation = elevation as keyof typeof theme.elevation
-        e.currentTarget.style.boxShadow = theme.elevation[currentElevation].boxShadow
-        props.onMouseLeave?.(e)
+        ...props.style
       }}
     >
       {children}

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { MenuItem } from '@/types/menu'
 import { cn } from '@/lib/utils'
+import { useSelectedCard } from '@/contexts/SelectedCardContext'
 import { Edit3, X } from 'lucide-react'
 
 interface CategoryDiscount {
@@ -23,6 +24,7 @@ interface SquareTemplateProps {
 }
 
 export function SquareTemplate({ item, className, isAdmin = false, onEditItem, categoryDiscounts = {} }: SquareTemplateProps) {
+  const { selectedCardId, setSelectedCardId } = useSelectedCard()
   const [showEditModal, setShowEditModal] = useState(false)
   const [editTitle, setEditTitle] = useState(item.title)
   const [editDescription, setEditDescription] = useState(item.description)
@@ -122,12 +124,27 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
     )
   }
 
+  // Handle card selection
+  const handleCardClick = () => {
+    // If this card is already selected, deselect it
+    if (selectedCardId === item.id.toString()) {
+      setSelectedCardId(null)
+    } else {
+      // Otherwise, select this card (this will automatically deselect the previous one)
+      setSelectedCardId(item.id.toString())
+    }
+  }
+
   return (
     <>
-      <div className={cn(
-        "group relative text-center p-2 sm:p-3 md:p-4 w-full max-w-[180px] sm:max-w-[200px] mx-auto",
-        className
-      )}>
+      <div 
+        className={cn(
+          "group relative text-center p-2 sm:p-3 md:p-4 w-full max-w-[180px] sm:max-w-[200px] mx-auto cursor-pointer",
+          selectedCardId === item.id.toString() && "menu-card-selected",
+          className
+        )}
+        onClick={handleCardClick}
+      >
         {/* Edit Button - Only visible when admin is logged in */}
         {isAdmin && onEditItem && (
           <div className="absolute top-1 sm:top-2 right-1 sm:right-2 z-50">
@@ -135,7 +152,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
               variant="ghost"
               size="sm"
               onClick={handleEditClick}
-              className="p-1.5 sm:p-2 bg-red-500 hover:bg-red-600 text-white border border-white shadow-lg rounded-full cursor-pointer transition-all duration-200 hover:scale-110"
+              className="p-1.5 sm:p-2 bg-red-500 hover:bg-red-600 text-white border border-white shadow-lg rounded-full cursor-pointer"
               title="ویرایش آیتم"
             >
               <Edit3 size={12} className="text-white sm:w-3.5 sm:h-3.5" />
@@ -151,14 +168,14 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
               alt={item.title}
               width={160}
               height={160}
-              className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-300 ease-in-out"
+              className="object-cover w-full h-full"
               sizes="(max-width: 640px) 128px, (max-width: 768px) 144px, 160px"
               priority={false}
             />
           </div>
           
           {/* Title - Mobile responsive */}
-          <h3 className="text-sm sm:text-base md:text-lg font-bold text-foreground mb-2 leading-tight font-headline group-hover:text-primary transition-colors duration-300 line-clamp-2 text-center">
+          <h3 className="menu-item-title text-sm sm:text-base md:text-lg font-bold text-foreground mb-2 leading-tight font-headline line-clamp-2 text-center">
             {item.title}
           </h3>
           
@@ -336,7 +353,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                     />
                     <label
                       htmlFor={`image-upload-${item.id}`}
-                      className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg cursor-pointer hover:bg-primary/90 transition-colors"
+                      className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg cursor-pointer hover:bg-primary/90"
                     >
                       تغییر تصویر
                     </label>

@@ -178,12 +178,11 @@ export function ComprehensivePreview({ theme, className }: ComprehensivePreviewP
           
           <div className="flex flex-wrap gap-3">
             <button 
-              className="px-4 py-2 rounded font-medium transition-all"
+              className="px-4 py-2 rounded font-medium "
               style={{ 
                 backgroundColor: `hsl(${theme.colors.primary})`,
                 color: `hsl(${theme.colors.primaryForeground})`,
                 borderRadius: theme.layout.borderRadius.md,
-                transitionDuration: theme.effects.transitionDuration,
                 fontFamily: theme.typography.fontFamily,
                 fontSize: theme.typography.fontSize.sm,
                 fontWeight: theme.typography.fontWeight.medium
@@ -199,13 +198,12 @@ export function ComprehensivePreview({ theme, className }: ComprehensivePreviewP
             </button>
             
             <button 
-              className="px-4 py-2 rounded font-medium transition-all border"
+              className="px-4 py-2 rounded font-medium  border"
               style={{ 
                 backgroundColor: 'transparent',
                 color: `hsl(${theme.colors.primary})`,
                 borderColor: `hsl(${theme.colors.primary})`,
                 borderRadius: theme.layout.borderRadius.md,
-                transitionDuration: theme.effects.transitionDuration,
                 fontFamily: theme.typography.fontFamily,
                 fontSize: theme.typography.fontSize.sm,
                 fontWeight: theme.typography.fontWeight.medium
@@ -223,12 +221,11 @@ export function ComprehensivePreview({ theme, className }: ComprehensivePreviewP
             </button>
             
             <button 
-              className="px-4 py-2 rounded font-medium transition-all"
+              className="px-4 py-2 rounded font-medium "
               style={{ 
                 backgroundColor: `hsl(${theme.colors.accent})`,
                 color: `hsl(${theme.colors.accentForeground})`,
                 borderRadius: theme.layout.borderRadius.md,
-                transitionDuration: theme.effects.transitionDuration,
                 fontFamily: theme.typography.fontFamily,
                 fontSize: theme.typography.fontSize.sm,
                 fontWeight: theme.typography.fontWeight.medium
@@ -255,18 +252,11 @@ export function ComprehensivePreview({ theme, className }: ComprehensivePreviewP
           
           {/* Sample Menu Card 1 */}
           <div 
-            className="relative overflow-hidden transition-all cursor-pointer"
+            className="relative overflow-hidden  cursor-pointer"
             style={{ 
               borderRadius: theme.layout.borderRadius.xl,
               boxShadow: theme.layout.shadow.lg,
-              transitionDuration: theme.effects.transitionDuration,
               backdropFilter: `blur(${theme.effects.backdropBlur})`
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = `translateY(${theme.effects.hoverTranslateY}) scale(${theme.effects.hoverScale})`
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0) scale(1)'
             }}
           >
             {/* Card Background Layer */}
@@ -340,18 +330,11 @@ export function ComprehensivePreview({ theme, className }: ComprehensivePreviewP
 
           {/* Sample Menu Card 2 */}
           <div 
-            className="relative overflow-hidden transition-all cursor-pointer"
+            className="relative overflow-hidden  cursor-pointer"
             style={{ 
               borderRadius: theme.layout.borderRadius.xl,
               boxShadow: theme.layout.shadow.lg,
-              transitionDuration: theme.effects.transitionDuration,
               backdropFilter: `blur(${theme.effects.backdropBlur})`
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = `translateY(${theme.effects.hoverTranslateY}) scale(${theme.effects.hoverScale})`
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0) scale(1)'
             }}
           >
             {/* Card Background Layer */}

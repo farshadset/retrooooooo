@@ -3,6 +3,7 @@ import { Vazirmatn } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { MenuDataProvider } from '@/contexts/MenuDataContext'
+import { SelectedCardProvider } from '@/contexts/SelectedCardContext'
 import { IOSNavbarScript } from '@/components/layout/IOSNavbarScript'
 import { IOSDebugConsole } from '@/components/debug/IOSDebugConsole'
 
@@ -75,7 +76,9 @@ export default function RootLayout({
         <IOSDebugConsole />
         <ThemeProvider>
           <MenuDataProvider>
-            {children}
+            <SelectedCardProvider>
+              {children}
+            </SelectedCardProvider>
           </MenuDataProvider>
         </ThemeProvider>
       </body>

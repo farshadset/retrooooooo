@@ -4,6 +4,7 @@ import React, { useState, useRef, forwardRef } from 'react'
 import { ChevronLeft, ChevronRight, Star, Sparkles, Flame, Gift, Heart, Cake, Cookie, Candy, Crown, Zap, Target, Ban, Percent, Coffee, Pizza, Utensils, GlassWater, Sandwich, Salad, Sun, IceCream, Fish, Beef, Grape } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useMenuData } from '@/contexts/MenuDataContext'
+import { useSelectedCard } from '@/contexts/SelectedCardContext'
 import { DessertsSectionConfig, MenuItem } from '@/types/menu'
 
 interface DessertsHorizontalProps {
@@ -51,6 +52,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
 }, ref) => {
   const { currentTheme } = useTheme()
   const { menuItems, dessertsDiscountConfig } = useMenuData()
+  const { selectedCardId, setSelectedCardId } = useSelectedCard()
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
@@ -117,6 +119,17 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
     setIsDragging(false)
   }
 
+  // Handle card selection
+  const handleCardClick = (itemId: number) => {
+    // If this card is already selected, deselect it
+    if (selectedCardId === itemId.toString()) {
+      setSelectedCardId(null)
+    } else {
+      // Otherwise, select this card (this will automatically deselect the previous one)
+      setSelectedCardId(itemId.toString())
+    }
+  }
+
   // Scroll buttons
   const scrollLeftHandler = () => {
     if (scrollContainerRef.current) {
@@ -181,7 +194,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
             {/* Scroll Left Button - Mobile responsive */}
             <button
               onClick={scrollLeftHandler}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background opacity-0 group-hover:opacity-100"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -189,7 +202,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
             {/* Scroll Right Button - Mobile responsive */}
             <button
               onClick={scrollRightHandler}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background opacity-0 group-hover:opacity-100"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -215,7 +228,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
               {/* All Items with Square Template Design - Mobile responsive */}
               {dessertsItems.map((item) => (
                 <div key={item.id} className="flex-shrink-0">
-                  <div className="w-48 sm:w-54 md:w-60 bg-card text-card-foreground shadow-sm border border-border rounded-lg hover:shadow-lg transition-all duration-300 hover:scale-105 group overflow-hidden relative z-10">
+                  <div 
+                    className={`w-48 sm:w-54 md:w-60 bg-card text-card-foreground shadow-sm border border-border rounded-lg group overflow-hidden relative z-10 cursor-pointer ${
+                      selectedCardId === item.id.toString() ? 'menu-card-selected' : ''
+                    }`}
+                    onClick={() => handleCardClick(item.id)}
+                  >
                     
 
                     
@@ -225,7 +243,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                         <img 
                           src={item.image} 
                           alt={item.title}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="w-full h-full object-cover"
                         />
                       ) : (
                         <div className="w-full h-full bg-muted flex items-center justify-center">
@@ -237,12 +255,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                     {/* Content Section - Mobile responsive */}
                     <div className="p-3 sm:p-4 md:p-5 flex flex-col relative z-20">
                       {/* Title - Mobile responsive */}
-                      <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-2 sm:mb-3 leading-tight font-headline group-hover:text-primary transition-colors duration-300">
+                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-2 sm:mb-3 leading-tight font-headline">
                         {item.title}
                       </h3>
                       
                       {/* Description - Mobile responsive */}
-                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 transition-colors duration-300 mb-3 sm:mb-4 line-clamp-2">
+                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 mb-3 sm:mb-4 line-clamp-2">
                         {item.description}
                       </p>
                       

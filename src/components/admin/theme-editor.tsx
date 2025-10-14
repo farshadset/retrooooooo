@@ -1234,10 +1234,8 @@ export function ThemeEditor({
                                   {menuItems?.slice(0, 1).map((item, index) => (
                                     <div
                                       key={item.id}
-                                      className="animate-slide-up"
-                                      style={{ animationDelay: `${index * 100}ms` }}
                                     >
-                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent hover:border-gold/80 transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl overflow-hidden touch-manipulation max-w-4xl mx-auto">
+                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent  overflow-hidden touch-manipulation max-w-4xl mx-auto">
                                         <div className="absolute inset-0 rounded-xl" style={{ backgroundColor: `hsl(${currentTheme.colors.card})`, opacity: currentTheme.layout.opacity.card }}></div>
                                         <div className="flex flex-row-reverse relative z-10">
                                           <div className="w-[28%] flex-shrink-0 overflow-hidden rounded-l-xl">
@@ -1366,10 +1364,8 @@ export function ThemeEditor({
                                   {menuItems?.slice(0, 1).map((item, index) => (
                                     <div
                                       key={item.id}
-                                      className="animate-slide-up"
-                                      style={{ animationDelay: `${index * 100}ms` }}
                                     >
-                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent hover:border-gold/80 transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl overflow-hidden touch-manipulation max-w-4xl mx-auto">
+                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent  overflow-hidden touch-manipulation max-w-4xl mx-auto">
                                         <div className="absolute inset-0 rounded-xl" style={{ backgroundColor: `hsl(${currentTheme.colors.card})`, opacity: currentTheme.layout.opacity.card }}></div>
                                         <div className="flex flex-row-reverse relative z-10">
                                           <div className="w-[28%] flex-shrink-0 overflow-hidden rounded-l-xl">
@@ -1507,10 +1503,8 @@ export function ThemeEditor({
                                   {menuItems?.slice(0, 1).map((item, index) => (
                                     <div
                                       key={item.id}
-                                      className="animate-slide-up"
-                                      style={{ animationDelay: `${index * 100}ms` }}
                                     >
-                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent hover:border-gold/80 transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl overflow-hidden touch-manipulation max-w-4xl mx-auto">
+                                      <div className="bg-card text-card-foreground group relative backdrop-blur-md shadow-xl rounded-xl border-2 border-transparent  overflow-hidden touch-manipulation max-w-4xl mx-auto">
                                         <div className="absolute inset-0 rounded-xl" style={{ backgroundColor: `hsl(${currentTheme.colors.card})`, opacity: currentTheme.layout.opacity.card }}></div>
                                         <div className="flex flex-row-reverse relative z-10">
                                           <div className="w-[28%] flex-shrink-0 overflow-hidden rounded-l-xl">
