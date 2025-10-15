@@ -691,6 +691,26 @@
   .text-auto-muted-foreground {
     color: hsl(var(--auto-muted-foreground));
   }
+
+  /* Auto text color utility - white when dark background */
+  .text-auto-text {
+    color: hsl(var(--auto-text-color));
+  }
+
+  /* Auto description color utility - dimmed white when dark background */
+  .text-auto-description {
+    color: hsl(var(--auto-description-color));
+  }
+
+  /* Auto title color utility - pure white when dark background */
+  .text-auto-title {
+    color: hsl(var(--auto-title-color));
+  }
+
+  /* Auto price color utility - white when dark background */
+  .text-auto-price {
+    color: hsl(var(--auto-price-color));
+  }
   
   /* Menu card selection styles */
   .menu-card-selected .menu-item-title {

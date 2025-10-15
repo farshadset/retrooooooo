@@ -67,15 +67,38 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         const bgParts = currentTheme.colors.background.split(' ')
         const lightnessRaw = bgParts[2] || '50%'
         const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
+        
+        // When background is dark (lightness < 50%), make all text white (#FFFFFF)
         const autoForeground = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
         root.style.setProperty('--auto-foreground', autoForeground)
 
         // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
         const autoMutedForeground = lightnessValue < 50 ? '0 0% 95%' : currentTheme.colors.mutedForeground
         root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
+        
+        // Auto text color for all text elements - white when dark background
+        const autoTextColor = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-text-color', autoTextColor)
+        
+        // Auto description text - slightly dimmed white when dark background
+        const autoDescriptionColor = lightnessValue < 50 ? '0 0% 90%' : '0 0% 40%'
+        root.style.setProperty('--auto-description-color', autoDescriptionColor)
+        
+        // Auto title color - pure white when dark background
+        const autoTitleColor = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-title-color', autoTitleColor)
+        
+        // Auto price color - white when dark background
+        const autoPriceColor = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-price-color', autoPriceColor)
+        
       } catch {
         root.style.setProperty('--auto-foreground', '0 0% 9%')
         root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
+        root.style.setProperty('--auto-text-color', '0 0% 9%')
+        root.style.setProperty('--auto-description-color', '0 0% 40%')
+        root.style.setProperty('--auto-title-color', '0 0% 9%')
+        root.style.setProperty('--auto-price-color', '0 0% 9%')
       }
 
       // Apply typography variables

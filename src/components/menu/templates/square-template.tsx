@@ -175,7 +175,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
           </div>
           
           {/* Title - Mobile responsive */}
-          <h3 className="menu-item-title text-sm sm:text-base md:text-lg font-bold text-foreground mb-2 leading-tight font-headline line-clamp-2 text-center">
+          <h3 className="menu-item-title text-sm sm:text-base md:text-lg font-bold text-auto-title mb-2 leading-tight font-headline line-clamp-2 text-center">
             {item.title}
           </h3>
           
@@ -188,7 +188,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                   <div className="flex flex-col items-center gap-1">
                       {/* Supplementary Text */}
                       {item.supplementaryText && (
-                        <div className="text-sm font-bold text-foreground mb-1 text-center font-headline">
+                        <div className="text-sm font-bold text-auto-text mb-1 text-center font-headline">
                           {item.supplementaryText}
                         </div>
                       )}
@@ -242,7 +242,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                       <div className="flex flex-col items-center gap-1">
                         {/* Supplementary Text */}
                         {item.supplementaryText && (
-                          <div className="text-sm font-bold text-foreground mb-1 text-center font-headline">
+                          <div className="text-sm font-bold text-auto-text mb-1 text-center font-headline">
                             {item.supplementaryText}
                           </div>
                         )}
@@ -274,7 +274,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                 <div className="flex flex-col items-center gap-1">
                   {/* Supplementary Text */}
                   {item.supplementaryText && (
-                    <div className="text-xs text-muted-foreground mb-1">
+                    <div className="text-xs text-auto-description mb-1">
                       {item.supplementaryText}
                     </div>
                   )}
@@ -312,21 +312,21 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
               variant="ghost"
               size="sm"
               onClick={handleCancel}
-              className="absolute top-3 right-3 p-1 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-background/50 rounded-full"
+              className="absolute top-3 right-3 p-1 h-8 w-8 text-auto-text/70 hover:text-auto-text hover:bg-background/50 rounded-full"
             >
               <X size={16} />
             </Button>
 
             {/* Modal Header */}
             <div className="pt-6 pb-4 px-6 border-b border-border">
-              <h3 className="text-xl font-bold text-foreground text-center">ویرایش آیتم منو</h3>
+              <h3 className="text-xl font-bold text-auto-text text-center">ویرایش آیتم منو</h3>
             </div>
 
             {/* Modal Content */}
             <div className="p-6 space-y-4">
               {/* Image Section */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   تصویر آیتم
                 </label>
                 <div className="space-y-3">
@@ -367,43 +367,43 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
 
               {/* Title Section */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   نام آیتم
                 </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>
 
               {/* Supplementary Text Section */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   توضیحات تکمیلی
-                  <span className="text-xs text-muted-foreground mr-2">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
+                  <span className="text-xs text-auto-description mr-2">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
                 </label>
                 <input
                   type="text"
                   value={editSupplementaryText}
                   onChange={(e) => setEditSupplementaryText(e.target.value)}
                   placeholder="مثال: تک، دوبل، ویژه، ..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
               
               {/* Description Section */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   توضیحات
                 </label>
                 <textarea
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                   required
                 />
               </div>

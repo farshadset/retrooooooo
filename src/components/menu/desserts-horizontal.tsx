@@ -255,12 +255,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                     {/* Content Section - Mobile responsive */}
                     <div className="p-3 sm:p-4 md:p-5 flex flex-col relative z-20">
                       {/* Title - Mobile responsive */}
-                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-foreground mb-2 sm:mb-3 leading-tight font-headline">
+                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-title mb-2 sm:mb-3 leading-tight font-headline">
                         {item.title}
                       </h3>
                       
                       {/* Description - Mobile responsive */}
-                      <p className="text-sm sm:text-base text-auto-muted-foreground leading-relaxed font-body group-hover:text-foreground/80 mb-3 sm:mb-4 line-clamp-2">
+                      <p className="text-sm sm:text-base text-auto-description leading-relaxed font-body group-hover:text-auto-text/80 mb-3 sm:mb-4 line-clamp-2">
                         {item.description}
                       </p>
                       

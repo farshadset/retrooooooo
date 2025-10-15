@@ -255,7 +255,7 @@ export default function HomePage() {
                 <div key={category.id} id={`category-${category.id}`} data-category={category.id} className="category-section">
                   {/* Category Header - Material Design 3 Typography */}
                   <div className="mb-md-lg text-center">
-                    <h2 className="md-headline-medium mobile-headline text-md-on-background">
+                    <h2 className="md-headline-medium mobile-headline text-auto-title">
                       {category.name}
                     </h2>
                   </div>

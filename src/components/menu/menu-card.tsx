@@ -294,11 +294,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
           
           {/* Content Section - Mobile: 60% width, Desktop: 72% width */}
           <div className="w-[60%] sm:w-[72%] flex flex-col text-right px-3 sm:px-4 md:px-6 py-4 sm:py-5 md:py-6 relative">
-            <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-foreground mb-1 sm:mb-2 leading-tight font-headline">
+            <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-title mb-1 sm:mb-2 leading-tight font-headline">
               {item.title}
             </h3>
             
-            <p className="text-sm sm:text-base text-auto-muted-foreground leading-relaxed font-body mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-auto-description leading-relaxed font-body mb-3 sm:mb-4">
               {item.description}
             </p>
 
@@ -311,7 +311,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                     <div className="text-right">
                         {/* Supplementary Text */}
                         {item.supplementaryText && (
-                          <div className="text-sm font-bold text-foreground mb-1 text-right font-headline">
+                          <div className="text-sm font-bold text-auto-text mb-1 text-right font-headline">
                             {item.supplementaryText}
                           </div>
                         )}
@@ -403,7 +403,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                         <div className="text-right">
                         {/* Supplementary Text */}
                         {item.supplementaryText && (
-                          <div className="text-sm font-bold text-foreground mb-1 text-right font-headline">
+                          <div className="text-sm font-bold text-auto-text mb-1 text-right font-headline">
                             {item.supplementaryText}
                           </div>
                         )}
@@ -461,7 +461,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                   <div className="text-right">
                         {/* Supplementary Text */}
                         {item.supplementaryText && (
-                          <div className="text-sm font-bold text-foreground mb-1 text-right font-headline">
+                          <div className="text-sm font-bold text-auto-text mb-1 text-right font-headline">
                             {item.supplementaryText}
                           </div>
                         )}
@@ -500,21 +500,21 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
               variant="ghost"
               size="sm"
               onClick={() => setShowEditModal(false)}
-              className="absolute top-3 right-3 p-1 h-8 w-8 text-foreground/70 rounded-full"
+              className="absolute top-3 right-3 p-1 h-8 w-8 text-auto-text/70 rounded-full"
             >
               <X size={16} />
             </Button>
 
             {/* Modal Header */}
             <div className="pt-6 pb-4 px-6 border-b border-border">
-              <h3 className="text-xl font-bold text-foreground text-center">ویرایش آیتم منو</h3>
+              <h3 className="text-xl font-bold text-auto-text text-center">ویرایش آیتم منو</h3>
             </div>
 
             {/* Modal Content */}
             <div className="p-6 space-y-4">
               {/* Image Section */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   تصویر آیتم
                 </label>
                 <div className="space-y-3">
@@ -576,7 +576,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
               {/* Crop Tool Panel */}
               {showCropTool && originalImage && (
                 <div className="border border-border rounded-lg p-4 bg-muted/30">
-                  <h4 className="text-sm font-medium text-foreground mb-3 text-center">ابزار برش تصویر</h4>
+                  <h4 className="text-sm font-medium text-auto-text mb-3 text-center">ابزار برش تصویر</h4>
                   
                   {/* Image Display for Cropping */}
                   <div className="relative w-full h-64 border border-border rounded-lg overflow-hidden mb-4">
@@ -652,20 +652,20 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
               )}
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   نام آیتم
                 </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   توضیحات تکمیلی
                   <span className="text-xs text-muted-foreground mr-2">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
                 </label>
@@ -674,19 +674,19 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                   value={editSupplementaryText}
                   onChange={(e) => setEditSupplementaryText(e.target.value)}
                   placeholder="مثال: تک، دوبل، ویژه، ..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="block text-sm font-medium text-auto-text mb-2">
                   توضیحات
                 </label>
                 <textarea
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                   required
                 />
               </div>

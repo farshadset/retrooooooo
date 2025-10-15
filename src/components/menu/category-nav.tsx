@@ -442,7 +442,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
                   "rounded-lg sm:rounded-xl border-2 transition-all duration-300 ease-in-out",
                   "bg-transparent backdrop-blur-md border-transparent",
                   // Default text color
-                  !isActive && "text-foreground font-medium font-body",
+                  !isActive && "text-auto-text font-medium font-body",
                   // Active state text color - must come after default
                   isActive && "text-primary-foreground font-semibold",
                   "hover:bg-secondary/70 hover:border-secondary/50 hover:scale-105",
