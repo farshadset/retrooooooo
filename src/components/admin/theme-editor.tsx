@@ -898,7 +898,7 @@ export function ThemeEditor({
 
     <div 
 
-      className="modal-overlay bg-black/50 backdrop-blur-sm z-[999999] flex items-center justify-center p-4"
+      className="modal-overlay z-[999999] flex items-center justify-center p-4"
 
       style={{ 
 
@@ -912,7 +912,8 @@ export function ThemeEditor({
 
         bottom: 0, 
 
-        zIndex: 999999 
+        zIndex: 999999,
+        background: 'transparent'
 
       }}
 
@@ -924,7 +925,15 @@ export function ThemeEditor({
 
         {/* Main Editor Panel */}
 
-        <Card className="flex-1 bg-card/95 backdrop-blur-md border border-border shadow-2xl overflow-hidden">
+        <Card 
+          className="flex-1 shadow-2xl overflow-hidden"
+          style={{
+            background: 'rgba(186, 186, 186, 0.5)',
+            WebkitBackdropFilter: 'blur(40px)',
+            backdropFilter: 'blur(40px)',
+            border: '1px solid rgba(255,255,255,0.25)'
+          }}
+        >
 
           {/* Header */}
 
@@ -1206,7 +1215,7 @@ export function ThemeEditor({
 
                         onChange={(e) => updateHeader({ title: e.target.value })}
 
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                        className="theme-editor-input"
 
                         placeholder="متن سربرگ را وارد کنید"
 
@@ -1416,7 +1425,7 @@ export function ThemeEditor({
 
                           }}
 
-                          className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="theme-editor-input"
 
                         />
 
@@ -1450,7 +1459,7 @@ export function ThemeEditor({
 
                           }}
 
-                          className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="theme-editor-input"
 
                         />
 
@@ -3101,7 +3110,11 @@ export function ThemeEditor({
 
             <div 
 
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999] p-4"
+              className="fixed inset-0 flex items-center justify-center z-[99999999] p-4"
+
+              style={{
+                background: 'transparent'
+              }}
 
               onClick={(e) => {
 
@@ -3119,7 +3132,15 @@ export function ThemeEditor({
 
             >
 
-              <div className="w-[500px] max-w-[90vw] max-h-[90vh] bg-white border border-gray-300 rounded-lg shadow-2xl flex flex-col overflow-hidden">
+              <div 
+                className="w-[500px] max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl flex flex-col overflow-hidden"
+                style={{
+                  background: 'rgba(255,255,255,0.5)',
+                  WebkitBackdropFilter: 'blur(40px)',
+                  backdropFilter: 'blur(40px)',
+                  border: '1px solid rgba(255,255,255,0.25)'
+                }}
+              >
 
                 {/* Header */}
 
@@ -3357,7 +3378,7 @@ export function ThemeEditor({
 
                         }}
 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="theme-editor-input"
 
                       />
 
@@ -3429,7 +3450,7 @@ export function ThemeEditor({
 
                         }}
 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="theme-editor-input"
 
                       />
 
@@ -3513,7 +3534,7 @@ export function ThemeEditor({
 
                           }}
 
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                          className="theme-editor-input"
 
                         />
 

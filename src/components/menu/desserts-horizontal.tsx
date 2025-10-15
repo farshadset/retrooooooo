@@ -153,7 +153,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   }
 
   return (
-    <section ref={ref} className="desserts-horizontal-section py-6 border-b border-gray-200">
+    <section ref={ref} className="desserts-horizontal-section py-6">
       <div className="container mx-auto px-3 sm:px-4">
         <div className="max-w-7xl mx-auto">
           {/* Section Header - Mobile responsive */}
