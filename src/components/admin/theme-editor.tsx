@@ -241,7 +241,7 @@ const getContrastTextColor = (hslColor: string): string => {
     const [h, s, l] = hslColor.split(' ').map(v => parseFloat(v.replace('%', '')))
 
     
-    
+
     // Convert HSL to RGB for better contrast calculation
 
     const hue = h / 360
@@ -251,11 +251,11 @@ const getContrastTextColor = (hslColor: string): string => {
     const lightness = l / 100
 
     
-    
+
     let r, g, b
 
     
-    
+
     if (saturation === 0) {
 
       r = g = b = lightness
@@ -279,13 +279,13 @@ const getContrastTextColor = (hslColor: string): string => {
       }
 
       
-      
+
       const q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation
 
       const p = 2 * lightness - q
 
       
-      
+
       r = hue2rgb(p, q, hue + 1/3)
 
       g = hue2rgb(p, q, hue)
@@ -295,7 +295,7 @@ const getContrastTextColor = (hslColor: string): string => {
     }
 
     
-    
+
     // Convert to 0-255 range
 
     r = Math.round(r * 255)
@@ -305,13 +305,13 @@ const getContrastTextColor = (hslColor: string): string => {
     b = Math.round(b * 255)
 
     
-    
+
     // Calculate relative luminance
 
     const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
 
     
-    
+
     // Return black for light backgrounds, white for dark backgrounds
 
     return luminance > 0.5 ? '0 0% 9%' : '0 0% 98%'
@@ -321,6 +321,24 @@ const getContrastTextColor = (hslColor: string): string => {
     // Fallback to default colors if parsing fails
 
     return '0 0% 9%'
+
+  }
+
+}
+
+// Function to check if background brightness is less than 50
+
+const isBackgroundDark = (hslColor: string): boolean => {
+
+  try {
+
+    const [h, s, l] = hslColor.split(' ').map(v => parseFloat(v.replace('%', '')))
+
+    return l < 50
+
+  } catch (error) {
+
+    return false
 
   }
 
@@ -652,17 +670,22 @@ function CollapsibleSection({
 
         onClick={handleToggle}
 
-        className="w-full flex items-center justify-between p-4 hover:bg-background/50 transition-colors"
+        className={`w-full flex items-center justify-between p-4 transition-all duration-200 tab-header ${isCurrentlyOpen ? 'active' : ''}`}
+        style={{
+          background: isCurrentlyOpen ? 'var(--tab-bg-active)' : 'var(--tab-bg-inactive)',
+          WebkitBackdropFilter: 'var(--tab-blur)',
+          backdropFilter: 'var(--tab-blur)',
+          border: `1px solid ${isCurrentlyOpen ? 'var(--tab-border-active)' : 'var(--tab-border-inactive)'}`,
+          borderRadius: '8px 8px 0 0'
+        }}
 
       >
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-3">
 
           <Icon size={20} />
 
           <span className="font-medium">{title}</span>
-
-          {helpText && <HelpTooltip content={helpText} />}
 
         </div>
 
@@ -707,6 +730,9 @@ export function ThemeEditor({
 }: ThemeEditorProps) {
 
   const { currentTheme, setTheme, applyPreset, resetToDefault, revertChanges, saveTheme, hasUnsavedChanges, presets } = useTheme()
+
+  // Check if background is dark (brightness < 50)
+  const isDarkBackground = isBackgroundDark(currentTheme.colors.background)
 
   const { 
 
@@ -926,7 +952,7 @@ export function ThemeEditor({
         {/* Main Editor Panel */}
 
         <Card 
-          className="flex-1 shadow-2xl overflow-hidden"
+          className={`flex-1 shadow-2xl overflow-hidden theme-editor-content ${isDarkBackground ? 'dark' : ''}`}
           style={{
             background: 'rgba(186, 186, 186, 0.5)',
             WebkitBackdropFilter: 'blur(40px)',
@@ -939,7 +965,7 @@ export function ThemeEditor({
 
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border">
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-3">
 
               <Palette size={24} />
 

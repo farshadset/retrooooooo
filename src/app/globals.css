@@ -9,7 +9,44 @@
   }
   
   :root {
-    /* Material Design 3 Color Tokens - Light Theme */
+    /* Tab Styling Variables */
+    --tab-bg-inactive: rgba(28, 28, 28, 0.104);
+    --tab-bg-active: rgba(236, 236, 236, 0.968);
+    --tab-border-inactive: rgba(230, 230, 230, 0.15);
+    --tab-border-active: rgba(233, 233, 233, 0.35);
+    --tab-blur: blur(50px);
+    --tab-text-inactive: #f8f6f6;
+    --tab-text-active: #000000;
+    
+    /* Text Color Variables for Theme Editor */
+    --theme-editor-text: inherit;
+    --theme-editor-text-dark: #F2F2F2;
+  }
+  
+  /* Theme Editor Text Styling */
+  .theme-editor-content {
+    color: var(--theme-editor-text);
+  }
+  
+  .theme-editor-content.dark {
+    color: var(--theme-editor-text-dark);
+  }
+  
+  .theme-editor-content.dark * {
+    color: inherit;
+  }
+  
+  /* Tab headers use their own specific colors */
+  .tab-header {
+    color: var(--tab-text-inactive) !important;
+  }
+  
+  .tab-header.active {
+    color: var(--tab-text-active) !important;
+  }
+  
+  /* Material Design 3 Color Tokens - Light Theme */
+  :root {
     /* Primary Colors */
     --md-primary: 0 68% 42%; /* Rich Red - Primary */
     --md-primary-container: 0 68% 90%; /* Light Red - Primary Container */
