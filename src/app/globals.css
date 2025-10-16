@@ -1157,3 +1157,158 @@
     padding-top: 0.25rem !important;
   }
 }
+
+/* Neumorphic Button Styles */
+.neu-button {
+  background-color: #e0e0e0;
+  border-radius: 50px;
+  box-shadow: inset 4px 4px 10px #bcbcbc, inset -4px -4px 10px #ffffff;
+  color: #4d4d4d;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 12px 32px;
+  transition: all 0.2s ease-in-out;
+  border: 2px solid rgb(206, 206, 206);
+  font-weight: 500;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 8px;
+}
+
+.neu-button:hover {
+  box-shadow: inset 2px 2px 5px #bcbcbc, inset -2px -2px 5px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
+}
+
+.neu-button:focus {
+  outline: none;
+  box-shadow: inset 2px 2px 5px #bcbcbc, inset -2px -2px 5px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
+}
+
+.neu-button:active {
+  box-shadow: inset 4px 4px 10px #bcbcbc, inset -4px -4px 10px #ffffff;
+}
+
+/* Green variant for save button */
+.neu-button-green {
+  background-color: #e8f5e8;
+  color: #2d5a2d;
+  box-shadow: inset 4px 4px 10px #c8e6c8, inset -4px -4px 10px #ffffff;
+  border: 2px solid #a8d8a8;
+}
+
+.neu-button-green:hover {
+  box-shadow: inset 2px 2px 5px #c8e6c8, inset -2px -2px 5px #ffffff, 2px 2px 5px #c8e6c8, -2px -2px 5px #ffffff;
+}
+
+.neu-button-green:focus {
+  outline: none;
+  box-shadow: inset 2px 2px 5px #c8e6c8, inset -2px -2px 5px #ffffff, 2px 2px 5px #c8e6c8, -2px -2px 5px #ffffff;
+}
+
+.neu-button-green:active {
+  box-shadow: inset 4px 4px 10px #c8e6c8, inset -4px -4px 10px #ffffff;
+}
+
+/* Red variant for cancel button */
+.neu-button-red {
+  background-color: #ffe8e8;
+  color: #8b2d2d;
+  box-shadow: inset 4px 4px 10px #ffc8c8, inset -4px -4px 10px #ffffff;
+  border: 2px solid #ffa8a8;
+}
+
+.neu-button-red:hover {
+  box-shadow: inset 2px 2px 5px #ffc8c8, inset -2px -2px 5px #ffffff, 2px 2px 5px #ffc8c8, -2px -2px 5px #ffffff;
+}
+
+.neu-button-red:focus {
+  outline: none;
+  box-shadow: inset 2px 2px 5px #ffc8c8, inset -2px -2px 5px #ffffff, 2px 2px 5px #ffc8c8, -2px -2px 5px #ffffff;
+}
+
+  .neu-button-red:active {
+    box-shadow: inset 4px 4px 10px #ffc8c8, inset -4px -4px 10px #ffffff;
+  }
+
+  /* Item count badges - always black text */
+  .item-count-badge {
+    color: #000000 !important;
+  }
+  
+  .item-count-badge * {
+    color: #000000 !important;
+  }
+
+  /* iOS Switch Styles - High Performance Optimized */
+  .ios-switch-container {
+    width: 51px;
+    height: 31px;
+    position: relative;
+    display: inline-block;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ios-switch-checkbox {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .ios-switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-color: #e9e9eb;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    will-change: background-color;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ios-switch-slider {
+    width: 27px;
+    height: 27px;
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ios-switch-checkbox:checked + .ios-switch-label {
+    background-color: #34c759;
+  }
+
+  .ios-switch-checkbox:checked + .ios-switch-label .ios-switch-slider {
+    transform: translateX(20px);
+  }
+
+  .ios-switch-checkbox:disabled + .ios-switch-label {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ios-switch-checkbox:disabled + .ios-switch-label .ios-switch-slider {
+    cursor: not-allowed;
+  }
+
+  /* Smooth active state with scale instead of width change */
+  .ios-switch-label:active .ios-switch-slider {
+    transform: scale(1.1);
+  }
+
+  .ios-switch-checkbox:checked + .ios-switch-label:active .ios-switch-slider {
+    transform: translateX(20px) scale(1.1);
+  }

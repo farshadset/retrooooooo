@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { IOSSwitch } from '@/components/ui/ios-switch'
 import { 
   Plus, 
   Edit, 
@@ -378,188 +379,13 @@ export function ItemManagement({
     <div className="space-y-6">
 
       
-      {/* Navbar Style Selection */}
-      <Card>
-        <CardHeader>
-          <CardTitle>انتخاب سبک نمایش نوبار</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {/* Mobile Layout - Single row without text labels */}
-            <div className="flex gap-2 sm:hidden">
-              {/* Text Only - Mobile */}
-              <div 
-                className={`flex-1 border rounded-lg p-3 cursor-pointer transition-all ${
-                  navbarStyle === 'text-only' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('text-only')}
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background w-full">
-                    <div className="flex gap-1 text-xs justify-center">
-                      <span className="px-2 py-1 bg-muted rounded text-xs">قهوه</span>
-                    </div>
-                  </div>
-                  
-                  {navbarStyle === 'text-only' && (
-                    <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  )}
-                </div>
-              </div>
-
-              {/* Icon Only - Mobile */}
-              <div 
-                className={`flex-1 border rounded-lg p-3 cursor-pointer transition-all ${
-                  navbarStyle === 'icon-only' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('icon-only')}
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background w-full">
-                    <div className="flex gap-1 text-xs justify-center">
-                      <div className="w-6 h-6 bg-muted rounded flex items-center justify-center">
-                        <Coffee size={14} />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {navbarStyle === 'icon-only' && (
-                    <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  )}
-                </div>
-              </div>
-
-              {/* Icon with Text - Mobile */}
-              <div 
-                className={`flex-1 border rounded-lg p-3 cursor-pointer transition-all ${
-                  navbarStyle === 'icon-with-text' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('icon-with-text')}
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background w-full">
-                    <div className="flex gap-1 text-xs justify-center">
-                      <div className="flex flex-col items-center space-y-0.5 p-1">
-                        <Coffee size={12} />
-                        <span className="text-xs">قهوه</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {navbarStyle === 'icon-with-text' && (
-                    <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop Layout - Grid with text labels */}
-            <div className="hidden sm:grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Text Only - Desktop */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                  navbarStyle === 'text-only' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('text-only')}
-              >
-                <div className="space-y-3">
-                  <h3 className="font-medium">فقط متن</h3>
-                  
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background">
-                    <div className="flex gap-2 text-xs justify-center">
-                      <span className="px-2 py-1 bg-muted rounded">قهوه</span>
-        </div>
-      </div>
-                  
-                  {navbarStyle === 'text-only' && (
-                    <div className="text-center">
-                      <Badge variant="default">انتخاب شده</Badge>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Icon Only - Desktop */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                  navbarStyle === 'icon-only' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('icon-only')}
-              >
-                <div className="space-y-3">
-                  <h3 className="font-medium">فقط آیکون</h3>
-                  
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background">
-                    <div className="flex gap-2 text-xs justify-center">
-                      <div className="w-8 h-8 bg-muted rounded flex items-center justify-center">
-                        <Coffee size={16} />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {navbarStyle === 'icon-only' && (
-                    <div className="text-center">
-                      <Badge variant="default">انتخاب شده</Badge>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Icon with Text - Desktop */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                  navbarStyle === 'icon-with-text' 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => onNavbarStyleChange?.('icon-with-text')}
-              >
-                <div className="space-y-3">
-                  <h3 className="font-medium">آیکون + متن</h3>
-                  
-                  {/* Preview */}
-                  <div className="border rounded p-2 bg-background">
-                    <div className="flex gap-2 text-xs justify-center">
-                      <div className="flex flex-col items-center space-y-1 p-1">
-                        <Coffee size={16} />
-                        <span>قهوه</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {navbarStyle === 'icon-with-text' && (
-                    <div className="text-center">
-                      <Badge variant="default">انتخاب شده</Badge>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Categories Management */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center space-x-2">
             <CardTitle>مدیریت نوبار</CardTitle>
-            <Badge variant="secondary">{localCategories.length}</Badge>
+            <Badge variant="itemCount">{localCategories.length}</Badge>
           </div>
           <Button
             size="sm"
@@ -575,7 +401,7 @@ export function ItemManagement({
             {localCategories.map((category, index) => (
               <div
                 key={category.id}
-                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background hover:bg-muted/50 transition-colors"
+                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background  transition-colors"
               >
                 {/* Mobile Layout */}
                 <div className="flex items-center justify-between w-full sm:hidden">
@@ -608,7 +434,7 @@ export function ItemManagement({
                     <div className="flex items-center justify-center">
                       <span className="font-medium text-sm text-center">{category.name}</span>
                     </div>
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge variant="itemCount" className="text-xs">
                       {localItems.filter(item => item.category === category.id).length} آیتم
                     </Badge>
                   </div>
@@ -628,7 +454,7 @@ export function ItemManagement({
                       size="sm"
                       variant="outline"
                       onClick={() => handleDeleteCategory(category.id)}
-                      className="text-destructive hover:text-destructive p-1.5"
+                      className="text-destructive  p-1.5"
                       title="حذف"
                     >
                       <Trash2 size={14} />
@@ -645,7 +471,7 @@ export function ItemManagement({
                     {getCategoryIcon(category.icon)}
                     <span className="font-medium">{category.name}</span>
                   </div>
-                  <Badge variant="secondary">
+                  <Badge variant="itemCount">
                     {localItems.filter(item => item.category === category.id).length} آیتم
                   </Badge>
                 </div>
@@ -681,7 +507,7 @@ export function ItemManagement({
                     size="sm"
                     variant="outline"
                     onClick={() => handleDeleteCategory(category.id)}
-                    className="text-destructive hover:text-destructive"
+                    className="text-destructive "
                     title="حذف"
                   >
                     <Trash2 size={16} />
@@ -699,7 +525,7 @@ export function ItemManagement({
           <div className="flex items-center space-x-2">
             <CardTitle>مدیریت آیتم‌ها</CardTitle>
             {selectedCategory && (
-              <Badge variant="secondary">{selectedCategoryItems.length}</Badge>
+              <Badge variant="itemCount">{selectedCategoryItems.length}</Badge>
             )}
           </div>
           <Button
@@ -723,13 +549,13 @@ export function ItemManagement({
                   className={`p-3 rounded-lg border-2 transition-all text-center ${
                     selectedCategory === category.id
                       ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/30'
+                      : 'border-muted-foreground/30  hover:bg-muted/30'
                   }`}
                 >
                   <div className="flex flex-col items-center space-y-2">
                     {getCategoryIcon(category.icon)}
                     <span className="text-sm font-medium">{category.name}</span>
-                    <Badge variant={selectedCategory === category.id ? "secondary" : "outline"}>
+                    <Badge variant="itemCount">
                       {localItems.filter(item => item.category === category.id).length}
                     </Badge>
                   </div>
@@ -748,56 +574,52 @@ export function ItemManagement({
               </div>
 
               {/* Category Discount Section */}
-              <div className="p-4 bg-white rounded-lg border border-gray-200">
-                <div className="flex items-center justify-between">
-                  {/* Percentage Input with Text (left) */}
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="number"
-                      min="1"
-                      max="99"
-                      value={categoryDiscounts[selectedCategory]?.percentage || 10}
-                      onChange={(e) => {
-                        if (onUpdateCategoryDiscounts) {
-                          const value = parseInt(e.target.value) || 0
-                          onUpdateCategoryDiscounts({
-                            ...categoryDiscounts,
-                            [selectedCategory]: {
-                              ...categoryDiscounts[selectedCategory],
-                              percentage: Math.min(99, Math.max(1, value))
-                            }
-                          })
-                        }
-                      }}
-                      className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                    />
-                    <span className="text-sm text-muted-foreground">%</span>
-                    <span className="text-sm font-bold text-gray-700">تخفیف</span>
-                  </div>
-
-                  {/* Toggle (right) */}
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id={`categoryDiscount-${selectedCategory}`}
-                      checked={categoryDiscounts[selectedCategory]?.isActive || false}
-                      onChange={(e) => {
-                        if (onUpdateCategoryDiscounts) {
-                          onUpdateCategoryDiscounts({
-                            ...categoryDiscounts,
-                            [selectedCategory]: {
-                              ...categoryDiscounts[selectedCategory],
-                              isActive: e.target.checked,
-                              percentage: categoryDiscounts[selectedCategory]?.percentage || 10
-                            }
-                          })
-                        }
-                      }}
-                      className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
-                    />
-                    <label htmlFor={`categoryDiscount-${selectedCategory}`} className="text-sm">
-                      {categoryDiscounts[selectedCategory]?.isActive ? 'فعال' : 'غیرفعال'}
-                    </label>
+              <div className="space-y-3">
+                {/* Percentage Input, Toggle, and Text */}
+                <div className="flex items-center gap-3">
+                  {/* Percentage Input */}
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={categoryDiscounts[selectedCategory]?.percentage || 10}
+                    onChange={(e) => {
+                      if (onUpdateCategoryDiscounts) {
+                        const value = parseInt(e.target.value) || 0
+                        onUpdateCategoryDiscounts({
+                          ...categoryDiscounts,
+                          [selectedCategory]: {
+                            ...categoryDiscounts[selectedCategory],
+                            percentage: Math.min(99, Math.max(1, value))
+                          }
+                        })
+                      }
+                    }}
+                    className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  />
+                  <span className="text-sm text-muted-foreground">%</span>
+                  
+                  {/* Toggle */}
+                  <IOSSwitch
+                    id={`categoryDiscount-${selectedCategory}`}
+                    checked={categoryDiscounts[selectedCategory]?.isActive || false}
+                    onChange={(checked) => {
+                      if (onUpdateCategoryDiscounts) {
+                        onUpdateCategoryDiscounts({
+                          ...categoryDiscounts,
+                          [selectedCategory]: {
+                            ...categoryDiscounts[selectedCategory],
+                            isActive: checked,
+                            percentage: categoryDiscounts[selectedCategory]?.percentage || 10
+                          }
+                        })
+                      }
+                    }}
+                  />
+                  
+                  {/* Text - Right side */}
+                  <div className="text-sm font-bold text-foreground ml-auto">
+                    تخفیف برای کل بخش
                   </div>
                 </div>
               </div>
@@ -807,7 +629,7 @@ export function ItemManagement({
                   {selectedCategoryItems.map((item, index) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background hover:bg-muted/50 transition-colors"
+                      className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background  transition-colors"
                     >
                       {/* Mobile Layout */}
                       <div className="flex items-center justify-between w-full sm:hidden">
@@ -916,7 +738,7 @@ export function ItemManagement({
                             size="sm"
                             variant="outline"
                             onClick={() => handleDeleteItem(item.id)}
-                            className="text-destructive hover:text-destructive p-1.5"
+                            className="text-destructive  p-1.5"
                             title="حذف"
                           >
                             <Trash2 size={14} />
@@ -926,7 +748,7 @@ export function ItemManagement({
 
                       {/* Desktop Layout */}
                       <div className="hidden sm:flex items-center space-x-3 flex-1">
-                        <Badge variant="outline">{index + 1}</Badge>
+                        <Badge variant="itemCount">{index + 1}</Badge>
                         <div className="space-y-1">
                           <div className="font-medium">{item.title}</div>
                           <div className="text-sm text-muted-foreground">{item.description}</div>
@@ -1028,7 +850,7 @@ export function ItemManagement({
                           size="sm"
                           variant="outline"
                           onClick={() => handleDeleteItem(item.id)}
-                          className="text-destructive hover:text-destructive"
+                          className="text-destructive "
                           title="حذف"
                         >
                           <Trash2 size={16} />
@@ -1098,7 +920,7 @@ export function ItemManagement({
                         className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
                         categoryForm.icon === iconOption.id
                             ? 'bg-blue-500 text-white border-blue-600'
-                            : 'bg-white hover:bg-gray-50 border-gray-300 hover:border-blue-400'
+                            : 'bg-white  border-gray-300 '
                       }`}
                         title={iconOption.name}
                     >
@@ -1158,7 +980,7 @@ export function ItemManagement({
                     setShowAddItem(false)
                     setItemForm({ title: '', description: '', price: 0, image: '', category: selectedCategory, supplementaryText: '' })
                   }}
-                  className="p-2 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-background/50 rounded-full"
+                  className="p-2 h-8 w-8 text-foreground/70   rounded-full"
                 >
                   <X size={16} />
                 </Button>
@@ -1297,12 +1119,10 @@ export function ItemManagement({
               {/* Individual Discount Toggle */}
               <div>
                 <div className="flex items-center space-x-3 mb-2">
-                  <input
-                    type="checkbox"
+                  <IOSSwitch
                     id="hasIndividualDiscount"
                     checked={itemForm.hasIndividualDiscount || false}
-                    onChange={(e) => setItemForm({ ...itemForm, hasIndividualDiscount: e.target.checked })}
-                    className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
+                    onChange={(checked) => setItemForm({ ...itemForm, hasIndividualDiscount: checked })}
                   />
                   <label htmlFor="hasIndividualDiscount" className="text-sm font-medium text-foreground">
                     تخفیف جداگانه برای این آیتم
@@ -1408,7 +1228,7 @@ export function ItemManagement({
                                     className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
                               category.icon === iconOption.id
                                         ? 'bg-blue-500 text-white border-blue-600'
-                                        : 'bg-white hover:bg-gray-50 border-gray-300 hover:border-blue-400'
+                                        : 'bg-white  border-gray-300 '
                             }`}
                                     title={iconOption.name}
                           >
@@ -1463,7 +1283,7 @@ export function ItemManagement({
                     variant="ghost"
                     size="sm"
                     onClick={handleCancelItemEdit}
-                    className="p-2 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-background/50 rounded-full"
+                    className="p-2 h-8 w-8 text-foreground/70   rounded-full"
                   >
                     <X size={16} />
                   </Button>
@@ -1658,12 +1478,10 @@ export function ItemManagement({
                       {/* Individual Discount Toggle */}
                       <div>
                         <div className="flex items-center space-x-3 mb-2">
-                          <input
-                            type="checkbox"
+                          <IOSSwitch
                             id={`hasIndividualDiscount-${item.id}`}
                             checked={item.hasIndividualDiscount || false}
-                            onChange={(e) => handleUpdateItem(item.id, { hasIndividualDiscount: e.target.checked })}
-                            className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
+                            onChange={(checked) => handleUpdateItem(item.id, { hasIndividualDiscount: checked })}
                           />
                           <label htmlFor={`hasIndividualDiscount-${item.id}`} className="text-sm font-medium text-foreground">
                             تخفیف جداگانه برای این آیتم

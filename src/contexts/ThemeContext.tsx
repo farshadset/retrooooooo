@@ -73,9 +73,24 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
         const autoMutedForeground = lightnessValue < 50 ? '0 0% 95%' : currentTheme.colors.mutedForeground
         root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
+
+        // Also update standard foreground colors when background is dark
+        if (lightnessValue < 50) {
+          root.style.setProperty('--foreground', '0 0% 100%')
+          root.style.setProperty('--muted-foreground', '0 0% 95%')
+          root.style.setProperty('--card-foreground', '0 0% 100%')
+        } else {
+          // Reset to theme colors for light backgrounds
+          root.style.setProperty('--foreground', currentTheme.colors.foreground)
+          root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
+          root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
+        }
       } catch {
         root.style.setProperty('--auto-foreground', '0 0% 9%')
         root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
+        root.style.setProperty('--foreground', currentTheme.colors.foreground)
+        root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
+        root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
       }
 
       // Apply typography variables

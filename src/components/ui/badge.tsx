@@ -16,6 +16,7 @@ const badgeVariants = cva(
         outline: "text-foreground",
         allergen: "border-transparent bg-red-100 text-red-800 hover:bg-red-200",
         nutritional: "border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200",
+        itemCount: "border-transparent bg-secondary text-black hover:bg-secondary/80 item-count-badge",
       },
     },
     defaultVariants: {

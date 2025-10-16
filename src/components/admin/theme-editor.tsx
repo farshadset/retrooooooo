@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
 import { Badge } from '@/components/ui/badge'
+import { IOSSwitch } from '@/components/ui/ios-switch'
 
 import { useTheme } from '@/contexts/ThemeContext'
 
@@ -27,6 +28,8 @@ import { Category, MenuItem, NavbarStyle, DessertsSectionConfig } from '@/types/
 import { HelpTooltip } from './help-tooltip'
 
 import { ItemManagement } from './item-management'
+
+import { UploadButton } from '@/components/ui/upload-button'
 
 
 
@@ -652,15 +655,15 @@ function CollapsibleSection({
 
         onClick={handleToggle}
 
-        className="w-full flex items-center justify-between p-4 hover:bg-background/50 transition-colors"
+        className="w-full flex items-center justify-between p-4  transition-colors rounded-lg"
 
       >
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-4">
 
-          <Icon size={20} />
+          <Icon size={20} className="ml-1" />
 
-          <span className="font-medium">{title}</span>
+          <span className="font-medium mr-1">{title}</span>
 
           {helpText && <HelpTooltip content={helpText} />}
 
@@ -810,16 +813,6 @@ export function ThemeEditor({
 
     
     
-    // If card background color is changing, update card foreground text color
-
-    if (colorUpdates.card) {
-
-      autoTextColors.cardForeground = getContrastTextColor(colorUpdates.card)
-
-    }
-
-    
-    
     // If primary color is changing, update primary foreground text color
 
     if (colorUpdates.primary) {
@@ -939,11 +932,11 @@ export function ThemeEditor({
 
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border">
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-4">
 
-              <Palette size={24} />
+              <Palette size={24} className="ml-1" />
 
-              <CardTitle className="text-xl">ویرایشگر تم</CardTitle>
+              <CardTitle className="text-xl mr-1">ویرایشگر تم</CardTitle>
 
 
 
@@ -959,11 +952,7 @@ export function ThemeEditor({
 
                 <>
 
-                  <Button
-
-                    variant="default"
-
-                    size="sm"
+                  <button
 
                     onClick={() => {
 
@@ -973,21 +962,17 @@ export function ThemeEditor({
 
                     }}
 
-                    className="bg-green-600 hover:bg-green-700 text-white px-4"
+                    className="neu-button neu-button-green"
 
                   >
 
-                    <span className="sm:hidden">تایید</span>
+                    <span className="sm:hidden">ذخیره</span>
 
-                    <span className="hidden sm:inline">تایید تغییرات</span>
+                    <span className="hidden sm:inline">ذخیره</span>
 
-                  </Button>
+                  </button>
 
-                  <Button
-
-                    variant="outline"
-
-                    size="sm"
+                  <button
 
                     onClick={() => {
 
@@ -997,15 +982,15 @@ export function ThemeEditor({
 
                     }}
 
-                    className="border-red-500 text-red-600 hover:bg-red-50 px-4"
+                    className="neu-button neu-button-red"
 
                   >
 
                     <span className="sm:hidden">لغو</span>
 
-                    <span className="hidden sm:inline">لغو تغییرات</span>
+                    <span className="hidden sm:inline">لغو</span>
 
-                  </Button>
+                  </button>
 
                 </>
 
@@ -1047,11 +1032,11 @@ export function ThemeEditor({
 
                 <div className="space-y-3">
 
-                  <h3 className="font-semibold flex items-center space-x-2">
+                  <h3 className="font-semibold flex items-center space-x-3">
 
-                    <Sparkles size={18} />
+                    <Sparkles size={18} className="ml-1" />
 
-                    <span>تم‌های آماده</span>
+                    <span className="mr-1">تم‌های آماده</span>
 
                     {/* removed extra question icon */}
 
@@ -1095,7 +1080,7 @@ export function ThemeEditor({
 
                   icon={Palette} 
 
-                  helpText="تنظیم رنگ پس‌زمینه، رنگ اصلی و پس‌زمینه آیتم‌ها"
+                  helpText="تنظیم رنگ پس‌زمینه و رنگ اصلی"
 
                   onOpen={() => setActiveSection('colors')}
 
@@ -1105,7 +1090,7 @@ export function ThemeEditor({
 
                 >
 
-                  <div className="space-y-4">
+                  <div className="space-y-4 pt-4">
 
                     <ColorInput
 
@@ -1128,23 +1113,6 @@ export function ThemeEditor({
                       onChange={(value) => updateColors({ primary: value })}
 
                     />
-
-                    
-                    
-                    <ColorInput
-
-                      label="پس‌زمینه آیتم‌ها"
-
-                      value={currentTheme.colors.card || '0 0% 100%'}
-
-                      onChange={(value) => updateColors({ card: value })}
-
-                    />
-                    
-
-                    
-
-                    
 
                     
                   </div>
@@ -1171,35 +1139,80 @@ export function ThemeEditor({
 
                 >
 
-                  <div className="space-y-4">
+                  <div className="space-y-4 pt-4">
 
                     {/* Header Type Selection */}
 
-                    <div>
+                      <div>
 
-                      <label className="block text-sm font-medium mb-2">نوع سربرگ</label>
+                        <label className="block text-lg font-semibold mb-3 text-center">نوع سربرگ</label>
 
-                      <select
+                        <div className="flex justify-center">
+                          <div 
+                            className="flex p-3 rounded-full gap-2"
+                            style={{
+                              background: 'rgba(255, 255, 255, 0.84)',
+                              WebkitBackdropFilter: 'blur(50px)',
+                              backdropFilter: 'blur(50px)',
+                              border: '1px solid rgba(255, 255, 255, 0.94)'
+                            }}
+                          >
+                            <input 
+                              type="radio" 
+                              id="radio-text" 
+                              name="header-type" 
+                              value="text"
+                              checked={currentTheme.header.type === 'text'}
+                              onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
+                              className="hidden"
+                            />
+                            <input 
+                              type="radio" 
+                              id="radio-logo" 
+                              name="header-type" 
+                              value="logo"
+                              checked={currentTheme.header.type === 'logo'}
+                              onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
+                              className="hidden"
+                            />
+                            <input 
+                              type="radio" 
+                              id="radio-textAndLogo" 
+                              name="header-type" 
+                              value="textAndLogo"
+                              checked={currentTheme.header.type === 'textAndLogo'}
+                              onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
+                              className="hidden"
+                            />
 
-                        value={currentTheme.header.type}
+                            <label
+                              htmlFor="radio-text"
+                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                                currentTheme.header.type === 'text' ? 'text-blue-600' : 'text-black'
+                              }`}
+                            >
+                              فقط متن
+                            </label>
+                            <label
+                              htmlFor="radio-logo"
+                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                                currentTheme.header.type === 'logo' ? 'text-blue-600' : 'text-black'
+                              }`}
+                            >
+                              فقط لوگو
+                            </label>
+                            <label
+                              htmlFor="radio-textAndLogo"
+                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                                currentTheme.header.type === 'textAndLogo' ? 'text-blue-600' : 'text-black'
+                              }`}
+                            >
+                              متن و لوگو
+                            </label>
+                          </div>
+                        </div>
 
-                        onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
-
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-
-                      >
-
-                        <option value="text">فقط متن</option>
-
-                        <option value="logo">فقط لوگو</option>
-
-                        <option value="textAndLogo">متن و لوگو</option>
-
-                      </select>
-
-                    </div>
-
-
+                      </div>
 
                     {/* Header Title */}
 
@@ -1229,47 +1242,28 @@ export function ThemeEditor({
 
                      <div>
 
-                       <label className="block text-sm font-medium mb-2">آپلود لوگو</label>
-
                     <div className="space-y-2">
 
-                      <input
+                      <UploadButton
+                        accept=".png"
+                        onChange={(file) => {
+                          if (file) {
+                            // Check file size (max 2MB)
+                            if (file.size > 2 * 1024 * 1024) {
+                              alert('حجم فایل باید کمتر از 2 مگابایت باشد')
+                              return
+                            }
+                            // Create a temporary URL for preview
+                            const url = URL.createObjectURL(file)
+                            updateHeader({ logoUrl: url })
+                          }
+                        }}
+                        className="flex justify-start"
+                      >
+                        آپلود لوگو
+                      </UploadButton>
 
-                           type="file"
-
-                           accept=".png"
-
-                           onChange={(e) => {
-
-                             const file = e.target.files?.[0]
-
-                             if (file) {
-
-                               // Check file size (max 2MB)
-
-                               if (file.size > 2 * 1024 * 1024) {
-
-                                 alert('حجم فایل باید کمتر از 2 مگابایت باشد')
-
-                                 return
-
-                               }
-
-                               // Create a temporary URL for preview
-
-                               const url = URL.createObjectURL(file)
-
-                               updateHeader({ logoUrl: url })
-
-                             }
-
-                           }}
-
-                           className="w-full px-3 py-2 border border-border rounded-lg bg-background file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
-
-                         />
-
-                         <div className="text-xs text-muted-foreground space-y-1">
+                         <div className="text-xs space-y-1" style={{ color: '#080702' }}>
 
                            <p>• فرمت فایل: PNG</p>
 
@@ -1343,6 +1337,77 @@ export function ThemeEditor({
 
                 >
 
+                  <div className="space-y-4 pt-4">
+                    {/* Navbar Style Selection */}
+                    <div>
+                      <label className="block text-lg font-semibold mb-3 text-center">انتخاب سبک نمایش نوبار</label>
+                      <div className="flex justify-center">
+                        <div 
+                          className="flex p-3 rounded-full gap-2"
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.84)',
+                            WebkitBackdropFilter: 'blur(50px)',
+                            backdropFilter: 'blur(50px)',
+                            border: '1px solid rgba(255, 255, 255, 0.94)'
+                          }}
+                        >
+                          <input 
+                            type="radio" 
+                            id="radio-navbar-text" 
+                            name="navbar-style" 
+                            value="text-only"
+                            checked={navbarStyle === 'text-only'}
+                            onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
+                            className="hidden"
+                          />
+                          <input 
+                            type="radio" 
+                            id="radio-navbar-icon" 
+                            name="navbar-style" 
+                            value="icon-only"
+                            checked={navbarStyle === 'icon-only'}
+                            onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
+                            className="hidden"
+                          />
+                          <input 
+                            type="radio" 
+                            id="radio-navbar-icon-text" 
+                            name="navbar-style" 
+                            value="icon-with-text"
+                            checked={navbarStyle === 'icon-with-text'}
+                            onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
+                            className="hidden"
+                          />
+
+                          <label
+                            htmlFor="radio-navbar-text"
+                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                              navbarStyle === 'text-only' ? 'text-blue-600' : 'text-black'
+                            }`}
+                          >
+                            فقط متن
+                          </label>
+                          <label
+                            htmlFor="radio-navbar-icon"
+                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                              navbarStyle === 'icon-only' ? 'text-blue-600' : 'text-black'
+                            }`}
+                          >
+                            فقط آیکن
+                          </label>
+                          <label
+                            htmlFor="radio-navbar-icon-text"
+                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
+                              navbarStyle === 'icon-with-text' ? 'text-blue-600' : 'text-black'
+                            }`}
+                          >
+                            متن و آیکن
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                     <ItemManagement 
 
                       categories={categories}
@@ -1397,13 +1462,13 @@ export function ThemeEditor({
 
                     {/* Section Settings */}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
 
                       <div className="space-y-3">
 
                         <label className="block text-sm font-medium">عنوان بخش</label>
 
-                      <input
+                        <input
 
                           type="text"
 
@@ -1477,9 +1542,89 @@ export function ThemeEditor({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
+                      {/* Discount Configuration */}
+
+                      <div className="space-y-3">
+
+                        {/* Percentage Input, Toggle, and Text */}
+
+                        <div className="flex items-center gap-3">
+
+                          {/* Percentage Input */}
+
+                          <input
+
+                            type="number"
+
+                            min="1"
+
+                            max="99"
+
+                            value={dessertsDiscountConfig?.percentage || 10}
+
+                            onChange={(e) => {
+
+                              const value = parseInt(e.target.value) || 0
+
+                              updateDessertsDiscountConfig({ 
+
+                                ...dessertsDiscountConfig!, 
+
+                                percentage: Math.min(99, Math.max(1, value)) 
+
+                              })
+
+                            }}
+
+                            className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+
+                          />
+
+                          <span className="text-sm text-muted-foreground">%</span>
+
+                          
+
+                          {/* Toggle */}
+
+                          <IOSSwitch
+
+                            id="dessertsDiscount"
+
+                            checked={dessertsDiscountConfig?.isActive || false}
+
+                            onChange={(checked) => {
+
+                              updateDessertsDiscountConfig({ 
+
+                                ...dessertsDiscountConfig!, 
+
+                                isActive: checked 
+
+                              })
+
+                            }}
+
+                          />
+
+                          
+
+                          {/* Text - Right side */}
+
+                          <div className="text-sm font-bold text-foreground ml-auto">
+
+                            تخفیف برای کل بخش
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+
+
                       {/* Visibility Toggle */}
 
-                      <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200">
+                      <div className="flex items-center justify-between">
 
                         <div>
 
@@ -1489,21 +1634,19 @@ export function ThemeEditor({
 
                         <div className="flex items-center gap-2">
 
-                      <input
-
-                            type="checkbox"
+                      <IOSSwitch
 
                             id="dessertsVisibility"
 
                             checked={dessertsConfig?.isVisible || false}
 
-                            onChange={(e) => {
+                            onChange={(checked) => {
 
                               const newConfig = { 
 
                                 ...dessertsConfig!, 
 
-                                isVisible: e.target.checked 
+                                isVisible: checked 
 
                               }
 
@@ -1511,115 +1654,11 @@ export function ThemeEditor({
 
                             }}
 
-                            className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
-
                           />
 
-                          <label htmlFor="dessertsVisibility" className="text-sm">
-
-                            {dessertsConfig?.isVisible ? 'فعال' : 'غیرفعال'}
-
-                          </label>
-
                       </div>
 
                     </div>
-
-
-
-                      {/* Discount Configuration */}
-
-                      <div className="p-4 bg-white rounded-lg border border-gray-200">
-
-                        <div className="flex items-center justify-between">
-
-                          {/* Percentage Input (left) */}
-
-                          <div className="flex items-center gap-2">
-
-                            <input
-
-                              type="number"
-
-                              min="1"
-
-                              max="99"
-
-                              value={dessertsDiscountConfig?.percentage || 10}
-
-                              onChange={(e) => {
-
-                                const value = parseInt(e.target.value) || 0
-
-                                updateDessertsDiscountConfig({ 
-
-                                  ...dessertsDiscountConfig!, 
-
-                                  percentage: Math.min(99, Math.max(1, value)) 
-
-                                })
-
-                              }}
-
-                              className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-
-                            />
-
-                            <span className="text-sm text-muted-foreground">%</span>
-
-                  </div>
-
-
-
-                          {/* Center Text */}
-
-                          <div className="text-sm font-bold text-gray-700">
-
-                            تخفیف
-
-                      </div>
-
-
-
-                          {/* Toggle (right, opposite the input) */}
-
-                      <div className="flex items-center gap-2">
-
-                        <input
-
-                          type="checkbox"
-
-                              id="dessertsDiscount"
-
-                              checked={dessertsDiscountConfig?.isActive || false}
-
-                              onChange={(e) => {
-
-                                updateDessertsDiscountConfig({ 
-
-                                  ...dessertsDiscountConfig!, 
-
-                                  isActive: e.target.checked 
-
-                                })
-
-                              }}
-
-                          className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
-
-                        />
-
-                            <label htmlFor="dessertsDiscount" className="text-sm">
-
-                              {dessertsDiscountConfig?.isActive ? 'فعال' : 'غیرفعال'}
-
-                      </label>
-
-                      </div>
-
-                    </div>
-
-                  </div>
 
                     </div>
 
@@ -1627,7 +1666,7 @@ export function ThemeEditor({
 
                     {/* Icon Selection */}
 
-                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="space-y-4">
 
                       <div className="mb-4">
 
@@ -1667,7 +1706,7 @@ export function ThemeEditor({
 
                                 ? 'border-primary bg-primary/10 shadow-md'
 
-                                : 'border-gray-200 hover:border-gray-300'
+                                : 'border-gray-200 '
 
                             }`}
 
@@ -1711,7 +1750,7 @@ export function ThemeEditor({
 
                     {/* Desserts Items Display */}
 
-                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                    <div className="space-y-4">
 
                       <div className="flex items-center justify-between mb-4">
 
@@ -1723,7 +1762,7 @@ export function ThemeEditor({
 
                         <div className="flex items-center gap-2">
 
-                          <Badge variant="outline" className="text-sm">
+                          <Badge variant="itemCount" className="text-sm">
 
                             {menuItems.filter(item => item.category === 'desserts').length} آیتم
 
@@ -1765,7 +1804,7 @@ export function ThemeEditor({
 
                                 key={item.id}
 
-                                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background hover:bg-muted/50 transition-colors"
+                                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background transition-colors"
 
                               >
 
@@ -2025,7 +2064,7 @@ export function ThemeEditor({
 
                                         }}
 
-                                        className="text-destructive hover:text-destructive p-1.5"
+                                        className="text-destructive  p-1.5"
 
                                         title="حذف"
 
@@ -2045,7 +2084,7 @@ export function ThemeEditor({
 
                                 <div className="hidden sm:flex items-center space-x-3 flex-1">
 
-                                  <Badge variant="outline">{index + 1}</Badge>
+                                  <Badge variant="itemCount">{index + 1}</Badge>
 
                                   <div className="space-y-1">
 
@@ -2287,7 +2326,7 @@ export function ThemeEditor({
 
                                     }}
 
-                                    className="text-destructive hover:text-destructive"
+                                    className="text-destructive "
 
                                     title="حذف"
 
@@ -2408,7 +2447,7 @@ export function ThemeEditor({
 
                                     ? "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-primary text-primary-foreground border-gold shadow-[0_0_12px_2px_hsl(var(--primary)/0.4)] hover:bg-primary hover:border-gold hover:scale-100"
 
-                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:bg-secondary/70 hover:border-gold/50 hover:scale-105"
+                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:border-gold/50 hover:scale-105"
 
                                   }
 
@@ -2674,7 +2713,7 @@ export function ThemeEditor({
 
                                     ? "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-primary text-primary-foreground border-gold shadow-[0_0_12px_2px_hsl(var(--primary)/0.4)] hover:bg-primary hover:border-gold hover:scale-100"
 
-                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:bg-secondary/70 hover:border-gold/50 hover:scale-105"
+                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:border-gold/50 hover:scale-105"
 
                                   }
 
@@ -2956,7 +2995,7 @@ export function ThemeEditor({
 
                                     ? "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-primary text-primary-foreground border-gold shadow-[0_0_12px_2px_hsl(var(--primary)/0.4)] hover:bg-primary hover:border-gold hover:scale-100"
 
-                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:bg-secondary/70 hover:border-gold/50 hover:scale-105"
+                                    : "inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground flex-shrink-0 min-w-[80px] sm:min-w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 h-auto rounded-xl border-2 transition-all duration-300 ease-in-out backdrop-blur-md font-medium font-body active:scale-95 bg-transparent backdrop-blur-md border-transparent text-foreground hover:border-gold/50 hover:scale-105"
 
                                   }
 
@@ -3170,7 +3209,7 @@ export function ThemeEditor({
 
                       }}
 
-                      className="p-2 h-8 w-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full"
+                      className="p-2 h-8 w-8 text-gray-500   rounded-full"
 
                     >
 
@@ -3232,73 +3271,39 @@ export function ThemeEditor({
 
                           <div className="flex justify-center">
 
-                            <input
-
-                              type="file"
-
+                            <UploadButton
                               accept="image/*"
-
-                              onChange={(e) => {
-
-                                const file = e.target.files?.[0]
-
+                              onChange={(file) => {
                                 if (file) {
-
                                   // Validate file size (max 2MB)
-
                                   const maxSize = 2 * 1024 * 1024
-
                                   if (file.size > maxSize) {
-
                                     alert('حجم فایل نباید بیشتر از 2 مگابایت باشد')
-
                                     return
-
                                   }
-
-                                  
                                   
                                   // Validate file type
-
                                   if (!file.type.startsWith('image/')) {
-
                                     alert('فقط فایل‌های تصویری مجاز هستند')
-
                                     return
-
                                   }
-
-                                  
                                   
                                   // Convert to base64 and update form
-
                                   const reader = new FileReader()
-
                                   reader.onload = (e) => {
-
                                     const imageData = e.target?.result as string
-
                                     if (editingDessertsItem) {
-
                                       setEditingDessertsItem({ ...editingDessertsItem, image: imageData })
-
                                     } else {
-
                                       setDessertsItemForm({ ...dessertsItemForm, image: imageData })
-
                                     }
-
                                   }
-
                                   reader.readAsDataURL(file)
-
                                 }
-
                               }}
-
-                              className="p-3 border border-gray-300 rounded-lg text-sm bg-background text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-all duration-200"
-
-                            />
+                            >
+                              آپلود تصویر
+                            </UploadButton>
 
                           </div>
 
@@ -3464,29 +3469,25 @@ export function ThemeEditor({
 
                       <div className="flex items-center space-x-3 mb-2">
 
-                        <input
-
-                          type="checkbox"
+                        <IOSSwitch
 
                           id="hasIndividualDiscount"
 
                           checked={editingDessertsItem ? editingDessertsItem.hasIndividualDiscount || false : dessertsItemForm.hasIndividualDiscount}
 
-                          onChange={(e) => {
+                          onChange={(checked) => {
 
                             if (editingDessertsItem) {
 
-                              setEditingDessertsItem({ ...editingDessertsItem, hasIndividualDiscount: e.target.checked })
+                              setEditingDessertsItem({ ...editingDessertsItem, hasIndividualDiscount: checked })
 
                             } else {
 
-                              setDessertsItemForm({ ...dessertsItemForm, hasIndividualDiscount: e.target.checked })
+                              setDessertsItemForm({ ...dessertsItemForm, hasIndividualDiscount: checked })
 
                             }
 
                           }}
-
-                          className="w-4 h-4 mobile-checkbox text-primary border-border rounded focus:ring-primary focus:ring-2"
 
                         />
 
