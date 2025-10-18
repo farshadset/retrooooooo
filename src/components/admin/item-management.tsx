@@ -40,6 +40,7 @@ import {
   MenuItemFormData,
   NavbarStyle
 } from '@/types/menu'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface CategoryDiscount {
   isActive: boolean
@@ -113,6 +114,23 @@ export function ItemManagement({
   categoryDiscounts = {},
   onUpdateCategoryDiscounts
 }: ItemManagementProps) {
+  const { currentTheme } = useTheme()
+  
+  // Calculate background brightness to determine popup styling
+  const getBackgroundBrightness = () => {
+    try {
+      const bgParts = currentTheme.colors.background.split(' ')
+      const lightnessRaw = bgParts[2] || '50%'
+      const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
+      return lightnessValue
+    } catch {
+      return 50 // Default to 50 if parsing fails
+    }
+  }
+  
+  const backgroundBrightness = getBackgroundBrightness()
+  const isDarkBackground = backgroundBrightness < 50
+  
   const [localCategories, setLocalCategories] = useState<Category[]>(categories)
   const [localItems, setLocalItems] = useState<MenuItem[]>(items)
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -875,38 +893,44 @@ export function ItemManagement({
 
       {/* Add Category Modal */}
       {showAddCategory && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[99999999]">
-          <Card className="w-96 max-w-[90vw]">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]">
+          <Card className={`w-96 max-w-[90vw] backdrop-blur-md border border-border shadow-2xl ${
+              isDarkBackground 
+                ? 'bg-black/95 text-white' 
+                : 'bg-card/95'
+            }`}>
             <CardHeader>
-              <CardTitle>افزودن بخش جدید</CardTitle>
+              <CardTitle className={isDarkBackground ? 'text-white' : ''}>افزودن بخش جدید</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">نام بخش *</label>
+                <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>نام بخش *</label>
                 <input
                   type="text"
                   value={categoryForm.name}
                   onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                  className="w-full p-3 border border-border rounded-lg"
+                  className={`w-full p-3 border border-border rounded-lg ${
+                    isDarkBackground 
+                      ? 'text-white placeholder:text-white/70' 
+                      : 'text-foreground placeholder:text-muted-foreground'
+                  }`}
+                  style={{
+                    backgroundColor: `hsl(${currentTheme.colors.background})`
+                  }}
                   placeholder="مثال: قهوه‌های ویژه"
                   autoFocus
                 />
               </div>
               
-              <div>
-                <label className="block text-sm font-medium mb-2">توضیحات (اختیاری)</label>
-                <input
-                  type="text"
-                  value={categoryForm.description}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
-                  className="w-full p-3 border border-border rounded-lg"
-                  placeholder="توضیحات بخش"
-                />
-              </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">انتخاب آیکون</label>
-                <div className="w-full border border-border rounded-lg p-2">
+                <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب آیکون</label>
+                <div 
+                  className="w-full border border-border rounded-lg p-2"
+                  style={{
+                    backgroundColor: `hsl(${currentTheme.colors.background})`
+                  }}
+                >
                   <div className="flex flex-wrap gap-1">
                   {availableIcons.map((iconOption) => (
                     <button
@@ -920,8 +944,15 @@ export function ItemManagement({
                         className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
                         categoryForm.icon === iconOption.id
                             ? 'bg-blue-500 text-white border-blue-600'
-                            : 'bg-white  border-gray-300 '
+                            : isDarkBackground 
+                              ? 'text-white border-gray-600 hover:bg-gray-800'
+                              : 'text-gray-700 border-gray-300 hover:bg-gray-50'
                       }`}
+                        style={{
+                          backgroundColor: categoryForm.icon === iconOption.id 
+                            ? undefined 
+                            : `hsl(${currentTheme.colors.background})`
+                        }}
                         title={iconOption.name}
                     >
                       {iconOption.icon}
@@ -938,7 +969,7 @@ export function ItemManagement({
                   disabled={!categoryForm.name.trim()}
                 >
                   <Save size={16} />
-                  <span>افزودن</span>
+                  <span className={isDarkBackground ? 'text-white' : ''}>افزودن</span>
                 </Button>
                 <Button 
                   variant="outline" 
@@ -949,7 +980,7 @@ export function ItemManagement({
                   className="flex-1"
                 >
                   <X size={16} />
-                  <span>لغو</span>
+                  <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
                 </Button>
               </div>
             </CardContent>
@@ -1180,16 +1211,20 @@ export function ItemManagement({
       {/* Edit Category Modal */}
                   {editingCategory && typeof document !== 'undefined' && createPortal(
               <div
-                className="fixed inset-0 bg-black/50 flex items-center justify-center z-[99999999]"
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     handleCancelCategoryEdit()
                   }
                 }}
               >
-          <Card className="w-96 max-w-[90vw]">
+          <Card className={`w-96 max-w-[90vw] backdrop-blur-md border border-border shadow-2xl ${
+              isDarkBackground 
+                ? 'bg-black/95 text-white' 
+                : 'bg-card/95'
+            }`}>
             <CardHeader>
-              <CardTitle>ویرایش نوبار</CardTitle>
+              <CardTitle className={isDarkBackground ? 'text-white' : ''}>ویرایش نوبار</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {(() => {
@@ -1200,12 +1235,19 @@ export function ItemManagement({
                   <>
                     {/* انتخاب نام */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">انتخاب نام</label>
+                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب نام</label>
                       <input
                         type="text"
                         defaultValue={category.name}
                         onChange={(e) => handleUpdateCategory(category.id, { name: e.target.value })}
-                        className="w-full p-3 border border-border rounded-lg"
+                        className={`w-full p-3 border border-border rounded-lg ${
+                          isDarkBackground 
+                            ? 'text-white placeholder:text-white/70' 
+                            : 'text-foreground placeholder:text-muted-foreground'
+                        }`}
+                        style={{
+                          backgroundColor: `hsl(${currentTheme.colors.background})`
+                        }}
                         placeholder="نام بخش را وارد کنید..."
                         autoFocus
                       />
@@ -1213,8 +1255,13 @@ export function ItemManagement({
                     
                                               {/* انتخاب آیکون */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">انتخاب آیکون</label>
-                            <div className="w-full border border-border rounded-lg p-2">
+                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب آیکون</label>
+                            <div 
+                              className="w-full border border-border rounded-lg p-2"
+                              style={{
+                                backgroundColor: `hsl(${currentTheme.colors.background})`
+                              }}
+                            >
                               <div className="flex flex-wrap gap-1">
                         {availableIcons.map((iconOption) => (
                           <button
@@ -1228,8 +1275,15 @@ export function ItemManagement({
                                     className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
                               category.icon === iconOption.id
                                         ? 'bg-blue-500 text-white border-blue-600'
-                                        : 'bg-white  border-gray-300 '
+                                        : isDarkBackground 
+                                          ? 'text-white border-gray-600 hover:bg-gray-800'
+                                          : 'text-gray-700 border-gray-300 hover:bg-gray-50'
                             }`}
+                                    style={{
+                                      backgroundColor: category.icon === iconOption.id 
+                                        ? undefined 
+                                        : `hsl(${currentTheme.colors.background})`
+                                    }}
                                     title={iconOption.name}
                           >
                             {iconOption.icon}
@@ -1245,7 +1299,7 @@ export function ItemManagement({
                         className="flex-1"
                       >
                         <Save size={16} />
-                        <span>ذخیره</span>
+                        <span className={isDarkBackground ? 'text-white' : ''}>ذخیره</span>
                       </Button>
                       <Button 
                         variant="outline" 
@@ -1253,7 +1307,7 @@ export function ItemManagement({
                         className="flex-1"
                       >
                         <X size={16} />
-                        <span>لغو</span>
+                        <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
                       </Button>
                     </div>
                   </>
@@ -1275,15 +1329,19 @@ export function ItemManagement({
               }
             }}
           >
-            <Card className="w-[500px] max-w-[90vw] max-h-[90vh] bg-card/95 backdrop-blur-md border border-border shadow-2xl flex flex-col">
+            <Card className={`w-[500px] max-w-[90vw] max-h-[90vh] backdrop-blur-md border border-border shadow-2xl flex flex-col ${
+              isDarkBackground 
+                ? 'bg-black/95 text-white' 
+                : 'bg-card/95'
+            }`}>
               <CardHeader className="flex-shrink-0 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold">ویرایش آیتم</CardTitle>
+                  <CardTitle className={`text-xl font-bold ${isDarkBackground ? 'text-white' : ''}`}>ویرایش آیتم</CardTitle>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={handleCancelItemEdit}
-                    className="p-2 h-8 w-8 text-foreground/70   rounded-full"
+                    className={`p-2 h-8 w-8 rounded-full ${isDarkBackground ? 'text-white/70' : 'text-foreground/70'}`}
                   >
                     <X size={16} />
                   </Button>
@@ -1298,7 +1356,7 @@ export function ItemManagement({
                     <div className="space-y-4">
                       {/* Image Management Section - Moved to top and centered */}
                       <div className="text-center">
-                        <label className="block text-sm font-medium mb-3">تصویر آیتم</label>
+                        <label className={`block text-sm font-medium mb-3 ${isDarkBackground ? 'text-white' : ''}`}>تصویر آیتم</label>
                         
                         {/* Current Image Preview */}
                         {item.image && (
@@ -1310,7 +1368,7 @@ export function ItemManagement({
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <p className="text-xs text-muted-foreground mt-2">تصویر فعلی</p>
+                            <p className={`text-xs mt-2 ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>تصویر فعلی</p>
                           </div>
                         )}
                         
@@ -1346,7 +1404,7 @@ export function ItemManagement({
                             }}
                             className="w-full max-w-xs mx-auto p-3 border border-border rounded-lg text-sm bg-background text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-all duration-200"
                           />
-                          <p className="text-xs text-muted-foreground">
+                          <p className={`text-xs ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>
                             حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
                           </p>
                         </div>
@@ -1365,7 +1423,7 @@ export function ItemManagement({
                       </div>
 
                     <div>
-                        <label className="block text-sm font-medium mb-2 text-foreground">نام آیتم *</label>
+                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>نام آیتم</label>
                       <input
                         type="text"
                         value={item.title}
@@ -1376,9 +1434,19 @@ export function ItemManagement({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium mb-2 text-foreground">
+                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>توضیحات</label>
+                      <textarea
+                        value={item.description}
+                        onChange={(e) => handleUpdateItem(item.id, { description: e.target.value })}
+                          className="w-full p-3 border border-border rounded-lg resize-none bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        rows={3}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>
                         توضیحات تکمیلی
-                        <span className="text-xs text-muted-foreground mr-2">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
+                        <span className={`text-xs mr-2 ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
                       </label>
                       <input
                         type="text"
@@ -1389,17 +1457,7 @@ export function ItemManagement({
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium mb-2 text-foreground">توضیحات *</label>
-                      <textarea
-                        value={item.description}
-                        onChange={(e) => handleUpdateItem(item.id, { description: e.target.value })}
-                          className="w-full p-3 border border-border rounded-lg resize-none bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                        rows={3}
-                      />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium mb-2 text-foreground">قیمت (تومان) *</label>
+                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>قیمت (تومان)</label>
                       <input
                         type="number"
                         value={item.price || ''}
@@ -1408,91 +1466,26 @@ export function ItemManagement({
                         min="0"
                       />
                         
-                        {/* Current Price Display */}
-                        <div className="mt-2 p-2 bg-muted/30 rounded-lg">
-                          <div className="text-xs text-muted-foreground mb-1">قیمت فعلی:</div>
-                          <div className="text-sm">
-                            {(() => {
-                              // Check for individual discount first
-                              if (item.hasIndividualDiscount && item.discountedPrice) {
-                                return (
-                                  <div className="flex items-center gap-2">
-                                    {/* Individual Discounted Price - Green */}
-                                    <span className="font-medium text-green-600">
-                                      {item.discountedPrice.toLocaleString('en-US', { 
-                                        minimumFractionDigits: 0, 
-                                        maximumFractionDigits: 2 
-                                      }).replace(/,/g, '.')} تومان
-                                    </span>
-                                    {/* Original Price - Red with Strike-through */}
-                                    <span className="text-xs text-red-600 line-through">
-                                      {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
-                                    </span>
-                    </div>
-                                )
-                              }
-                              
-                              // Check for category discount
-                              const categoryDiscount = categoryDiscounts[item.category]
-                              if (categoryDiscount?.isActive) {
-                                const originalPrice = Number(item.price) || 0
-                                const discountPercentage = Number(categoryDiscount.percentage) || 0
-                                
-                                // Validate inputs
-                                if (originalPrice > 0 && discountPercentage > 0 && discountPercentage < 100) {
-                                  // Calculate discounted price: originalPrice - (discountPercentage * originalPrice / 100)
-                                  const discountedPrice = originalPrice - (discountPercentage * originalPrice / 100)
-                                  
-                                  // Final validation
-                                  if (!isNaN(discountedPrice) && discountedPrice > 0) {
-                                    return (
-                                      <div className="flex items-center gap-2">
-                                        {/* Category Discounted Price - Green */}
-                                        <span className="font-medium text-green-600">
-                                          {discountedPrice.toLocaleString('en-US', { 
-                                            minimumFractionDigits: 0, 
-                                            maximumFractionDigits: 2 
-                                          }).replace(/,/g, '.')} تومان
-                                        </span>
-                                        {/* Original Price - Red with Strike-through */}
-                                        <span className="text-xs text-red-600 line-through">
-                                          {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
-                                        </span>
-                                      </div>
-                                    )
-                                  }
-                                }
-                              }
-                              
-                              // Default price display
-                              return (
-                                <span className="font-medium text-green-600">
-                                  {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
-                                </span>
-                              )
-                            })()}
-                          </div>
-                        </div>
                       </div>
 
                       {/* Individual Discount Toggle */}
                       <div>
-                        <div className="flex items-center space-x-3 mb-2">
+                        <div className="flex items-center justify-between mb-2">
+                          <label htmlFor={`hasIndividualDiscount-${item.id}`} className={`text-sm font-medium ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>
+                            تخفیف جداگانه برای این آیتم
+                          </label>
                           <IOSSwitch
                             id={`hasIndividualDiscount-${item.id}`}
                             checked={item.hasIndividualDiscount || false}
                             onChange={(checked) => handleUpdateItem(item.id, { hasIndividualDiscount: checked })}
                           />
-                          <label htmlFor={`hasIndividualDiscount-${item.id}`} className="text-sm font-medium text-foreground">
-                            تخفیف جداگانه برای این آیتم
-                          </label>
                         </div>
                       </div>
 
                       {/* Discounted Price - only show if individual discount is enabled */}
                       {item.hasIndividualDiscount && (
                         <div>
-                          <label className="block text-sm font-medium mb-2 text-foreground">قیمت بعد از تخفیف (تومان)</label>
+                          <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>قیمت بعد از تخفیف (تومان)</label>
                           <input
                             type="number"
                             step="0.01"
@@ -1516,7 +1509,7 @@ export function ItemManagement({
                     className="flex-1 h-12 text-base font-medium"
                       >
                     <Save size={18} className="ml-2" />
-                        <span>ذخیره</span>
+                        <span className={isDarkBackground ? 'text-white' : ''}>ذخیره</span>
                       </Button>
                       <Button 
                         variant="outline" 
@@ -1524,7 +1517,7 @@ export function ItemManagement({
                     className="flex-1 h-12 text-base font-medium"
                       >
                     <X size={18} className="ml-2" />
-                        <span>لغو</span>
+                        <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
                       </Button>
                     </div>
         </div>

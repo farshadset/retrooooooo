@@ -1148,65 +1148,40 @@ export function ThemeEditor({
                         <label className="block text-lg font-semibold mb-3 text-center">نوع سربرگ</label>
 
                         <div className="flex justify-center">
-                          <div 
-                            className="flex p-3 rounded-full gap-2"
-                            style={{
-                              background: 'rgba(255, 255, 255, 0.84)',
-                              WebkitBackdropFilter: 'blur(50px)',
-                              backdropFilter: 'blur(50px)',
-                              border: '1px solid rgba(255, 255, 255, 0.94)'
-                            }}
-                          >
+                          <div className="glass-radio-group">
                             <input 
                               type="radio" 
-                              id="radio-text" 
+                              id="glass-silver" 
                               name="header-type" 
                               value="text"
                               checked={currentTheme.header.type === 'text'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
-                              className="hidden"
                             />
+                            <label htmlFor="glass-silver">
+                              فقط متن
+                            </label>
+                            
                             <input 
                               type="radio" 
-                              id="radio-logo" 
+                              id="glass-gold" 
                               name="header-type" 
                               value="logo"
                               checked={currentTheme.header.type === 'logo'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
-                              className="hidden"
                             />
+                            <label htmlFor="glass-gold">
+                              فقط لوگو
+                            </label>
+                            
                             <input 
                               type="radio" 
-                              id="radio-textAndLogo" 
+                              id="glass-platinum" 
                               name="header-type" 
                               value="textAndLogo"
                               checked={currentTheme.header.type === 'textAndLogo'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
-                              className="hidden"
                             />
-
-                            <label
-                              htmlFor="radio-text"
-                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                                currentTheme.header.type === 'text' ? 'text-blue-600' : 'text-black'
-                              }`}
-                            >
-                              فقط متن
-                            </label>
-                            <label
-                              htmlFor="radio-logo"
-                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                                currentTheme.header.type === 'logo' ? 'text-blue-600' : 'text-black'
-                              }`}
-                            >
-                              فقط لوگو
-                            </label>
-                            <label
-                              htmlFor="radio-textAndLogo"
-                              className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                                currentTheme.header.type === 'textAndLogo' ? 'text-blue-600' : 'text-black'
-                              }`}
-                            >
+                            <label htmlFor="glass-platinum">
                               متن و لوگو
                             </label>
                           </div>
@@ -1323,7 +1298,7 @@ export function ThemeEditor({
 
                 <CollapsibleSection 
 
-                  title="مدیریت آیتم‌ها و نوبار" 
+                  title="مدیریت منو عمودی و نوبار" 
 
                   icon={Settings}
 
@@ -1342,65 +1317,40 @@ export function ThemeEditor({
                     <div>
                       <label className="block text-lg font-semibold mb-3 text-center">انتخاب سبک نمایش نوبار</label>
                       <div className="flex justify-center">
-                        <div 
-                          className="flex p-3 rounded-full gap-2"
-                          style={{
-                            background: 'rgba(255, 255, 255, 0.84)',
-                            WebkitBackdropFilter: 'blur(50px)',
-                            backdropFilter: 'blur(50px)',
-                            border: '1px solid rgba(255, 255, 255, 0.94)'
-                          }}
-                        >
+                        <div className="glass-radio-group">
                           <input 
                             type="radio" 
-                            id="radio-navbar-text" 
+                            id="glass-navbar-text" 
                             name="navbar-style" 
                             value="text-only"
                             checked={navbarStyle === 'text-only'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
-                            className="hidden"
                           />
+                          <label htmlFor="glass-navbar-text">
+                            فقط متن
+                          </label>
+                          
                           <input 
                             type="radio" 
-                            id="radio-navbar-icon" 
+                            id="glass-navbar-icon" 
                             name="navbar-style" 
                             value="icon-only"
                             checked={navbarStyle === 'icon-only'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
-                            className="hidden"
                           />
+                          <label htmlFor="glass-navbar-icon">
+                            فقط آیکن
+                          </label>
+                          
                           <input 
                             type="radio" 
-                            id="radio-navbar-icon-text" 
+                            id="glass-navbar-icon-text" 
                             name="navbar-style" 
                             value="icon-with-text"
                             checked={navbarStyle === 'icon-with-text'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
-                            className="hidden"
                           />
-
-                          <label
-                            htmlFor="radio-navbar-text"
-                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                              navbarStyle === 'text-only' ? 'text-blue-600' : 'text-black'
-                            }`}
-                          >
-                            فقط متن
-                          </label>
-                          <label
-                            htmlFor="radio-navbar-icon"
-                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                              navbarStyle === 'icon-only' ? 'text-blue-600' : 'text-black'
-                            }`}
-                          >
-                            فقط آیکن
-                          </label>
-                          <label
-                            htmlFor="radio-navbar-icon-text"
-                            className={`flex items-center justify-center h-8 px-4 text-sm font-medium rounded-full cursor-pointer ${
-                              navbarStyle === 'icon-with-text' ? 'text-blue-600' : 'text-black'
-                            }`}
-                          >
+                          <label htmlFor="glass-navbar-icon-text">
                             متن و آیکن
                           </label>
                         </div>
