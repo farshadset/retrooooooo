@@ -659,7 +659,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                  style={{
+                    border: 'none',
+                    boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                  }}
                   required
                 />
               </div>
@@ -674,7 +678,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                   value={editSupplementaryText}
                   onChange={(e) => setEditSupplementaryText(e.target.value)}
                   placeholder="مثال: تک، دوبل، ویژه، ..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                  style={{
+                    border: 'none',
+                    boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                  }}
                 />
               </div>
               
@@ -686,7 +694,11 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-auto-text focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                  className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none resize-none"
+                  style={{
+                    border: 'none',
+                    boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                  }}
                   required
                 />
               </div>

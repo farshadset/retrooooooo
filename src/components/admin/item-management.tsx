@@ -541,7 +541,7 @@ export function ItemManagement({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center space-x-2">
-            <CardTitle>مدیریت آیتم‌ها</CardTitle>
+            <CardTitle>مدیریت منو عمودی</CardTitle>
             {selectedCategory && (
               <Badge variant="itemCount">{selectedCategoryItems.length}</Badge>
             )}
@@ -1329,19 +1329,23 @@ export function ItemManagement({
               }
             }}
           >
-            <Card className={`w-[500px] max-w-[90vw] max-h-[90vh] backdrop-blur-md border border-border shadow-2xl flex flex-col ${
-              isDarkBackground 
-                ? 'bg-black/95 text-white' 
-                : 'bg-card/95'
-            }`}>
+            <Card 
+              className="w-[500px] max-w-[90vw] max-h-[90vh] shadow-2xl flex flex-col"
+              style={{
+                background: 'rgba(255,255,255,0.7)',
+                WebkitBackdropFilter: 'blur(50px)',
+                backdropFilter: 'blur(50px)',
+                border: '1px solid rgba(255,255,255,0.35)'
+              }}
+            >
               <CardHeader className="flex-shrink-0 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <CardTitle className={`text-xl font-bold ${isDarkBackground ? 'text-white' : ''}`}>ویرایش آیتم</CardTitle>
+                  <CardTitle className="text-xl font-bold text-gray-800">ویرایش آیتم</CardTitle>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={handleCancelItemEdit}
-                    className={`p-2 h-8 w-8 rounded-full ${isDarkBackground ? 'text-white/70' : 'text-foreground/70'}`}
+                    className="p-2 h-8 w-8 rounded-full text-gray-600"
                   >
                     <X size={16} />
                   </Button>
@@ -1356,7 +1360,7 @@ export function ItemManagement({
                     <div className="space-y-4">
                       {/* Image Management Section - Moved to top and centered */}
                       <div className="text-center">
-                        <label className={`block text-sm font-medium mb-3 ${isDarkBackground ? 'text-white' : ''}`}>تصویر آیتم</label>
+                        <label className="block text-sm font-medium mb-3 text-gray-800">تصویر آیتم</label>
                         
                         {/* Current Image Preview */}
                         {item.image && (
@@ -1368,7 +1372,7 @@ export function ItemManagement({
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <p className={`text-xs mt-2 ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>تصویر فعلی</p>
+                            <p className="text-xs mt-2 text-gray-600">تصویر فعلی</p>
                           </div>
                         )}
                         
@@ -1404,7 +1408,7 @@ export function ItemManagement({
                             }}
                             className="w-full max-w-xs mx-auto p-3 border border-border rounded-lg text-sm bg-background text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-all duration-200"
                           />
-                          <p className={`text-xs ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>
+                          <p className="text-xs text-gray-600">
                             حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
                           </p>
                         </div>
@@ -1423,46 +1427,62 @@ export function ItemManagement({
                       </div>
 
                     <div>
-                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>نام آیتم</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-800">نام آیتم</label>
                       <input
                         type="text"
                         value={item.title}
                         onChange={(e) => handleUpdateItem(item.id, { title: e.target.value })}
-                          className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                          required
+                        className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                        style={{
+                          border: 'none',
+                          boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                        }}
+                        required
                       />
                     </div>
 
                     <div>
-                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>توضیحات</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-800">توضیحات</label>
                       <textarea
                         value={item.description}
                         onChange={(e) => handleUpdateItem(item.id, { description: e.target.value })}
-                          className="w-full p-3 border border-border rounded-lg resize-none bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none resize-none"
+                        style={{
+                          border: 'none',
+                          boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                        }}
                         rows={3}
                       />
                     </div>
 
                     <div>
-                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>
+                      <label className="block text-sm font-medium mb-2 text-gray-800">
                         توضیحات تکمیلی
-                        <span className={`text-xs mr-2 ${isDarkBackground ? 'text-white/70' : 'text-muted-foreground'}`}>(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
+                        <span className="text-xs mr-2 text-gray-600">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
                       </label>
                       <input
                         type="text"
                         value={item.supplementaryText || ''}
                         onChange={(e) => handleUpdateItem(item.id, { supplementaryText: e.target.value })}
-                        className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                        style={{
+                          border: 'none',
+                          boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                        }}
                       />
                     </div>
 
                     <div>
-                        <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>قیمت (تومان)</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-800">قیمت (تومان)</label>
                       <input
                         type="number"
                         value={item.price || ''}
                         onChange={(e) => handleUpdateItem(item.id, { price: parseInt(e.target.value) || 0 })}
-                          className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                        style={{
+                          border: 'none',
+                          boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                        }}
                         min="0"
                       />
                         
@@ -1471,7 +1491,7 @@ export function ItemManagement({
                       {/* Individual Discount Toggle */}
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label htmlFor={`hasIndividualDiscount-${item.id}`} className={`text-sm font-medium ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>
+                          <label htmlFor={`hasIndividualDiscount-${item.id}`} className="text-sm font-medium text-gray-800">
                             تخفیف جداگانه برای این آیتم
                           </label>
                           <IOSSwitch
@@ -1485,13 +1505,17 @@ export function ItemManagement({
                       {/* Discounted Price - only show if individual discount is enabled */}
                       {item.hasIndividualDiscount && (
                         <div>
-                          <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : 'text-foreground'}`}>قیمت بعد از تخفیف (تومان)</label>
+                          <label className="block text-sm font-medium mb-2 text-gray-800">قیمت بعد از تخفیف (تومان)</label>
                           <input
                             type="number"
                             step="0.01"
                             value={item.discountedPrice || ''}
                             onChange={(e) => handleUpdateItem(item.id, { discountedPrice: parseFloat(e.target.value) || 0 })}
-                            className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                            className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                            style={{
+                              border: 'none',
+                              boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                            }}
                             min="0"
                           />
                         </div>
@@ -1509,7 +1533,7 @@ export function ItemManagement({
                     className="flex-1 h-12 text-base font-medium"
                       >
                     <Save size={18} className="ml-2" />
-                        <span className={isDarkBackground ? 'text-white' : ''}>ذخیره</span>
+                        <span>ذخیره</span>
                       </Button>
                       <Button 
                         variant="outline" 
@@ -1517,7 +1541,7 @@ export function ItemManagement({
                     className="flex-1 h-12 text-base font-medium"
                       >
                     <X size={18} className="ml-2" />
-                        <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
+                        <span>لغو</span>
                       </Button>
                     </div>
         </div>

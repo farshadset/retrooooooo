@@ -359,7 +359,11 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
                   type="number"
                   value={newPrice}
                   onChange={(e) => setNewPrice(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                  style={{
+                    border: 'none',
+                    boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                  }}
                   placeholder="قیمت را وارد کنید"
                   min="0"
                   step="0.01"
