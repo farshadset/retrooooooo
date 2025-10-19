@@ -30,6 +30,7 @@ import { HelpTooltip } from './help-tooltip'
 import { ItemManagement } from './item-management'
 
 import { UploadButton } from '@/components/ui/upload-button'
+import { StyledInput } from '@/components/ui/styled-input'
 
 
 
@@ -327,6 +328,45 @@ const getContrastTextColor = (hslColor: string): string => {
 
   }
 
+}
+
+// Function to get dynamic text color based on background brightness
+const getDynamicTextColor = (hslColor: string): string => {
+  try {
+    // Handle different HSL formats
+    let h, s, l
+    
+    // Try to parse as "h s% l%" format
+    const hslMatch = hslColor.match(/(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/)
+    
+    if (hslMatch) {
+      h = parseFloat(hslMatch[1])
+      s = parseFloat(hslMatch[2]) / 100
+      l = parseFloat(hslMatch[3]) / 100
+    } else {
+      // Try to parse as "h, s%, l%" format
+      const parts = hslColor.split(/[,\s]+/).map(part => part.replace('%', ''))
+      if (parts.length >= 3) {
+        h = parseFloat(parts[0])
+        s = parseFloat(parts[1]) / 100
+        l = parseFloat(parts[2]) / 100
+      } else {
+        console.warn('Invalid HSL color format:', hslColor)
+        return '#080702'
+      }
+    }
+    
+    // Simple brightness check based on lightness value
+    // If lightness > 50%, use dark text, otherwise use light text
+    const isLight = l > 0.5
+    
+    
+    return isLight ? '#080702' : '#EFEFEF'
+    
+  } catch (error) {
+    console.error('Error parsing HSL color:', error, hslColor)
+    return '#080702'
+  }
 }
 
 
@@ -1195,15 +1235,13 @@ export function ThemeEditor({
 
                       <label className="block text-sm font-medium mb-2">متن سربرگ</label>
 
-                      <input
+                      <StyledInput
 
                         type="text"
 
                         value={currentTheme.header.title}
 
                         onChange={(e) => updateHeader({ title: e.target.value })}
-
-                        className="theme-editor-input"
 
                         placeholder="متن سربرگ را وارد کنید"
 
@@ -1238,7 +1276,12 @@ export function ThemeEditor({
                         آپلود لوگو
                       </UploadButton>
 
-                         <div className="text-xs space-y-1" style={{ color: '#080702' }}>
+                         <div 
+                           className="text-xs space-y-1"
+                           style={{ 
+                             color: getDynamicTextColor(currentTheme.colors.background)
+                           }}
+                         >
 
                            <p>• فرمت فایل: PNG</p>
 
@@ -1247,6 +1290,7 @@ export function ThemeEditor({
                            <p>• اندازه پیشنهادی: 200×80 پیکسل</p>
 
                            <p>• پس‌زمینه شفاف برای بهترین نتیجه</p>
+
 
                          </div>
 
@@ -1418,7 +1462,7 @@ export function ThemeEditor({
 
                         <label className="block text-sm font-medium">عنوان بخش</label>
 
-                        <input
+                        <StyledInput
 
                           type="text"
 
@@ -1440,8 +1484,6 @@ export function ThemeEditor({
 
                           }}
 
-                          className="theme-editor-input"
-
                         />
 
                       </div>
@@ -1452,7 +1494,7 @@ export function ThemeEditor({
 
                         <label className="block text-sm font-medium">توضیحات بخش</label>
 
-                          <input
+                          <StyledInput
 
                           type="text"
 
@@ -1473,8 +1515,6 @@ export function ThemeEditor({
                             updateDessertsConfig(newConfig)
 
                           }}
-
-                          className="theme-editor-input"
 
                         />
 
@@ -1622,7 +1662,14 @@ export function ThemeEditor({
 
                         <h4 className="font-semibold mb-3">آیکن ها</h4>
 
-                        <p className="text-sm text-gray-600 mb-4">انتخاب آیکن برای نمایش کنار عنوان بخش منو افقی</p>
+                        <p 
+                          className="text-sm mb-4"
+                          style={{ 
+                            color: getDynamicTextColor(currentTheme.colors.background)
+                          }}
+                        >
+                          انتخاب آیکن برای نمایش کنار عنوان بخش منو افقی
+                        </p>
 
                       </div>
 
@@ -2885,7 +2932,12 @@ export function ThemeEditor({
 
                       
                       
-                      <div className="text-sm text-muted-foreground text-center">
+                      <div 
+                        className="text-sm text-center"
+                        style={{ 
+                          color: getDynamicTextColor(currentTheme.colors.background)
+                        }}
+                      >
 
                         ترتیب نمایش بخش‌ها در نوبار مطابق با ترتیب تنظیم شده در مدیریت بخش‌ها است
 
@@ -3102,7 +3154,9 @@ export function ThemeEditor({
               className="fixed inset-0 flex items-center justify-center z-[99999999] p-4"
 
               style={{
-                background: 'transparent'
+                background: 'rgba(0, 0, 0, 0.5)',
+                WebkitBackdropFilter: 'blur(10px)',
+                backdropFilter: 'blur(10px)'
               }}
 
               onClick={(e) => {
@@ -3124,16 +3178,22 @@ export function ThemeEditor({
               <div 
                 className="w-[500px] max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl flex flex-col overflow-hidden"
                 style={{
-                  background: 'rgba(255,255,255,0.5)',
-                  WebkitBackdropFilter: 'blur(40px)',
-                  backdropFilter: 'blur(40px)',
-                  border: '1px solid rgba(255,255,255,0.25)'
+                  background: 'rgba(255,255,255,0.6)',
+                  WebkitBackdropFilter: 'blur(50px)',
+                  backdropFilter: 'blur(50px)',
+                  border: '1px solid rgba(255,255,255,0.3)'
                 }}
               >
 
                 {/* Header */}
 
-                <div className="flex-shrink-0 border-b border-gray-200 bg-gray-50 p-4">
+                <div 
+                  className="flex-shrink-0 border-b p-4"
+                  style={{
+                    background: 'transparent',
+                    borderColor: 'rgba(255,255,255,0.3)'
+                  }}
+                >
 
                   <div className="flex items-center justify-between">
 
@@ -3183,7 +3243,7 @@ export function ThemeEditor({
 
                     <div>
 
-                      <label className="block text-sm font-medium mb-2 text-gray-700">تصویر آیتم</label>
+                      <label className="block text-sm font-medium mb-2 text-gray-700 text-center">تصویر آیتم</label>
 
                       <div className="space-y-3">
 
@@ -3207,7 +3267,7 @@ export function ThemeEditor({
 
                             </div>
 
-                            <p className="text-xs text-gray-500 mt-2">پیش‌نمایش تصویر</p>
+                            <p className="text-xs mt-2" style={{ color: '#000000' }}>پیش‌نمایش تصویر</p>
 
                           </div>
 
@@ -3251,13 +3311,14 @@ export function ThemeEditor({
                                   reader.readAsDataURL(file)
                                 }
                               }}
+                              className="flex justify-start"
                             >
                               آپلود تصویر
                             </UploadButton>
 
                           </div>
 
-                          <p className="text-xs text-gray-500 text-center">
+                          <p className="text-xs text-center" style={{ color: '#000000' }}>
 
                             حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
 
@@ -3293,6 +3354,8 @@ export function ThemeEditor({
 
                             className="mt-3 w-full"
 
+                            style={{ color: '#000000' }}
+
                           >
 
                             حذف تصویر
@@ -3313,7 +3376,7 @@ export function ThemeEditor({
 
                       <label className="block text-sm font-medium mb-2 text-gray-700">نام آیتم</label>
 
-                      <input
+                      <StyledInput
 
                         type="text"
 
@@ -3333,7 +3396,7 @@ export function ThemeEditor({
 
                         }}
 
-                        className="theme-editor-input"
+                        placeholder="نام آیتم را وارد کنید"
 
                       />
 
@@ -3347,7 +3410,7 @@ export function ThemeEditor({
 
                       <label className="block text-sm font-medium mb-2 text-gray-700">توضیحات</label>
 
-                      <textarea
+                      <StyledInput
 
                         value={editingDessertsItem ? editingDessertsItem.description : dessertsItemForm.description}
 
@@ -3365,9 +3428,11 @@ export function ThemeEditor({
 
                         }}
 
+                        type="textarea"
+
                         rows={3}
 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 resize-none"
+                        placeholder="توضیحات آیتم را وارد کنید"
 
                       />
 
@@ -3381,11 +3446,11 @@ export function ThemeEditor({
 
                       <label className="block text-sm font-medium mb-2 text-gray-700">قیمت (تومان)</label>
 
-                      <input
+                      <StyledInput
 
                         type="text"
 
-                        value={editingDessertsItem ? (editingDessertsItem.price || '') : (dessertsItemForm.price || '')}
+                        value={editingDessertsItem ? String(editingDessertsItem.price || '') : String(dessertsItemForm.price || '')}
 
                         onChange={(e) => {
 
@@ -3405,7 +3470,7 @@ export function ThemeEditor({
 
                         }}
 
-                        className="theme-editor-input"
+                        placeholder="قیمت را وارد کنید"
 
                       />
 
@@ -3417,7 +3482,13 @@ export function ThemeEditor({
 
                     <div>
 
-                      <div className="flex items-center space-x-3 mb-2">
+                      <div className="flex items-center justify-between mb-2">
+
+                        <label htmlFor="hasIndividualDiscount" className="text-sm font-medium text-gray-700">
+
+                          تخفیف جداگانه برای این آیتم
+
+                        </label>
 
                         <IOSSwitch
 
@@ -3441,12 +3512,6 @@ export function ThemeEditor({
 
                         />
 
-                        <label htmlFor="hasIndividualDiscount" className="text-sm font-medium text-gray-700">
-
-                          تخفیف جداگانه برای این آیتم
-
-                        </label>
-
                       </div>
 
                     </div>
@@ -3461,11 +3526,11 @@ export function ThemeEditor({
 
                         <label className="block text-sm font-medium mb-2 text-gray-700">قیمت بعد از تخفیف (تومان)</label>
 
-                        <input
+                        <StyledInput
 
                           type="text"
 
-                          value={editingDessertsItem ? (editingDessertsItem.discountedPrice || '') : (dessertsItemForm.discountedPrice || '')}
+                          value={editingDessertsItem ? String(editingDessertsItem.discountedPrice || '') : String(dessertsItemForm.discountedPrice || '')}
 
                           onChange={(e) => {
 
@@ -3485,7 +3550,7 @@ export function ThemeEditor({
 
                           }}
 
-                          className="theme-editor-input"
+                          placeholder="قیمت بعد از تخفیف را وارد کنید"
 
                         />
 

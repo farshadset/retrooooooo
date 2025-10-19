@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { IOSSwitch } from '@/components/ui/ios-switch'
+import { StyledUploadButton } from '@/components/ui/styled-upload-button'
 import { 
   Plus, 
   Edit, 
@@ -1000,10 +1001,18 @@ export function ItemManagement({
             }
           }}
         >
-          <Card className="w-[500px] max-w-[90vw] max-h-[90vh] bg-card/95 backdrop-blur-md border border-border shadow-2xl flex flex-col">
+          <Card 
+            className="w-[500px] max-w-[90vw] max-h-[90vh] shadow-2xl flex flex-col"
+            style={{
+              background: 'rgba(255,255,255,0.7)',
+              WebkitBackdropFilter: 'blur(50px)',
+              backdropFilter: 'blur(50px)',
+              border: '1px solid rgba(255,255,255,0.35)'
+            }}
+          >
             <CardHeader className="flex-shrink-0 border-b border-border">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-bold">افزودن آیتم جدید</CardTitle>
+                <CardTitle className="text-xl font-bold text-gray-800">افزودن آیتم جدید</CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1011,7 +1020,7 @@ export function ItemManagement({
                     setShowAddItem(false)
                     setItemForm({ title: '', description: '', price: 0, image: '', category: selectedCategory, supplementaryText: '' })
                   }}
-                  className="p-2 h-8 w-8 text-foreground/70   rounded-full"
+                  className="p-2 h-8 w-8 rounded-full text-gray-600"
                 >
                   <X size={16} />
                 </Button>
@@ -1019,163 +1028,154 @@ export function ItemManagement({
             </CardHeader>
             <CardContent className="flex-1 overflow-y-auto p-6">
               <div className="space-y-4">
-              <div className="bg-muted/50 p-4 rounded-lg border border-border">
-                <div className="flex items-center space-x-2">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                  {getCategoryIcon(localCategories.find(c => c.id === selectedCategory)?.icon || 'coffee')}
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground">بخش:</span>
-                    <span className="font-semibold text-foreground mr-2">
-                      {localCategories.find(c => c.id === selectedCategory)?.name}
-                  </span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Image Management Section - Moved to top and centered */}
-              <div className="text-center">
-                <label className="block text-sm font-medium mb-3">تصویر آیتم (اختیاری)</label>
-                
-                {/* Image Preview */}
-                {itemForm.image && (
-                  <div className="mb-4 flex flex-col items-center">
-                    <div className="w-32 h-32 border border-border rounded-lg overflow-hidden">
-                      <img
-                        src={itemForm.image}
-                        alt="Image preview"
-                        className="w-full h-full object-cover"
+                {/* Image Management Section - Moved to top and centered */}
+                <div className="text-center">
+                  <label className="block text-sm font-medium mb-3 text-gray-800 text-center">تصویر آیتم</label>
+                  
+                  {/* Image Preview */}
+                  {itemForm.image && (
+                    <div className="mb-4 flex flex-col items-center">
+                      <div className="w-32 h-32 border border-border rounded-lg overflow-hidden">
+                        <img
+                          src={itemForm.image}
+                          alt="Image preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <p className="text-xs mt-2 text-gray-800">پیش‌نمایش تصویر</p>
+                    </div>
+                  )}
+                  
+                  {/* Image Input */}
+                  <div className="space-y-3">
+                    <div className="flex justify-center">
+                      <StyledUploadButton
+                        onFileSelect={(file) => {
+                          // Convert to base64 and update form
+                          const reader = new FileReader()
+                          reader.onload = (e) => {
+                            const imageData = e.target?.result as string
+                            setItemForm({ ...itemForm, image: imageData })
+                          }
+                          reader.readAsDataURL(file)
+                        }}
+                        accept="image/*"
+                        maxSize={2 * 1024 * 1024} // 2MB
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">پیش‌نمایش تصویر</p>
+                    <p className="text-xs text-center" style={{ color: '#000000' }}>
+                      حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
+                    </p>
                   </div>
-                )}
-                
-                {/* Image Input */}
-                <div className="space-y-3">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (file) {
-                        // Validate file size (max 2MB)
-                        const maxSize = 2 * 1024 * 1024
-                        if (file.size > maxSize) {
-                          alert('حجم فایل نباید بیشتر از 2 مگابایت باشد')
-                          return
-                        }
-                        
-                        // Validate file type
-                        if (!file.type.startsWith('image/')) {
-                          alert('فقط فایل‌های تصویری مجاز هستند')
-                          return
-                        }
-                        
-                        // Convert to base64 and update form
-                        const reader = new FileReader()
-                        reader.onload = (e) => {
-                          const imageData = e.target?.result as string
-                          setItemForm({ ...itemForm, image: imageData })
-                        }
-                        reader.readAsDataURL(file)
-                      }
-                    }}
-                    className="w-full max-w-xs mx-auto p-3 border border-border rounded-lg text-sm bg-background text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-all duration-200"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
-                  </p>
+                  
+                  {/* Remove Image Button */}
+                  {itemForm.image && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => setItemForm({ ...itemForm, image: '' })}
+                      className="mt-3"
+                      style={{ color: '#000000' }}
+                    >
+                      حذف تصویر
+                    </Button>
+                  )}
                 </div>
-                
-                {/* Remove Image Button */}
-                {itemForm.image && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => setItemForm({ ...itemForm, image: '' })}
-                    className="mt-3"
-                  >
-                    حذف تصویر
-                  </Button>
-                )}
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium mb-2 text-foreground">نام آیتم *</label>
-                <input
-                  type="text"
-                  value={itemForm.title || ''}
-                  onChange={(e) => setItemForm({ ...itemForm, title: e.target.value })}
-                  className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                  autoFocus
-                  required
-                />
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-2 text-foreground">
-                  توضیحات تکمیلی
-                  <span className="text-xs text-muted-foreground mr-2">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
-                </label>
-                <input
-                  type="text"
-                  value={itemForm.supplementaryText || ''}
-                  onChange={(e) => setItemForm({ ...itemForm, supplementaryText: e.target.value })}
-                  className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2 text-foreground">توضیحات</label>
-                <textarea
-                  value={itemForm.description || ''}
-                  onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
-                  className="w-full p-3 border border-border rounded-lg resize-none bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                  rows={3}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2 text-foreground">قیمت (تومان)</label>
-                <input
-                  type="number"
-                  value={itemForm.price || ''}
-                  onChange={(e) => setItemForm({ ...itemForm, price: parseInt(e.target.value) || 0 })}
-                  className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                  min="0"
-                />
-              </div>
-
-              {/* Individual Discount Toggle */}
-              <div>
-                <div className="flex items-center space-x-3 mb-2">
-                  <IOSSwitch
-                    id="hasIndividualDiscount"
-                    checked={itemForm.hasIndividualDiscount || false}
-                    onChange={(checked) => setItemForm({ ...itemForm, hasIndividualDiscount: checked })}
-                  />
-                  <label htmlFor="hasIndividualDiscount" className="text-sm font-medium text-foreground">
-                    تخفیف جداگانه برای این آیتم
-                  </label>
-                </div>
-              </div>
-
-              {/* Discounted Price - only show if individual discount is enabled */}
-              {itemForm.hasIndividualDiscount && (
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-foreground">قیمت بعد از تخفیف (تومان)</label>
+                  <label className="block text-sm font-medium mb-2 text-gray-800">نام آیتم</label>
+                  <input
+                    type="text"
+                    value={itemForm.title || ''}
+                    onChange={(e) => setItemForm({ ...itemForm, title: e.target.value })}
+                    className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                    style={{
+                      border: 'none',
+                      boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                    }}
+                    autoFocus
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-gray-800">توضیحات</label>
+                  <textarea
+                    value={itemForm.description || ''}
+                    onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
+                    className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none resize-none"
+                    style={{
+                      border: 'none',
+                      boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                    }}
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-gray-800">
+                    توضیحات تکمیلی
+                    <span className="text-xs mr-2 text-gray-600">(متن نمایشی بالای قیمت - مثل "تک"، "دوبل")</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={itemForm.supplementaryText || ''}
+                    onChange={(e) => setItemForm({ ...itemForm, supplementaryText: e.target.value })}
+                    className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                    style={{
+                      border: 'none',
+                      boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-gray-800">قیمت (تومان)</label>
                   <input
                     type="number"
-                    step="0.01"
-                    value={itemForm.discountedPrice || ''}
-                    onChange={(e) => setItemForm({ ...itemForm, discountedPrice: parseFloat(e.target.value) || 0 })}
-                    className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                    value={itemForm.price || ''}
+                    onChange={(e) => setItemForm({ ...itemForm, price: parseInt(e.target.value) || 0 })}
+                    className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                    style={{
+                      border: 'none',
+                      boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                    }}
                     min="0"
                   />
                 </div>
-              )}
 
+                {/* Individual Discount Toggle */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label htmlFor="hasIndividualDiscount" className="text-sm font-medium text-gray-800">
+                      تخفیف جداگانه برای این آیتم
+                    </label>
+                    <IOSSwitch
+                      id="hasIndividualDiscount"
+                      checked={itemForm.hasIndividualDiscount || false}
+                      onChange={(checked) => setItemForm({ ...itemForm, hasIndividualDiscount: checked })}
+                    />
+                  </div>
+                </div>
+
+                {/* Discounted Price - only show if individual discount is enabled */}
+                {itemForm.hasIndividualDiscount && (
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-gray-800">قیمت بعد از تخفیف (تومان)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={itemForm.discountedPrice || ''}
+                      onChange={(e) => setItemForm({ ...itemForm, discountedPrice: parseFloat(e.target.value) || 0 })}
+                      className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                      style={{
+                        border: 'none',
+                        boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
+                      }}
+                      min="0"
+                    />
+                  </div>
+                )}
               </div>
             </CardContent>
             
@@ -1202,7 +1202,7 @@ export function ItemManagement({
                   <span>لغو</span>
                 </Button>
               </div>
-        </div>
+            </div>
           </Card>
         </div>,
         document.body
@@ -1211,20 +1211,24 @@ export function ItemManagement({
       {/* Edit Category Modal */}
                   {editingCategory && typeof document !== 'undefined' && createPortal(
               <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]"
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999] p-4"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     handleCancelCategoryEdit()
                   }
                 }}
               >
-          <Card className={`w-96 max-w-[90vw] backdrop-blur-md border border-border shadow-2xl ${
-              isDarkBackground 
-                ? 'bg-black/95 text-white' 
-                : 'bg-card/95'
-            }`}>
+          <Card 
+            className="w-96 max-w-[90vw] shadow-2xl"
+            style={{
+              background: 'rgba(255,255,255,0.7)',
+              WebkitBackdropFilter: 'blur(50px)',
+              backdropFilter: 'blur(50px)',
+              border: '1px solid rgba(255,255,255,0.35)'
+            }}
+          >
             <CardHeader>
-              <CardTitle className={isDarkBackground ? 'text-white' : ''}>ویرایش نوبار</CardTitle>
+              <CardTitle className="text-xl font-bold text-gray-800">ویرایش نوبار</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {(() => {
@@ -1235,18 +1239,15 @@ export function ItemManagement({
                   <>
                     {/* انتخاب نام */}
                     <div>
-                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب نام</label>
+                      <label className="block text-sm font-medium mb-2 text-gray-800">انتخاب نام</label>
                       <input
                         type="text"
                         defaultValue={category.name}
                         onChange={(e) => handleUpdateCategory(category.id, { name: e.target.value })}
-                        className={`w-full p-3 border border-border rounded-lg ${
-                          isDarkBackground 
-                            ? 'text-white placeholder:text-white/70' 
-                            : 'text-foreground placeholder:text-muted-foreground'
-                        }`}
+                        className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
                         style={{
-                          backgroundColor: `hsl(${currentTheme.colors.background})`
+                          border: 'none',
+                          boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
                         }}
                         placeholder="نام بخش را وارد کنید..."
                         autoFocus
@@ -1255,11 +1256,11 @@ export function ItemManagement({
                     
                                               {/* انتخاب آیکون */}
                     <div>
-                      <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب آیکون</label>
+                      <label className="block text-sm font-medium mb-2 text-gray-800">انتخاب آیکون</label>
                             <div 
                               className="w-full border border-border rounded-lg p-2"
                               style={{
-                                backgroundColor: `hsl(${currentTheme.colors.background})`
+                                backgroundColor: 'rgba(255,255,255,0.7)'
                               }}
                             >
                               <div className="flex flex-wrap gap-1">
@@ -1275,14 +1276,12 @@ export function ItemManagement({
                                     className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
                               category.icon === iconOption.id
                                         ? 'bg-blue-500 text-white border-blue-600'
-                                        : isDarkBackground 
-                                          ? 'text-white border-gray-600 hover:bg-gray-800'
-                                          : 'text-gray-700 border-gray-300 hover:bg-gray-50'
+                                        : 'text-gray-700 border-gray-300 hover:bg-gray-50'
                             }`}
                                     style={{
                                       backgroundColor: category.icon === iconOption.id 
                                         ? undefined 
-                                        : `hsl(${currentTheme.colors.background})`
+                                        : 'rgba(255,255,255,0.7)'
                                     }}
                                     title={iconOption.name}
                           >
@@ -1296,18 +1295,18 @@ export function ItemManagement({
                     <div className="flex space-x-2 pt-4">
                       <Button 
                         onClick={handleSaveCategoryEdit} 
-                        className="flex-1"
+                        className="flex-1 h-12 text-base font-medium"
                       >
-                        <Save size={16} />
-                        <span className={isDarkBackground ? 'text-white' : ''}>ذخیره</span>
+                        <Save size={18} className="ml-2" />
+                        <span>ذخیره</span>
                       </Button>
                       <Button 
                         variant="outline" 
                         onClick={handleCancelCategoryEdit}
-                        className="flex-1"
+                        className="flex-1 h-12 text-base font-medium"
                       >
-                        <X size={16} />
-                        <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
+                        <X size={18} className="ml-2" />
+                        <span>لغو</span>
                       </Button>
                     </div>
                   </>
@@ -1360,7 +1359,7 @@ export function ItemManagement({
                     <div className="space-y-4">
                       {/* Image Management Section - Moved to top and centered */}
                       <div className="text-center">
-                        <label className="block text-sm font-medium mb-3 text-gray-800">تصویر آیتم</label>
+                        <label className="block text-sm font-medium mb-3 text-gray-800 text-center">تصویر آیتم</label>
                         
                         {/* Current Image Preview */}
                         {item.image && (
@@ -1372,31 +1371,15 @@ export function ItemManagement({
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <p className="text-xs mt-2 text-gray-600">تصویر فعلی</p>
+                            <p className="text-xs mt-2 text-gray-800">تصویر فعلی</p>
                           </div>
                         )}
                         
                         {/* Image Input */}
                         <div className="space-y-3">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0]
-                              if (file) {
-                                // Validate file size (max 2MB)
-                                const maxSize = 2 * 1024 * 1024
-                                if (file.size > maxSize) {
-                                  alert('حجم فایل نباید بیشتر از 2 مگابایت باشد')
-                                  return
-                                }
-                                
-                                // Validate file type
-                                if (!file.type.startsWith('image/')) {
-                                  alert('فقط فایل‌های تصویری مجاز هستند')
-                                  return
-                                }
-                                
+                          <div className="flex justify-center">
+                            <StyledUploadButton
+                              onFileSelect={(file) => {
                                 // Convert to base64 and update
                                 const reader = new FileReader()
                                 reader.onload = (e) => {
@@ -1404,11 +1387,12 @@ export function ItemManagement({
                                   handleUpdateItem(item.id, { image: imageData })
                                 }
                                 reader.readAsDataURL(file)
-                              }
-                            }}
-                            className="w-full max-w-xs mx-auto p-3 border border-border rounded-lg text-sm bg-background text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-all duration-200"
-                          />
-                          <p className="text-xs text-gray-600">
+                              }}
+                              accept="image/*"
+                              maxSize={2 * 1024 * 1024} // 2MB
+                            />
+                          </div>
+                          <p className="text-xs text-center" style={{ color: '#000000' }}>
                             حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
                           </p>
                         </div>
@@ -1420,6 +1404,7 @@ export function ItemManagement({
                             size="sm"
                             onClick={() => handleUpdateItem(item.id, { image: '' })}
                             className="mt-3"
+                            style={{ color: '#000000' }}
                           >
                             حذف تصویر
                           </Button>
@@ -1489,18 +1474,18 @@ export function ItemManagement({
                       </div>
 
                       {/* Individual Discount Toggle */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label htmlFor={`hasIndividualDiscount-${item.id}`} className="text-sm font-medium text-gray-800">
-                            تخفیف جداگانه برای این آیتم
-                          </label>
-                          <IOSSwitch
-                            id={`hasIndividualDiscount-${item.id}`}
-                            checked={item.hasIndividualDiscount || false}
-                            onChange={(checked) => handleUpdateItem(item.id, { hasIndividualDiscount: checked })}
-                          />
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                           <label htmlFor={`hasIndividualDiscount-${item.id}`} className="text-sm font-medium text-gray-800">
+                             تخفیف جداگانه برای این آیتم
+                           </label>
+                            <IOSSwitch
+                              id={`hasIndividualDiscount-${item.id}`}
+                              checked={item.hasIndividualDiscount || false}
+                              onChange={(checked) => handleUpdateItem(item.id, { hasIndividualDiscount: checked })}
+                            />
+                          </div>
                         </div>
-                      </div>
 
                       {/* Discounted Price - only show if individual discount is enabled */}
                       {item.hasIndividualDiscount && (
