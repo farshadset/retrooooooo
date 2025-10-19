@@ -962,6 +962,7 @@ export function ThemeEditor({
           className="flex-1 shadow-2xl overflow-hidden"
           style={{
             background: 'rgba(186, 186, 186, 0.5)',
+            backgroundImage: 'linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
             WebkitBackdropFilter: 'blur(40px)',
             backdropFilter: 'blur(40px)',
             border: '1px solid rgba(255,255,255,0.25)'

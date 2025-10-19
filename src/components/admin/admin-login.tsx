@@ -357,13 +357,33 @@ export function AdminLogin({
 
         {/* Enhanced Hamburger Menu Dropdown */}
         {typeof document !== 'undefined' && showHamburgerMenu && createPortal(
-          <>
-            {/* Backdrop overlay for closing menu */}
+          <div 
+            className="modal-overlay z-[999999] flex items-center justify-center p-4"
+            style={{ 
+              position: 'fixed', 
+              top: 0, 
+              left: 0, 
+              right: 0, 
+              bottom: 0, 
+              zIndex: 999999,
+              background: 'transparent'
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setShowHamburgerMenu(false)
+              }
+            }}
+          >
             <div 
-              className="fixed inset-0 z-[999998] bg-transparent"
-              onClick={() => setShowHamburgerMenu(false)}
-            />
-            <div className="fixed top-12 sm:top-16 right-2 sm:right-4 z-[999999] bg-card/95 backdrop-blur-md border border-border rounded-lg sm:rounded-xl shadow-2xl p-2 min-w-48 sm:min-w-52 animate-in slide-in-from-top-2 duration-300">
+              className="fixed top-12 sm:top-16 right-2 sm:right-4 z-[999999] shadow-2xl rounded-lg sm:rounded-xl p-3 min-w-56 sm:min-w-64 max-w-80 animate-in slide-in-from-top-2 duration-300"
+              style={{
+                background: 'rgba(186, 186, 186, 0.5)',
+                backgroundImage: 'linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
+                WebkitBackdropFilter: 'blur(40px)',
+                backdropFilter: 'blur(40px)',
+                border: '1px solid rgba(255,255,255,0.25)'
+              }}
+            >
             <div className="space-y-1">
               {/* Login/Logout Section */}
               {!isLoggedIn ? (
@@ -372,10 +392,10 @@ export function AdminLogin({
                     setShowLoginModal(true)
                     setShowHamburgerMenu(false)
                   }}
-                  className="w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                 >
                   <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
-                    <LogIn size={14} className="text-primary sm:w-4 sm:h-4" />
+                    <LogIn size={16} className="text-primary" />
                   </div>
                   <span className="font-medium">ورود ادمین</span>
                 </button>
@@ -482,16 +502,33 @@ export function AdminLogin({
                 <span className="font-medium text-orange-600">فراموش کردن اطلاعات مدیر</span>
               </button>
             </div>
-          </div>
-          </>,
+            </div>
+          </div>,
           document.body
         )}
       </div>
 
                     {/* Centered Login Modal - Rendered in Portal */}
        {typeof document !== 'undefined' && showLoginModal && createPortal(
-         <div className="modal-overlay bg-black/50 backdrop-blur-sm z-[999999] flex items-center justify-center p-4" style={{ zIndex: 999999, position: 'fixed' }}>
-           <Card className="modal-content w-80 bg-card/95 backdrop-blur-md border border-border shadow-2xl relative z-[999999]" style={{ zIndex: 999999 }}>
+         <div 
+           className="modal-overlay backdrop-blur-sm z-[999999] flex items-center justify-center p-4" 
+           style={{ 
+             zIndex: 999999, 
+             position: 'fixed',
+             background: 'rgba(0, 0, 0, 0.55)',
+             backgroundImage: 'linear-gradient(135deg, rgba(56, 56, 56, 0.2) 0%, rgba(240, 240, 240, 0.1) 100%)'
+           }}
+         >
+           <Card 
+             className="modal-content w-80 shadow-2xl relative z-[999999] overflow-hidden"
+             style={{
+               background: 'rgba(255, 255, 255, 0.63)',
+               backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
+               WebkitBackdropFilter: 'blur(40px)',
+               backdropFilter: 'blur(40px)',
+               border: '1px solid rgba(255, 255, 255, 0.25)'
+             }}
+           >
             <Button
               variant="ghost"
               size="sm"
@@ -574,8 +611,13 @@ export function AdminLogin({
       {/* Template Selection Modal */}
       {typeof document !== 'undefined' && showTemplateModal && createPortal(
         <div 
-          className="modal-overlay bg-black/50 backdrop-blur-sm z-[999999] flex items-center justify-center p-4" 
-          style={{ zIndex: 999999, position: 'fixed' }}
+          className="modal-overlay backdrop-blur-sm z-[999999] flex items-center justify-center p-4" 
+          style={{ 
+            zIndex: 999999, 
+            position: 'fixed',
+            background: 'rgba(0, 0, 0, 0.55)',
+            backgroundImage: 'linear-gradient(135deg, rgba(56, 56, 56, 0.2) 0%, rgba(240, 240, 240, 0.1) 100%)'
+          }}
           onClick={(e) => {
             // Close modal when clicking on overlay
             if (e.target === e.currentTarget) {
@@ -583,12 +625,21 @@ export function AdminLogin({
             }
           }}
         >
-          <Card className={`modal-content w-full bg-card/95 backdrop-blur-md border border-border shadow-2xl relative z-[999999] ${
-            templates.length === 1 ? 'max-w-md' :
-            templates.length === 2 ? 'max-w-2xl' :
-            templates.length === 3 ? 'max-w-4xl' :
-            'max-w-6xl'
-          }`} style={{ zIndex: 999999 }}>
+          <Card 
+            className={`modal-content w-full shadow-2xl relative z-[999999] overflow-hidden ${
+              templates.length === 1 ? 'max-w-md' :
+              templates.length === 2 ? 'max-w-2xl' :
+              templates.length === 3 ? 'max-w-4xl' :
+              'max-w-6xl'
+            }`} 
+            style={{
+              background: 'rgba(255, 255, 255, 0.63)',
+              backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
+              WebkitBackdropFilter: 'blur(40px)',
+              backdropFilter: 'blur(40px)',
+              border: '1px solid rgba(255, 255, 255, 0.25)'
+            }}
+          >
             <Button
               variant="ghost"
               size="sm"
