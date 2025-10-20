@@ -502,7 +502,7 @@ export function AdminLogin({
                 <span className="font-medium text-orange-600">فراموش کردن اطلاعات مدیر</span>
               </button>
             </div>
-            </div>
+          </div>
           </div>,
           document.body
         )}
@@ -551,7 +551,8 @@ export function AdminLogin({
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                    placeholder="نام کاربری"
                     required
                   />
                 </div>
@@ -563,21 +564,103 @@ export function AdminLogin({
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                    placeholder="رمز عبور"
                     required
                   />
                 </div>
                 
                 {/* Remember Me Checkbox */}
-                <div className="flex items-center space-x-2 space-x-reverse">
+                <div 
+                  className="checkbox-wrapper" 
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '10px'
+                  } as React.CSSProperties}
+                >
+                  <style dangerouslySetInnerHTML={{
+                    __html: `
+                      .checkbox-wrapper {
+                        --bg: #fff;
+                        --brdr: #d1d6ee;
+                        --brdr-actv: #000000;
+                        --brdr-hovr: #bbc1e1;
+                        --dur: calc((var(--size, 2)/2) * 0.6s);
+                      }
+                      .checkbox-wrapper .checkbox:after {
+                        content: "";
+                        width: 100%;
+                        padding-top: 100%;
+                        display: block;
+                      }
+                      .checkbox-wrapper .checkbox input:hover,
+                      .checkbox-wrapper .checkbox input:checked {
+                        --newBrdr: calc(var(--size, 1) * 2);
+                      }
+                      .checkbox-wrapper .checkbox input:hover {
+                        --newBrdrClr: var(--brdr-hovr);
+                      }
+                      .checkbox-wrapper .checkbox input:checked {
+                        --newBrdrClr: var(--brdr-actv);
+                        transition-delay: calc(var(--dur) /1.3);
+                      }
+                      .checkbox-wrapper .checkbox input:checked + svg {
+                        --dashArray: 16 93;
+                        --dashOffset: 109;
+                      }
+                    `
+                  }} />
+                  <label className="checkbox" htmlFor="rememberMe" style={{
+                    width: 'calc(var(--size, 1) * 20px)',
+                    position: 'relative'
+                  }}>
                   <input
                     type="checkbox"
                     id="rememberMe"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 text-primary border-border rounded focus:ring-primary focus:ring-2"
-                  />
-                  <label htmlFor="rememberMe" className="text-sm text-foreground">
+                      style={{
+                        WebkitAppearance: 'none',
+                        MozAppearance: 'none',
+                        WebkitTapHighlightColor: 'transparent',
+                        cursor: 'pointer',
+                        backgroundColor: 'var(--bg)',
+                        borderRadius: 'calc(var(--size, 1) * 4px)',
+                        border: 'calc(var(--newBrdr, var(--size, 1)) * 1px) solid',
+                        color: 'var(--newBrdrClr, var(--brdr))',
+                        outline: 'none',
+                        margin: 0,
+                        padding: 0,
+                        transition: 'all calc(var(--dur) / 3) linear',
+                        position: 'absolute',
+                        height: '100%',
+                        width: '100%',
+                        display: 'block'
+                      }}
+                    />
+                    <svg viewBox="0 0 22 22" style={{
+                      fill: 'none',
+                      left: 0,
+                      pointerEvents: 'none',
+                      color: '#34c759',
+                      stroke: '#34c759',
+                      strokeDasharray: 'var(--dashArray, 93)',
+                      strokeDashoffset: 'var(--dashOffset, 94)',
+                      strokeLinecap: 'round',
+                      strokeLinejoin: 'round',
+                      strokeWidth: '2px',
+                      top: 0,
+                      transition: 'stroke-dasharray var(--dur), stroke-dashoffset var(--dur)',
+                      position: 'absolute',
+                      height: '100%',
+                      width: '100%',
+                      display: 'block'
+                    }}>
+                      <path fill="none" stroke="currentColor" d="M5.5,11.3L9,14.8L20.2,3.3l0,0c-0.5-1-1.5-1.8-2.7-1.8h-13c-1.7,0-3,1.3-3,3v13c0,1.7,1.3,3,3,3h13 c1.7,0,3-1.3,3-3v-13c0-0.4-0.1-0.8-0.3-1.2"/>
+                    </svg>
+                  </label>
+                  <label htmlFor="rememberMe" className="text-sm text-foreground cursor-pointer">
                     به خاطر سپردن
                   </label>
                 </div>
@@ -627,10 +710,10 @@ export function AdminLogin({
         >
           <Card 
             className={`modal-content w-full shadow-2xl relative z-[999999] overflow-hidden ${
-              templates.length === 1 ? 'max-w-md' :
-              templates.length === 2 ? 'max-w-2xl' :
-              templates.length === 3 ? 'max-w-4xl' :
-              'max-w-6xl'
+            templates.length === 1 ? 'max-w-md' :
+            templates.length === 2 ? 'max-w-2xl' :
+            templates.length === 3 ? 'max-w-4xl' :
+            'max-w-6xl'
             }`} 
             style={{
               background: 'rgba(255, 255, 255, 0.63)',
@@ -640,65 +723,125 @@ export function AdminLogin({
               border: '1px solid rgba(255, 255, 255, 0.25)'
             }}
           >
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowTemplateModal(false)}
-              className="absolute top-2 right-2 p-1 h-8 w-8 text-foreground/70 hover:text-foreground z-10"
-            >
-              <X size={16} />
-            </Button>
+             <Button
+               variant="ghost"
+               size="sm"
+               onClick={() => setShowTemplateModal(false)}
+               className="absolute top-2 left-2 p-1 h-8 w-8 z-10 hover:bg-transparent"
+               style={{ color: '#080702' }}
+             >
+               <X size={16} />
+             </Button>
             
             
             <CardHeader className="pb-6">
               <CardTitle className="text-center text-xl">انتخاب قالب</CardTitle>
             </CardHeader>
             <CardContent className="px-6 pb-6 pt-2">
-              <div className={`grid gap-6 ${
-                templates.length === 1 ? 'grid-cols-1 max-w-sm mx-auto' :
-                templates.length === 2 ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto' :
-                templates.length === 3 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' :
-                'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-              }`}>
-                {templates.map((template) => (
-                  <Card
-                    key={template.id}
-                    className={cn(
-                      "p-4 cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg border-2",
-                      template.className,
-                      selectedTemplate === template.id && "ring-2 ring-primary ring-offset-2 scale-105 shadow-xl"
-                    )}
-                    onClick={() => {
-                      onTemplateChange?.(template.id)
-                      // Don't close modal immediately - wait for confirmation
-                    }}
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={cn(
-                        "p-3 rounded-lg transition-colors",
-                        selectedTemplate === template.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                      )}>
-                        {getTemplateIcon(template.id)}
+              {/* Template Type Selection */}
+              <div className="mb-8">
+                <div className="container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                  <div className="radio-tile-group" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <style dangerouslySetInnerHTML={{
+                      __html: `
+                        .radio-tile-group .input-container {
+                          position: relative;
+                          height: 80px;
+                          width: 80px;
+                          margin: 0.5rem;
+                        }
+                        .radio-tile-group .input-container .radio-button {
+                          opacity: 0;
+                          position: absolute;
+                          top: 0;
+                          left: 0;
+                          height: 100%;
+                          width: 100%;
+                          margin: 0;
+                          cursor: pointer;
+                        }
+                        .radio-tile-group .input-container .radio-tile {
+                          display: flex;
+                          flex-direction: column;
+                          align-items: center;
+                          justify-content: center;
+                          width: 100%;
+                          height: 100%;
+                          border: 2px solid #000000;
+                          border-radius: 5px;
+                          padding: 1rem;
+                          transition: transform 300ms ease;
+                        }
+                        .radio-tile-group .input-container .icon svg {
+                          fill: none;
+                          stroke: #000000;
+                          width: 2rem;
+                          height: 2rem;
+                        }
+                        .radio-tile-group .input-container .radio-tile-label {
+                          text-align: center;
+                          font-size: 0.75rem;
+                          font-weight: 600;
+                          text-transform: uppercase;
+                          letter-spacing: 1px;
+                          color: #000000;
+                        }
+                        .radio-tile-group .input-container .radio-button:checked + .radio-tile {
+                          background-color: #079ad9;
+                          border: 2px solid #079ad9;
+                          color: white;
+                          transform: scale(1.1, 1.1);
+                        }
+                        .radio-tile-group .input-container .radio-button:checked + .radio-tile .icon svg {
+                          fill: none;
+                          stroke: white;
+                        }
+                        .radio-tile-group .input-container .radio-button:checked + .radio-tile .radio-tile-label {
+                          color: white;
+                          background-color: #079ad9;
+                        }
+                      `
+                    }} />
+                    <div className="input-container">
+                      <input 
+                        type="radio" 
+                        id="template-type-default" 
+                        name="template-type" 
+                        value="default" 
+                        className="radio-button" 
+                        checked={selectedTemplate === 'default'}
+                        onChange={() => onTemplateChange?.('default')}
+                      />
+                      <label htmlFor="template-type-default" className="radio-tile">
+                        <div className="icon">
+                          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 7V5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V7M3 7L5 7H19L21 7M3 7V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V7M7 11H17M7 15H13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-foreground text-right text-lg">{template.name}</h3>
+                        <div className="radio-tile-label">پیش فرض</div>
+                      </label>
                       </div>
+                    <div className="input-container">
+                      <input 
+                        type="radio" 
+                        id="template-type-square" 
+                        name="template-type" 
+                        value="square" 
+                        className="radio-button" 
+                        checked={selectedTemplate === 'square'}
+                        onChange={() => onTemplateChange?.('square')}
+                      />
+                      <label htmlFor="template-type-square" className="radio-tile">
+                        <div className="icon">
+                          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
                     </div>
-                    
-                    <p className="text-sm text-muted-foreground text-right leading-relaxed mb-4">
-                      {template.description}
-                    </p>
-                    
-                    {selectedTemplate === template.id && (
-                      <div className="pt-3 border-t border-current/20 text-center">
-                        <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-                          <span>✓</span>
-                          <span>قالب فعال</span>
-                        </span>
+                        <div className="radio-tile-label">مربعی</div>
+                      </label>
                       </div>
-                    )}
-                  </Card>
-                ))}
+                  </div>
+                </div>
               </div>
               
               <div className="mt-8 flex items-center justify-center gap-4">
@@ -720,15 +863,6 @@ export function AdminLogin({
                       تأیید تغییرات
                     </Button>
                     
-                    {/* Close Button - Center */}
-                    <Button 
-                      onClick={() => setShowTemplateModal(false)} 
-                      variant="outline"
-                      className="min-w-32"
-                    >
-                      بستن
-                    </Button>
-                    
                     {/* Cancel Button */}
                     <Button
                       variant="outline"
@@ -747,16 +881,7 @@ export function AdminLogin({
                       لغو تغییرات
                     </Button>
                   </>
-                ) : (
-                  /* Close Button - Only show when no changes */
-                <Button 
-                  onClick={() => setShowTemplateModal(false)} 
-                  variant="outline"
-                  className="min-w-32"
-                >
-                  بستن
-                </Button>
-                )}
+                ) : null}
               </div>
             </CardContent>
           </Card>

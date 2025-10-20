@@ -1047,7 +1047,7 @@ export function ThemeEditor({
 
                 onClick={onClose}
 
-                className="p-2"
+                className="p-2 hover:bg-transparent"
 
               >
 
