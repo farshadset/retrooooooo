@@ -50,9 +50,10 @@ interface CategoryNavProps {
   selectedCategory: string
   onCategoryChange: (categoryId: string) => void
   navbarStyle?: NavbarStyle
+  onDisableScrollSpy?: () => void
 }
 
-export default function CategoryNav({ categories, selectedCategory, onCategoryChange, navbarStyle = 'icon-with-text' }: CategoryNavProps) {
+export default function CategoryNav({ categories, selectedCategory, onCategoryChange, navbarStyle = 'icon-with-text', onDisableScrollSpy }: CategoryNavProps) {
   const navRef = useRef<HTMLDivElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
@@ -218,61 +219,99 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
         }
       }
     } else {
-      // For desktop, use the original method
-      window.scrollTo({
-        top: Math.max(0, targetPosition),
-        behavior: 'smooth'
-      })
-      
-      // Fallback for browsers that don't support smooth scrolling
-      if (!('scrollBehavior' in document.documentElement.style)) {
-        const startPosition = window.pageYOffset
-        const distance = targetPosition - startPosition
-        const duration = 500
-        let start: number | null = null
+      // For desktop, use scrollIntoView approach
+      const categorySection = document.getElementById(`category-${categoryId}`)
+      if (categorySection) {
+        console.log('Desktop performSmoothScroll:', {
+          categoryId,
+          sectionTop: categorySection.offsetTop,
+          targetPosition,
+          currentScrollY: window.scrollY
+        })
         
-        const easeInOutQuad = (t: number, b: number, c: number, d: number): number => {
-          t /= d / 2
-          if (t < 1) return c / 2 * t * t + b
-          t--
-          return -c / 2 * (t * (t - 2) - 1) + b
-        }
+        // تنظیم scroll-padding موقت برای دسکتاپ
+        const originalScrollPadding = document.documentElement.style.scrollPaddingTop
+        document.documentElement.style.scrollPaddingTop = '50px'
         
-        const animation = (currentTime: number) => {
-          if (start === null) start = currentTime
-          const timeElapsed = currentTime - start
-          const run = easeInOutQuad(timeElapsed, startPosition, distance, duration)
-          window.scrollTo(0, run)
-          if (timeElapsed < duration) requestAnimationFrame(animation)
-        }
+        // استفاده از scrollIntoView برای scroll دقیق
+        categorySection.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        })
         
-        requestAnimationFrame(animation)
+        // بازگرداندن تنظیمات اصلی
+        setTimeout(() => {
+          document.documentElement.style.scrollPaddingTop = originalScrollPadding
+        }, 1000)
+      } else {
+        // Fallback to original method if section not found
+        window.scrollTo({
+          top: Math.max(0, targetPosition),
+          behavior: 'smooth'
+        })
       }
     }
   }, [])
 
   // Simplified click handler for category navigation
   const handleCategoryClick = useCallback((categoryId: string) => {
+    // Disable scroll spy before navigation
+    onDisableScrollSpy?.()
+    
     const categorySection = document.getElementById(`category-${categoryId}`)
     if (categorySection) {
-      const navHeight = navRef.current?.offsetHeight || 0
-      const extraOffset = 20 // Small offset for better visibility
-      const scrollPosition = categorySection.offsetTop - navHeight - extraOffset
+      // تشخیص دسکتاپ برای offset مناسب
+      const isDesktop = window.innerWidth >= 768
       
-      console.log('Category Click Debug:', {
-        categoryId,
-        categoryTop: categorySection.offsetTop,
-        navHeight,
-        extraOffset,
-        calculatedScrollPosition: scrollPosition
-      })
-      
-      // Use the mobile-optimized scroll function
-      performSmoothScroll(scrollPosition, categoryId)
+      if (isDesktop) {
+        // دسکتاپ: استفاده از scrollIntoView با تنظیمات دقیق
+        console.log('Desktop Category Click:', {
+          categoryId,
+          categoryTop: categorySection.offsetTop,
+          currentScrollY: window.scrollY
+        })
+        
+        // تنظیم scroll-padding موقت برای دسکتاپ
+        const originalScrollPadding = document.documentElement.style.scrollPaddingTop
+        document.documentElement.style.scrollPaddingTop = '50px'
+        
+        // استفاده از scrollIntoView برای scroll دقیق
+        categorySection.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        })
+        
+        // بازگرداندن تنظیمات اصلی
+        setTimeout(() => {
+          document.documentElement.style.scrollPaddingTop = originalScrollPadding
+        }, 1000)
+        
+        // در دسکتاپ، تغییر فوری category برای جلوگیری از flickering
+        onCategoryChange(categoryId)
+      } else {
+        // موبایل: استفاده از روش قبلی
+        const navHeight = navRef.current?.offsetHeight || 0
+        const extraOffset = 20
+        const scrollPosition = categorySection.offsetTop - navHeight - extraOffset
+        
+        console.log('Mobile Category Click:', {
+          categoryId,
+          categoryTop: categorySection.offsetTop,
+          navHeight,
+          extraOffset,
+          calculatedScrollPosition: scrollPosition
+        })
+        
+        performSmoothScroll(scrollPosition, categoryId)
+        onCategoryChange(categoryId)
+      }
+    } else {
+      // Fallback: فقط تغییر category
+      onCategoryChange(categoryId)
     }
-    
-    onCategoryChange(categoryId)
-  }, [onCategoryChange, performSmoothScroll])
+  }, [onCategoryChange, performSmoothScroll, onDisableScrollSpy])
 
   // Mouse drag-to-scroll functionality
   const handleMouseDown = useCallback((e: React.MouseEvent) => {

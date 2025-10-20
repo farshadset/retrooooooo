@@ -90,9 +90,9 @@ export default function HomePage() {
   }, [isAdmin, selectedTemplate, updateTemplate])
 
   // Use scroll synchronization hook with improved settings
-  const { activeCategory, setActiveCategory } = useScrollSync({
+  const { activeCategory, setActiveCategory, disableScrollSpy } = useScrollSync({
     categories: categoryIds,
-    offset: 120, // Optimized offset for better detection
+    offset: typeof window !== 'undefined' && window.innerWidth >= 768 ? 50 : 120, // کمتر برای دسکتاپ
     threshold: 0.3, // Balanced threshold for responsiveness
     dessertsSectionHeight: dessertsSectionHeight
   })
@@ -231,6 +231,7 @@ export default function HomePage() {
         selectedCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         navbarStyle={navbarStyle}
+        onDisableScrollSpy={disableScrollSpy}
       />
 
       {/* Desserts Horizontal Section - بالای بخش نوشیدنی بر پایه اسپرسو */}

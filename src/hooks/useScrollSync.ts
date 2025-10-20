@@ -18,8 +18,10 @@ export function useScrollSync({
   const [activeCategory, setActiveCategory] = useState<string>(categories[0] || '')
   const observerRef = useRef<IntersectionObserver | null>(null)
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const lastActiveCategoryRef = useRef<string>(categories[0] || '')
   const isUpdatingRef = useRef<boolean>(false)
+  const isNavigatingRef = useRef<boolean>(false)
   const sectionElementsRef = useRef<Map<string, HTMLElement>>(new Map())
 
   const updateActiveCategory = useCallback((categoryId: string) => {
@@ -33,78 +35,76 @@ export function useScrollSync({
     lastActiveCategoryRef.current = categoryId
     setActiveCategory(categoryId)
 
-    // Reset the flag after a short delay
+    // Reset the flag after a longer delay for desktop to prevent flickering
+    const isDesktop = window.innerWidth >= 768
+    const delay = isDesktop ? 200 : 50 // delay بیشتر برای دسکتاپ
     setTimeout(() => {
       isUpdatingRef.current = false
-    }, 50) // کاهش delay برای پاسخگویی بهتر
+    }, delay)
+  }, [])
+
+  // Disable scroll spy function
+  const disableScrollSpy = useCallback(() => {
+    console.log('Disabling scroll spy for navigation')
+    isNavigatingRef.current = true
   }, [])
 
   // IntersectionObserver callback برای تشخیص دقیق‌تر بخش‌های فعال
   const handleIntersection = useCallback((entries: IntersectionObserverEntry[]) => {
-    // تشخیص موبایل برای الگوریتم بهتر
-    const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window
-    const viewportHeight = window.innerHeight
-    const viewportCenter = viewportHeight / 2
-    
-    // پیدا کردن بخشی که بیشترین مقدار intersection را دارد
-    let maxIntersectionRatio = 0
-    let mostVisibleCategory = ''
-    let closestToCenter = Infinity
-    let closestCategory = ''
-
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const categoryId = entry.target.getAttribute('data-category')
-        if (categoryId) {
-          const element = entry.target as HTMLElement
-          const elementHeight = element.offsetHeight
-          const isShortSection = elementHeight < viewportHeight * 0.3
-          
-          // اگر بخش کوتاه است، threshold پایین‌تر اعمال کن
-          const effectiveThreshold = isShortSection ? threshold * 0.5 : threshold
-          
-          // اگر intersection ratio بالاتر از threshold باشد
-          if (entry.intersectionRatio > maxIntersectionRatio) {
-            maxIntersectionRatio = entry.intersectionRatio
-            mostVisibleCategory = categoryId
-          }
-          
-          // در موبایل: بخشی که نزدیک‌تر به مرکز صفحه است را در نظر بگیر
-          // در دسکتاپ: بخشی که نزدیک‌تر به بالای viewport است را در نظر بگیر
-          const rect = entry.boundingClientRect
-          const elementCenter = rect.top + (rect.height / 2)
-          
-          if (isMobile) {
-            // موبایل: فاصله از مرکز صفحه
-            const distanceFromCenter = Math.abs(elementCenter - viewportCenter)
-            if (distanceFromCenter < closestToCenter) {
-              closestToCenter = distanceFromCenter
-              closestCategory = categoryId
-            }
-          } else {
-            // دسکتاپ: فاصله از بالای viewport
-            const distanceFromTop = Math.abs(rect.top - offset)
-            if (distanceFromTop < closestToCenter) {
-              closestToCenter = distanceFromTop
-              closestCategory = categoryId
-            }
-          }
-        }
-      }
-    })
-
-    // در موبایل، اولویت با نزدیک‌ترین بخش به مرکز است
-    // در دسکتاپ، اولویت با intersection ratio است
-    const finalCategory = isMobile 
-      ? (closestCategory || mostVisibleCategory)
-      : (mostVisibleCategory && maxIntersectionRatio >= threshold) 
-        ? mostVisibleCategory 
-        : closestCategory
-
-    if (finalCategory) {
-      updateActiveCategory(finalCategory)
+    // اگر در حال navigation هستیم، scroll spy را غیرفعال نگه دار
+    if (isNavigatingRef.current) {
+      return
     }
-  }, [threshold, updateActiveCategory, offset])
+    
+    // Clear previous debounce
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current)
+    }
+    
+    debounceTimeoutRef.current = setTimeout(() => {
+      const viewportHeight = window.innerHeight
+      const viewportTop = window.scrollY
+      const viewportCenter = viewportTop + (viewportHeight / 2)
+      
+      // Define 220px center area
+      const centerAreaTop = viewportCenter - 110 // 110px above center
+      const centerAreaBottom = viewportCenter + 110 // 110px below center
+      
+      let closestDistance = Infinity
+      let closestCategory = ''
+      
+      // Check ALL sections for their menu items
+      categories.forEach(categoryId => {
+        const sectionElement = sectionElementsRef.current.get(categoryId)
+        if (sectionElement) {
+          // Find all menu items in this section
+          const menuItems = sectionElement.querySelectorAll('[data-item-id]')
+          
+          menuItems.forEach(itemElement => {
+            const itemRect = itemElement.getBoundingClientRect()
+            const itemTop = itemRect.top + window.scrollY
+            const itemBottom = itemTop + itemRect.height
+            const itemCenter = itemTop + (itemRect.height / 2)
+            
+            // Check if item is in the 220px center area
+            if (itemCenter >= centerAreaTop && itemCenter <= centerAreaBottom) {
+              // Calculate distance from viewport center
+              const distance = Math.abs(itemCenter - viewportCenter)
+              
+              if (distance < closestDistance) {
+                closestDistance = distance
+                closestCategory = categoryId
+              }
+            }
+          })
+        }
+      })
+      
+      if (closestCategory && closestCategory !== lastActiveCategoryRef.current) {
+        updateActiveCategory(closestCategory)
+      }
+    }, 100) // 100ms debounce for smooth transitions
+  }, [categories, updateActiveCategory])
 
   // تنظیم IntersectionObserver
   useEffect(() => {
@@ -115,11 +115,14 @@ export function useScrollSync({
       observerRef.current.disconnect()
     }
 
-    // ایجاد observer جدید - بهینه‌سازی threshold برای performance بهتر
+    // ایجاد observer جدید - بهینه‌سازی برای تشخیص مرکز viewport
+    const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window
+    const effectiveOffset = isMobile ? offset : Math.max(30, offset * 0.4)
+    
     observerRef.current = new IntersectionObserver(handleIntersection, {
       root: null, // viewport
-      rootMargin: `-${offset}px 0px -50% 0px`, // تغییر به 50% برای مرکز صفحه
-      threshold: [0, 0.25, 0.5, 0.75, 1.0] // کاهش threshold برای performance بهتر
+      rootMargin: `-${effectiveOffset}px 0px -${effectiveOffset}px 0px`, // offset یکسان برای بالا و پایین
+      threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] // threshold های بیشتر برای دقت بالاتر
     })
 
     // اضافه کردن تمام بخش‌ها به observer - بهینه‌سازی Map sync
@@ -145,6 +148,11 @@ export function useScrollSync({
 
   // Fallback scroll listener با debounce برای performance بهتر
   const handleScroll = useCallback(() => {
+    // اگر در حال navigation هستیم، scroll spy را غیرفعال نگه دار
+    if (isNavigatingRef.current) {
+      return
+    }
+
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current)
     }
@@ -152,91 +160,96 @@ export function useScrollSync({
     // استفاده از requestAnimationFrame برای smooth performance
     const rafId = requestAnimationFrame(() => {
       timeoutRef.current = setTimeout(() => {
-        const scrollPosition = window.scrollY + offset
-        let foundCategory = ''
-
+        const viewportHeight = window.innerHeight
+        const viewportTop = window.scrollY
+        const viewportCenter = viewportTop + (viewportHeight / 2)
+        
+        // Define 220px center area
+        const centerAreaTop = viewportCenter - 110 // 110px above center
+        const centerAreaBottom = viewportCenter + 110 // 110px below center
+        
         console.log('Scroll Detection (Fallback):', {
           scrollY: window.scrollY,
-          offset,
-          scrollPosition,
+          viewportCenter,
+          centerAreaTop,
+          centerAreaBottom,
           categories: categories.length
         })
 
-        // تشخیص موبایل برای الگوریتم بهتر
-        const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window
-        const viewportHeight = window.innerHeight
-        const viewportCenter = viewportHeight / 2
+        let closestDistance = Infinity
+        let closestCategory = ''
         
-        if (isMobile) {
-          // موبایل: پیدا کردن بخشی که نزدیک‌تر به مرکز صفحه است
-          let closestDistance = Infinity
-          let closestCategory = ''
-          
-          for (let i = categories.length - 1; i >= 0; i--) {
-            const categoryId = categories[i]
-            const element = sectionElementsRef.current.get(categoryId)
+        // Check ALL sections for their menu items
+        categories.forEach(categoryId => {
+          const sectionElement = sectionElementsRef.current.get(categoryId)
+          if (sectionElement) {
+            // Find all menu items in this section
+            const menuItems = sectionElement.querySelectorAll('[data-item-id]')
             
-            if (element) {
-              const elementTop = element.offsetTop
-              const elementBottom = elementTop + element.offsetHeight
-              const elementCenter = elementTop + (element.offsetHeight / 2)
-              
-              // محاسبه فاصله از مرکز viewport
-              const distanceFromCenter = Math.abs(elementCenter - (scrollPosition + viewportCenter))
-              
-              console.log(`Category ${categoryId} (Mobile):`, {
-                elementTop,
-                elementBottom,
-                elementCenter,
-                scrollPosition,
-                viewportCenter,
-                distanceFromCenter,
-                isInView: scrollPosition >= elementTop && scrollPosition < elementBottom
-              })
-              
-              // اگر بخش در viewport است و نزدیک‌تر به مرکز است
-              if (scrollPosition >= elementTop && scrollPosition < elementBottom && distanceFromCenter < closestDistance) {
-                closestDistance = distanceFromCenter
-                closestCategory = categoryId
-              }
-            }
-          }
-          
-          foundCategory = closestCategory
-        } else {
-          // دسکتاپ: پیدا کردن بخشی که در viewport است
-          for (let i = categories.length - 1; i >= 0; i--) {
-            const categoryId = categories[i]
-            const element = sectionElementsRef.current.get(categoryId)
+            console.log(`Category ${categoryId}:`, {
+              menuItemsCount: menuItems.length
+            })
             
-            if (element) {
-              const elementTop = element.offsetTop
-              const elementBottom = elementTop + element.offsetHeight
+            menuItems.forEach(itemElement => {
+              const itemRect = itemElement.getBoundingClientRect()
+              const itemTop = itemRect.top + window.scrollY
+              const itemBottom = itemTop + itemRect.height
+              const itemCenter = itemTop + (itemRect.height / 2)
               
-              console.log(`Category ${categoryId} (Desktop):`, {
-                elementTop,
-                elementBottom,
-                scrollPosition,
-                isInView: scrollPosition >= elementTop && scrollPosition < elementBottom
-              })
-              
-              if (scrollPosition >= elementTop && scrollPosition < elementBottom) {
-                foundCategory = categoryId
-                break
+              // Check if item is in the 220px center area
+              if (itemCenter >= centerAreaTop && itemCenter <= centerAreaBottom) {
+                // Calculate distance from viewport center
+                const distance = Math.abs(itemCenter - viewportCenter)
+                
+                console.log(`Item in center area:`, {
+                  categoryId,
+                  itemCenter,
+                  viewportCenter,
+                  distance,
+                  inCenterArea: true
+                })
+                
+                if (distance < closestDistance) {
+                  closestDistance = distance
+                  closestCategory = categoryId
+                }
               }
-            }
+            })
           }
-        }
+        })
+        
+        console.log('Selection result:', {
+          closestCategory,
+          closestDistance
+        })
         
         // Only update if we found a different category
-        if (foundCategory && foundCategory !== lastActiveCategoryRef.current) {
-          updateActiveCategory(foundCategory)
+        if (closestCategory && closestCategory !== lastActiveCategoryRef.current) {
+          updateActiveCategory(closestCategory)
         }
       }, 16) // کاهش timeout به 16ms برای 60fps
     })
 
     return () => cancelAnimationFrame(rafId)
-  }, [categories, offset, updateActiveCategory])
+  }, [categories, updateActiveCategory])
+
+  // Manual scroll detection to re-enable scroll spy
+  useEffect(() => {
+    const enableOnManualScroll = () => {
+      if (isNavigatingRef.current) {
+        console.log('Manual scroll detected, re-enabling scroll spy')
+        isNavigatingRef.current = false
+      }
+    }
+    
+    window.addEventListener('wheel', enableOnManualScroll, { passive: true })
+    window.addEventListener('touchmove', enableOnManualScroll, { passive: true })
+    
+    return () => {
+      window.removeEventListener('wheel', enableOnManualScroll)
+      window.removeEventListener('touchmove', enableOnManualScroll)
+    }
+  }, [])
 
   // Fallback scroll listener - همیشه فعال در موبایل برای دقت بیشتر
   useEffect(() => {
@@ -268,8 +281,11 @@ export function useScrollSync({
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current)
       }
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current)
+      }
     }
   }, [])
 
-  return { activeCategory, setActiveCategory }
+  return { activeCategory, setActiveCategory, disableScrollSpy }
 }

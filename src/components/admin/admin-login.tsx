@@ -773,8 +773,8 @@ export function AdminLogin({
                           transition: transform 300ms ease;
                         }
                         .radio-tile-group .input-container .icon svg {
-                          fill: none !important;
-                          stroke: #000000 !important;
+                          fill: none;
+                          stroke: #000000;
                           width: 2rem;
                           height: 2rem;
                         }
@@ -784,7 +784,7 @@ export function AdminLogin({
                           font-weight: 600;
                           text-transform: uppercase;
                           letter-spacing: 1px;
-                          color: #000000 !important;
+                          color: #000000;
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile {
                           background-color: #079ad9;
@@ -793,11 +793,11 @@ export function AdminLogin({
                           transform: scale(1.1, 1.1);
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile .icon svg {
-                          fill: none !important;
-                          stroke: white !important;
+                          fill: none;
+                          stroke: white;
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile .radio-tile-label {
-                          color: white !important;
+                          color: white;
                           background-color: #079ad9;
                         }
                       `

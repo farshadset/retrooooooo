@@ -138,6 +138,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
   return (
     <>
       <div 
+        data-item-id={item.id}
         className={cn(
           "group relative text-center p-2 sm:p-3 md:p-4 w-full max-w-[180px] sm:max-w-[200px] mx-auto cursor-pointer",
           selectedCardId === item.id.toString() && "menu-card-selected",

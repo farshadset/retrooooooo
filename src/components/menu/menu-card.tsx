@@ -246,6 +246,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
   return (
     <>
       <Card 
+        data-item-id={item.id}
         className={cn(
           "group relative rounded-xl border-2 border-transparent overflow-hidden touch-manipulation max-w-4xl mx-auto menu-card",
           selectedCardId === item.id.toString() && "menu-card-selected",

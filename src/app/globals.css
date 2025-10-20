@@ -474,45 +474,97 @@
       -webkit-transform: translateZ(0); /* Force hardware acceleration */
       transform: translateZ(0);
     }
-    
-    /* بهبود backdrop blur برای موبایل */
-    .sticky-nav-backdrop {
-      background-color: hsl(var(--md-background) / 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px); /* برای Safari */
-    }
-    
-    /* کلاس مخصوص iOS */
-    .ios-fixed-nav {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 9999 !important;
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
-    }
-    
-    /* تنظیم scroll padding بیشتر برای موبایل */
-    html {
-      scroll-padding-top: 120px;
-    }
-    
-    /* کلاس مخصوص بخش‌های منو */
-    .category-section {
-      scroll-margin-top: 120px;
-      scroll-snap-align: start;
-    }
-    
-    /* بهبود scroll behavior برای موبایل */
-    .mobile-scroll-container {
-      scroll-snap-type: y proximity;
-      -webkit-overflow-scrolling: touch;
-    }
+  }
+
+  
+  /* کلاس مخصوص iOS */
+  .ios-fixed-nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  
+  /* تنظیم scroll padding بیشتر برای موبایل */
+  html {
+    scroll-padding-top: 120px;
+  }
+  
+  /* کلاس مخصوص بخش‌های منو */
+  .category-section {
+    scroll-margin-top: 120px;
+    scroll-snap-align: start;
+  }
+  
+  /* بهبود scroll behavior برای موبایل */
+  .mobile-scroll-container {
+    scroll-snap-type: y proximity;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
 @layer components {
+  /* Sticky navigation برای دسکتاپ و تبلت (≥768px) */
+  @media (min-width: 768px) {
+    .sticky-nav {
+      position: sticky;
+      position: -webkit-sticky; /* برای Safari قدیمی */
+      top: 0;
+      z-index: 9999;
+      will-change: transform;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      background-color: hsl(var(--md-background) / 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: box-shadow 0.3s ease-in-out;
+      padding-right: 20px; /* فاصله 20 پیکسل از سمت راست - padding به جای margin */
+      overflow: visible; /* اجازه نمایش سایه خارج از محدوده */
+    }
+    
+    /* بهبود ظاهر sticky nav در دسکتاپ */
+    .sticky-nav-backdrop {
+      background-color: hsl(var(--md-background) / 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    
+    /* بهبود container داخلی برای دسکتاپ */
+    .sticky-nav .mobile-container {
+      overflow: visible; /* اجازه نمایش سایه خارج از محدوده */
+    }
+    
+    /* بهبود flex container برای دسکتاپ */
+    .sticky-nav .mobile-container > div {
+      overflow: visible; /* اجازه نمایش سایه خارج از محدوده */
+    }
+    
+    /* بهبود سایه دکمه‌های فعال در دسکتاپ */
+    .sticky-nav button[data-category] {
+      position: relative; /* برای سایه بهتر */
+    }
+    
+    /* سایه دکمه فعال در دسکتاپ */
+    .sticky-nav button[data-category].bg-primary {
+      box-shadow: 0 0 12px 2px hsl(var(--primary) / 0.4) !important;
+      z-index: 1; /* بالاتر از سایر عناصر */
+    }
+    
+    /* تنظیم scroll padding برای دسکتاپ */
+    html {
+      scroll-padding-top: 50px; /* کمتر از موبایل برای دسکتاپ */
+    }
+    
+    /* کلاس مخصوص بخش‌های منو در دسکتاپ */
+    .category-section {
+      scroll-margin-top: 50px; /* کمتر از موبایل برای دسکتاپ */
+    }
+  }
+
   /* Material Design 3 Typography Classes */
   .md-display-large {
     font-size: var(--md-display-large-size);
