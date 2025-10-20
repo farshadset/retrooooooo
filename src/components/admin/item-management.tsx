@@ -614,7 +614,12 @@ export function ItemManagement({
                         })
                       }
                     }}
-                    className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-20 p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                    style={{
+                      border: 'none',
+                      boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)',
+                      transition: 'background-color 0.3s ease'
+                    }}
                   />
                   <span className="text-sm text-muted-foreground">%</span>
                   
@@ -638,7 +643,7 @@ export function ItemManagement({
                   
                   {/* Text - Right side */}
                   <div className="text-sm font-bold text-foreground ml-auto">
-                    تخفیف برای کل بخش
+                    تخفیف کل
                   </div>
                 </div>
               </div>

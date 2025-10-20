@@ -1533,86 +1533,6 @@ export function ThemeEditor({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                      {/* Discount Configuration */}
-
-                      <div className="space-y-3">
-
-                        {/* Percentage Input, Toggle, and Text */}
-
-                        <div className="flex items-center gap-3">
-
-                          {/* Percentage Input */}
-
-                          <input
-
-                            type="number"
-
-                            min="1"
-
-                            max="99"
-
-                            value={dessertsDiscountConfig?.percentage || 10}
-
-                            onChange={(e) => {
-
-                              const value = parseInt(e.target.value) || 0
-
-                              updateDessertsDiscountConfig({ 
-
-                                ...dessertsDiscountConfig!, 
-
-                                percentage: Math.min(99, Math.max(1, value)) 
-
-                              })
-
-                            }}
-
-                            className="w-20 px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-
-                          />
-
-                          <span className="text-sm text-muted-foreground">%</span>
-
-                          
-
-                          {/* Toggle */}
-
-                          <IOSSwitch
-
-                            id="dessertsDiscount"
-
-                            checked={dessertsDiscountConfig?.isActive || false}
-
-                            onChange={(checked) => {
-
-                              updateDessertsDiscountConfig({ 
-
-                                ...dessertsDiscountConfig!, 
-
-                                isActive: checked 
-
-                              })
-
-                            }}
-
-                          />
-
-                          
-
-                          {/* Text - Right side */}
-
-                          <div className="text-sm font-bold text-foreground ml-auto">
-
-                            تخفیف برای کل بخش
-
-                          </div>
-
-                        </div>
-
-                      </div>
-
-
-
                       {/* Visibility Toggle */}
 
                       <div className="flex items-center justify-between">
@@ -1650,6 +1570,62 @@ export function ThemeEditor({
                       </div>
 
                     </div>
+
+
+
+                      {/* Discount Configuration */}
+
+                      <div className="space-y-3">
+
+                        {/* Percentage Input, Toggle, and Text */}
+
+                        <div className="flex items-center justify-between" dir="rtl">
+
+                          {/* Right side - Text and Percentage Input close together */}
+                          <div className="flex items-center gap-3">
+                            <div className="text-sm font-bold text-foreground">
+                              تخفیف کل
+                            </div>
+                            {/* Percentage Input */}
+                            <input
+                              type="number"
+                              min="1"
+                              max="99"
+                              value={dessertsDiscountConfig?.percentage || 10}
+                              onChange={(e) => {
+                                const value = parseInt(e.target.value) || 0
+                                updateDessertsDiscountConfig({ 
+                                  ...dessertsDiscountConfig!, 
+                                  percentage: Math.min(99, Math.max(1, value)) 
+                                })
+                              }}
+                              className="w-20 p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
+                              style={{
+                                border: 'none',
+                                boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)',
+                                transition: 'background-color 0.3s ease'
+                              }}
+                            />
+                            <span className="text-sm text-muted-foreground">%</span>
+                          </div>
+
+                          {/* Left side - Toggle */}
+                          <div className="flex items-center">
+                            <IOSSwitch
+                              id="dessertsDiscount"
+                              checked={dessertsDiscountConfig?.isActive || false}
+                              onChange={(checked) => {
+                                updateDessertsDiscountConfig({ 
+                                  ...dessertsDiscountConfig!, 
+                                  isActive: checked 
+                                })
+                              }}
+                            />
+                          </div>
+
+                        </div>
+
+                      </div>
 
                     </div>
 

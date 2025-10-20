@@ -528,7 +528,7 @@ export function AdminLogin({
            <Card 
              className="modal-content w-80 shadow-2xl relative z-[999999] overflow-hidden"
              style={{
-               background: 'rgba(255, 255, 255, 0.63)',
+               background: 'rgba(255, 255, 255, 0.7)',
                backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
                WebkitBackdropFilter: 'blur(40px)',
                backdropFilter: 'blur(40px)',
@@ -543,7 +543,8 @@ export function AdminLogin({
               variant="ghost"
               size="sm"
               onClick={() => setShowLoginModal(false)}
-              className="absolute top-2 right-2 p-1 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-transparent"
+              className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent"
+              style={{ color: '#080702' }}
             >
               <X size={16} />
             </Button>
@@ -734,7 +735,7 @@ export function AdminLogin({
             'max-w-6xl'
             }`} 
             style={{
-              background: 'rgba(255, 255, 255, 0.63)',
+              background: 'rgba(255, 255, 255, 0.7)',
               backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
               WebkitBackdropFilter: 'blur(40px)',
               backdropFilter: 'blur(40px)',
