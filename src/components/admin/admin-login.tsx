@@ -518,6 +518,12 @@ export function AdminLogin({
              background: 'rgba(0, 0, 0, 0.55)',
              backgroundImage: 'linear-gradient(135deg, rgba(56, 56, 56, 0.2) 0%, rgba(240, 240, 240, 0.1) 100%)'
            }}
+           onClick={(e) => {
+             // Close modal when clicking on overlay (not on the card itself)
+             if (e.target === e.currentTarget) {
+               setShowLoginModal(false)
+             }
+           }}
          >
            <Card 
              className="modal-content w-80 shadow-2xl relative z-[999999] overflow-hidden"
@@ -528,12 +534,16 @@ export function AdminLogin({
                backdropFilter: 'blur(40px)',
                border: '1px solid rgba(255, 255, 255, 0.25)'
              }}
+             onClick={(e) => {
+               // Prevent modal from closing when clicking on the card itself
+               e.stopPropagation()
+             }}
            >
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowLoginModal(false)}
-              className="absolute top-2 right-2 p-1 h-8 w-8 text-foreground/70 hover:text-foreground"
+              className="absolute top-2 right-2 p-1 h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-transparent"
             >
               <X size={16} />
             </Button>
@@ -571,96 +581,104 @@ export function AdminLogin({
                 </div>
                 
                 {/* Remember Me Checkbox */}
-                <div 
-                  className="checkbox-wrapper" 
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '10px'
-                  } as React.CSSProperties}
-                >
+                <div className="cntr">
                   <style dangerouslySetInnerHTML={{
                     __html: `
-                      .checkbox-wrapper {
-                        --bg: #fff;
-                        --brdr: #d1d6ee;
-                        --brdr-actv: #000000;
-                        --brdr-hovr: #bbc1e1;
-                        --dur: calc((var(--size, 2)/2) * 0.6s);
-                      }
-                      .checkbox-wrapper .checkbox:after {
-                        content: "";
-                        width: 100%;
-                        padding-top: 100%;
+                      .cbx {
+                        position: relative;
+                        top: 1px;
+                        width: 27px;
+                        height: 27px;
+                        border: 1px solid #c8ccd4;
+                        border-radius: 12px;
+                        vertical-align: middle;
+                        transition: background 0.1s ease;
+                        cursor: pointer;
                         display: block;
                       }
-                      .checkbox-wrapper .checkbox input:hover,
-                      .checkbox-wrapper .checkbox input:checked {
-                        --newBrdr: calc(var(--size, 1) * 2);
+
+                      .cbx:after {
+                        content: '';
+                        position: absolute;
+                        top: 2px;
+                        left: 8px;
+                        width: 7px;
+                        height: 14px;
+                        opacity: 0;
+                        transform: rotate(45deg) scale(0);
+                        border-right: 2px solid #fff;
+                        border-bottom: 2px solid #fff;
+                        transition: all 0.3s ease;
+                        transition-delay: 0.15s;
                       }
-                      .checkbox-wrapper .checkbox input:hover {
-                        --newBrdrClr: var(--brdr-hovr);
+
+                      .lbl {
+                        vertical-align: middle;
+                        cursor: pointer;
                       }
-                      .checkbox-wrapper .checkbox input:checked {
-                        --newBrdrClr: var(--brdr-actv);
-                        transition-delay: calc(var(--dur) /1.3);
+
+                      #cbx:checked ~ .cbx {
+                        border-color: transparent;
+                        background: #393a45;
+                        animation: jelly 0.6s ease;
                       }
-                      .checkbox-wrapper .checkbox input:checked + svg {
-                        --dashArray: 16 93;
-                        --dashOffset: 109;
+
+                      #cbx:checked ~ .cbx:after {
+                        opacity: 1;
+                        transform: rotate(45deg) scale(1);
+                      }
+
+                      .cntr {
+                        position: relative;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                      }
+
+                      @keyframes jelly {
+                        from {
+                          transform: scale(1, 1);
+                        }
+
+                        30% {
+                          transform: scale(1.25, 0.75);
+                        }
+
+                        40% {
+                          transform: scale(0.75, 1.25);
+                        }
+
+                        50% {
+                          transform: scale(1.15, 0.85);
+                        }
+
+                        65% {
+                          transform: scale(0.95, 1.05);
+                        }
+
+                        75% {
+                          transform: scale(1.05, 0.95);
+                        }
+
+                        to {
+                          transform: scale(1, 1);
+                        }
+                      }
+
+                      .hidden-xs-up {
+                        display: none!important;
                       }
                     `
                   }} />
-                  <label className="checkbox" htmlFor="rememberMe" style={{
-                    width: 'calc(var(--size, 1) * 20px)',
-                    position: 'relative'
-                  }}>
-                  <input
-                    type="checkbox"
-                    id="rememberMe"
+                  <input 
+                    type="checkbox" 
+                    id="cbx" 
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                      style={{
-                        WebkitAppearance: 'none',
-                        MozAppearance: 'none',
-                        WebkitTapHighlightColor: 'transparent',
-                        cursor: 'pointer',
-                        backgroundColor: 'var(--bg)',
-                        borderRadius: 'calc(var(--size, 1) * 4px)',
-                        border: 'calc(var(--newBrdr, var(--size, 1)) * 1px) solid',
-                        color: 'var(--newBrdrClr, var(--brdr))',
-                        outline: 'none',
-                        margin: 0,
-                        padding: 0,
-                        transition: 'all calc(var(--dur) / 3) linear',
-                        position: 'absolute',
-                        height: '100%',
-                        width: '100%',
-                        display: 'block'
-                      }}
-                    />
-                    <svg viewBox="0 0 22 22" style={{
-                      fill: 'none',
-                      left: 0,
-                      pointerEvents: 'none',
-                      color: '#34c759',
-                      stroke: '#34c759',
-                      strokeDasharray: 'var(--dashArray, 93)',
-                      strokeDashoffset: 'var(--dashOffset, 94)',
-                      strokeLinecap: 'round',
-                      strokeLinejoin: 'round',
-                      strokeWidth: '2px',
-                      top: 0,
-                      transition: 'stroke-dasharray var(--dur), stroke-dashoffset var(--dur)',
-                      position: 'absolute',
-                      height: '100%',
-                      width: '100%',
-                      display: 'block'
-                    }}>
-                      <path fill="none" stroke="currentColor" d="M5.5,11.3L9,14.8L20.2,3.3l0,0c-0.5-1-1.5-1.8-2.7-1.8h-13c-1.7,0-3,1.3-3,3v13c0,1.7,1.3,3,3,3h13 c1.7,0,3-1.3,3-3v-13c0-0.4-0.1-0.8-0.3-1.2"/>
-                    </svg>
-                  </label>
-                  <label htmlFor="rememberMe" className="text-sm text-foreground cursor-pointer">
+                    className="hidden-xs-up"
+                  />
+                  <label htmlFor="cbx" className="cbx"></label>
+                  <label htmlFor="cbx" className="lbl text-sm text-foreground">
                     به خاطر سپردن
                   </label>
                 </div>
