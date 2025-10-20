@@ -448,12 +448,12 @@ export function AdminLogin({
                   
               <button
                 onClick={handleThemeEditorClick}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                   >
                     <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
                       <Palette size={16} className="text-primary" />
                     </div>
-                    <span className="font-medium">ویرایش تم</span>
+                    <span className="font-medium text-black">ویرایش تم</span>
               </button>
                 </>
               )}
@@ -465,24 +465,24 @@ export function AdminLogin({
               {isLoggedIn && (
                 <button
                   onClick={handleTemplateClick}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                 >
                   <div className="p-1 bg-green-500/10 rounded-md group-hover:bg-green-500/20 transition-colors">
                     <Layout size={16} className="text-green-600" />
                   </div>
-                  <span className="font-medium">قالب‌ها</span>
+                  <span className="font-medium text-black">قالب‌ها</span>
                 </button>
               )}
               
               {/* About Section */}
               <button
                 onClick={handleAboutClick}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
               >
                 <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
                   <Info size={16} className="text-blue-600" />
                 </div>
-                <span className="font-medium">درباره ما</span>
+                <span className="font-medium text-black">درباره ما</span>
               </button>
               
               {/* Divider */}
@@ -728,14 +728,14 @@ export function AdminLogin({
                size="sm"
                onClick={() => setShowTemplateModal(false)}
                className="absolute top-2 left-2 p-1 h-8 w-8 z-10 hover:bg-transparent"
-               style={{ color: '#080702' }}
+               style={{ color: '#000000' }}
              >
                <X size={16} />
              </Button>
             
             
             <CardHeader className="pb-6">
-              <CardTitle className="text-center text-xl">انتخاب قالب</CardTitle>
+              <CardTitle className="text-center text-xl text-black">انتخاب قالب</CardTitle>
             </CardHeader>
             <CardContent className="px-6 pb-6 pt-2">
               {/* Template Type Selection */}
@@ -773,8 +773,8 @@ export function AdminLogin({
                           transition: transform 300ms ease;
                         }
                         .radio-tile-group .input-container .icon svg {
-                          fill: none;
-                          stroke: #000000;
+                          fill: none !important;
+                          stroke: #000000 !important;
                           width: 2rem;
                           height: 2rem;
                         }
@@ -784,7 +784,7 @@ export function AdminLogin({
                           font-weight: 600;
                           text-transform: uppercase;
                           letter-spacing: 1px;
-                          color: #000000;
+                          color: #000000 !important;
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile {
                           background-color: #079ad9;
@@ -793,11 +793,11 @@ export function AdminLogin({
                           transform: scale(1.1, 1.1);
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile .icon svg {
-                          fill: none;
-                          stroke: white;
+                          fill: none !important;
+                          stroke: white !important;
                         }
                         .radio-tile-group .input-container .radio-button:checked + .radio-tile .radio-tile-label {
-                          color: white;
+                          color: white !important;
                           background-color: #079ad9;
                         }
                       `
@@ -858,7 +858,10 @@ export function AdminLogin({
                         setShowTemplateModal(false)
                         setOriginalTemplate(null) // Clear the original template
                       }}
-                      className="bg-green-600 hover:bg-green-700 text-white px-4"
+                      className="px-4"
+                      style={{ backgroundColor: '#16a34a', color: '#ffffff' }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#15803d'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#16a34a'}
                     >
                       تأیید تغییرات
                     </Button>
@@ -876,7 +879,14 @@ export function AdminLogin({
                         setShowTemplateModal(false)
                         setOriginalTemplate(null) // Clear the original template
                       }}
-                      className="border-red-500 text-red-600 hover:bg-red-50 px-4"
+                      className="px-4"
+                      style={{ 
+                        borderColor: '#ef4444', 
+                        color: '#dc2626',
+                        backgroundColor: 'transparent'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
                       لغو تغییرات
                     </Button>
