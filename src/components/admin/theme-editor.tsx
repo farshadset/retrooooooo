@@ -971,13 +971,13 @@ export function ThemeEditor({
 
           {/* Header */}
 
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border px-4 sm:px-6">
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-4 flex-1 min-w-0">
 
               <Palette size={24} className="ml-1" />
 
-              <CardTitle className="text-xl mr-1">ویرایشگر تم</CardTitle>
+              <CardTitle className="text-lg sm:text-xl mr-1 truncate">ویرایشگر تم</CardTitle>
 
 
 
@@ -985,11 +985,14 @@ export function ThemeEditor({
 
             
             
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 min-h-[48px] flex-shrink-0">
 
-              {/* Action Buttons - Show when there are unsaved changes in theme or menu */}
+              {/* Action Buttons Container - Responsive width to prevent close button movement */}
+              <div className="w-[156px] sm:w-[216px] flex items-center justify-end space-x-2">
 
-              {(hasUnsavedChanges || hasMenuChanges) && (
+                {/* Action Buttons - Show when there are unsaved changes in theme or menu */}
+
+                {(hasUnsavedChanges || hasMenuChanges) && (
 
                 <>
 
@@ -1003,13 +1006,11 @@ export function ThemeEditor({
 
                     }}
 
-                    className="neu-button neu-button-green"
+                    className="btn btn-save"
 
                   >
 
-                    <span className="sm:hidden">ذخیره</span>
-
-                    <span className="hidden sm:inline">ذخیره</span>
+                    <span>ذخیره</span>
 
                   </button>
 
@@ -1023,21 +1024,19 @@ export function ThemeEditor({
 
                     }}
 
-                    className="neu-button neu-button-red"
+                    className="btn btn-cancel"
 
                   >
 
-                    <span className="sm:hidden">لغو</span>
-
-                    <span className="hidden sm:inline">لغو</span>
+                    <span>لغو</span>
 
                   </button>
 
                 </>
 
               )}
+              </div>
 
-              
               
               <Button
 

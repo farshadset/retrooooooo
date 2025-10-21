@@ -267,9 +267,9 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                       {/* Price - Centered - Mobile responsive */}
                       <div className="mt-auto flex flex-col items-center justify-center space-y-1 sm:space-y-2">
                         {(dessertsDiscountConfig?.isActive || item.hasIndividualDiscount) ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1 sm:gap-2">
                             {/* Discounted Price - Green Box - Mobile responsive */}
-                            <span className="text-sm sm:text-sm md:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full">
+                            <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
                               {(() => {
                                 // Check if item has individual discount
                                 if (item.hasIndividualDiscount && item.discountedPrice) {
@@ -309,7 +309,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </span>
                             
                             {/* Original Price with Discount Percentage inside - Mobile style like vertical menu */}
-                            <div className="text-sm text-red-600 bg-red-100 border border-red-300 px-1.5 py-1 rounded-full flex items-center gap-1 overflow-hidden">
+                            <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden">
                               {/* Price part with strike-through */}
                               <span className="line-through">
                                 {item.price.toLocaleString('en-US').replace(/,/g, '.')}
@@ -325,8 +325,8 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                                     if (discountPercentage > 0) {
                                       return (
                                         <div className="flex items-center">
-                                          <div className="w-1 h-4 bg-red-100"></div>
-                                          <span className="text-xs font-bold text-white px-1 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                                          <div className="w-0.5 sm:w-1 h-3 sm:h-4 bg-red-100"></div>
+                                          <span className="text-[10px] sm:text-xs font-bold text-white px-0.5 sm:px-1 py-0.5 sm:py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
                                             {discountPercentage}%
                                           </span>
                                         </div>
@@ -341,8 +341,8 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                                   if (discountPercentage > 0) {
                                     return (
                                       <div className="flex items-center">
-                                        <div className="w-1 h-4 bg-red-100"></div>
-                                        <span className="text-xs font-bold text-white px-1 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                                        <div className="w-0.5 sm:w-1 h-3 sm:h-4 bg-red-100"></div>
+                                        <span className="text-[10px] sm:text-xs font-bold text-white px-0.5 sm:px-1 py-0.5 sm:py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
                                           {discountPercentage}%
                                         </span>
                                       </div>
@@ -355,7 +355,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         ) : (
-                          <span className="text-sm sm:text-base md:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full">
+                          <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
                             {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
                           </span>
                         )}

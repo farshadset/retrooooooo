@@ -392,18 +392,18 @@ export function AdminLogin({
                     setShowLoginModal(true)
                     setShowHamburgerMenu(false)
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                 >
                   <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
                     <LogIn size={16} className="text-primary" />
                   </div>
-                  <span className="font-medium">ورود ادمین</span>
+                  <span className="font-medium text-black">ورود ادمین</span>
                 </button>
               ) : (
                 <>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-red-50 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                   >
                     <div className="p-1 bg-red-500/10 rounded-md group-hover:bg-red-500/20 transition-colors">
                       <LogOut size={16} className="text-red-600" />
@@ -419,7 +419,7 @@ export function AdminLogin({
                     <>
                       <button
                         onClick={confirmChanges}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-green-50 rounded-lg transition-all duration-200 hover:scale-[1.02] group border border-green-200"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group border border-green-200"
                       >
                         <div className="p-1 bg-green-500/10 rounded-md group-hover:bg-green-500/20 transition-colors">
                           <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
@@ -431,7 +431,7 @@ export function AdminLogin({
                       
                       <button
                         onClick={cancelChanges}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-red-50 rounded-lg transition-all duration-200 hover:scale-[1.02] group border border-red-200"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group border border-red-200"
                       >
                         <div className="p-1 bg-red-500/10 rounded-md group-hover:bg-red-500/20 transition-colors">
                           <div className="w-4 h-4 bg-red-500 rounded-full flex items-center justify-center">
@@ -448,7 +448,7 @@ export function AdminLogin({
                   
               <button
                 onClick={handleThemeEditorClick}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                   >
                     <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
                       <Palette size={16} className="text-primary" />
@@ -465,7 +465,7 @@ export function AdminLogin({
               {isLoggedIn && (
                 <button
                   onClick={handleTemplateClick}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                 >
                   <div className="p-1 bg-green-500/10 rounded-md group-hover:bg-green-500/20 transition-colors">
                     <Layout size={16} className="text-green-600" />
@@ -477,7 +477,7 @@ export function AdminLogin({
               {/* About Section */}
               <button
                 onClick={handleAboutClick}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-background/60 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
               >
                 <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
                   <Info size={16} className="text-blue-600" />
@@ -494,7 +494,7 @@ export function AdminLogin({
                   clearSavedCredentials()
                   setShowHamburgerMenu(false)
                 }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-orange-50 rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
               >
                 <div className="p-1 bg-orange-500/10 rounded-md group-hover:bg-orange-500/20 transition-colors">
                   <Trash2 size={16} className="text-orange-600" />
@@ -549,13 +549,13 @@ export function AdminLogin({
               <X size={16} />
             </Button>
             <CardHeader>
-              <CardTitle className="text-center text-lg">ورود ادمین</CardTitle>
+              <CardTitle className="text-center text-lg text-black">ورود ادمین</CardTitle>
 
             </CardHeader>
             <CardContent>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
+                  <label className="block text-sm font-medium text-black mb-2">
                     نام کاربری
                   </label>
                   <input
@@ -568,7 +568,7 @@ export function AdminLogin({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
+                  <label className="block text-sm font-medium text-black mb-2">
                     رمز عبور
                   </label>
                   <input
@@ -679,7 +679,7 @@ export function AdminLogin({
                     className="hidden-xs-up"
                   />
                   <label htmlFor="cbx" className="cbx"></label>
-                  <label htmlFor="cbx" className="lbl text-sm text-foreground">
+                  <label htmlFor="cbx" className="lbl text-sm text-black">
                     به خاطر سپردن
                   </label>
                 </div>
@@ -868,27 +868,20 @@ export function AdminLogin({
                 {originalTemplate && selectedTemplate !== originalTemplate ? (
                   <>
                     {/* Confirm Button */}
-                    <Button
-                      variant="default"
-                      size="sm"
+                    <button
                       onClick={() => {
                         // Confirm template change - save to localStorage
                         confirmChanges()
                         setShowTemplateModal(false)
                         setOriginalTemplate(null) // Clear the original template
                       }}
-                      className="px-4"
-                      style={{ backgroundColor: '#16a34a', color: '#ffffff' }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#15803d'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#16a34a'}
+                      className="btn btn-save"
                     >
-                      تأیید تغییرات
-                    </Button>
+                      <span>ذخیره</span>
+                    </button>
                     
                     {/* Cancel Button */}
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <button
                       onClick={() => {
                         // Cancel template change - revert to original
                         if (originalTemplate) {
@@ -898,17 +891,10 @@ export function AdminLogin({
                         setShowTemplateModal(false)
                         setOriginalTemplate(null) // Clear the original template
                       }}
-                      className="px-4"
-                      style={{ 
-                        borderColor: '#ef4444', 
-                        color: '#dc2626',
-                        backgroundColor: 'transparent'
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      className="btn btn-cancel"
                     >
-                      لغو تغییرات
-                    </Button>
+                      <span>لغو</span>
+                    </button>
                   </>
                 ) : null}
               </div>

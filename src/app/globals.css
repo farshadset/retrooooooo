@@ -1285,6 +1285,74 @@
     box-shadow: inset 4px 4px 10px #ffc8c8, inset -4px -4px 10px #ffffff;
   }
 
+  /* Custom gradient button styles */
+  .btn {
+    width: 100px;
+    height: 40px;
+    background: linear-gradient(135deg, #e8e8e8, #d1d1d1, #b8b8b8);
+    border-radius: 50px;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 5px 20px rgba(86, 86, 86, 0.675);
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    margin: 0 8px;
+  }
+
+  /* Mobile responsive button styles */
+  @media (max-width: 640px) {
+    .btn {
+      width: 70px;
+      height: 32px;
+      font-size: 10px;
+      margin: 0 4px;
+    }
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 25px rgba(86, 86, 86, 0.8);
+    background: linear-gradient(135deg, #f0f0f0, #d8d8d8, #c0c0c0);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 15px rgba(86, 86, 86, 0.5);
+  }
+
+  .btn span {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: top 0.5s;
+  }
+
+  /* Green text for save button */
+  .btn-save {
+    color: #4CAF50;
+  }
+
+  .btn-save:hover {
+    color: #45a049;
+  }
+
+  /* Red text for cancel button */
+  .btn-cancel {
+    color: #f44336;
+  }
+
+  .btn-cancel:hover {
+    color: #da190b;
+  }
+
   /* Item count badges - always black text */
   .item-count-badge {
     color: #000000 !important;
