@@ -72,6 +72,9 @@ export function useScrollSync({
       
       let closestDistance = Infinity
       let closestCategory = ''
+      // Fallback: nearest item across all sections when none in center window
+      let nearestAnyDistance = Infinity
+      let nearestAnyCategory = ''
       
       // Check ALL sections for their menu items
       categories.forEach(categoryId => {
@@ -96,12 +99,20 @@ export function useScrollSync({
                 closestCategory = categoryId
               }
             }
+
+            // Track nearest item regardless of center window to avoid gaps
+            const anyDistance = Math.abs(itemCenter - viewportCenter)
+            if (anyDistance < nearestAnyDistance) {
+              nearestAnyDistance = anyDistance
+              nearestAnyCategory = categoryId
+            }
           })
         }
       })
       
-      if (closestCategory && closestCategory !== lastActiveCategoryRef.current) {
-        updateActiveCategory(closestCategory)
+      const finalCategory = closestCategory || nearestAnyCategory
+      if (finalCategory && finalCategory !== lastActiveCategoryRef.current) {
+        updateActiveCategory(finalCategory)
       }
     }, 100) // 100ms debounce for smooth transitions
   }, [categories, updateActiveCategory])
@@ -178,6 +189,9 @@ export function useScrollSync({
 
         let closestDistance = Infinity
         let closestCategory = ''
+        // Fallback holder for nearest item when none inside the center window
+        let nearestAnyDistance = Infinity
+        let nearestAnyCategory = ''
         
         // Check ALL sections for their menu items
         categories.forEach(categoryId => {
@@ -214,18 +228,29 @@ export function useScrollSync({
                   closestCategory = categoryId
                 }
               }
+
+              // Track nearest item regardless of the center window
+              const anyDistance = Math.abs(itemCenter - viewportCenter)
+              if (anyDistance < nearestAnyDistance) {
+                nearestAnyDistance = anyDistance
+                nearestAnyCategory = categoryId
+              }
             })
           }
         })
         
+        const finalCategory = closestCategory || nearestAnyCategory
         console.log('Selection result:', {
           closestCategory,
-          closestDistance
+          closestDistance,
+          nearestAnyCategory,
+          nearestAnyDistance,
+          finalCategory
         })
         
         // Only update if we found a different category
-        if (closestCategory && closestCategory !== lastActiveCategoryRef.current) {
-          updateActiveCategory(closestCategory)
+        if (finalCategory && finalCategory !== lastActiveCategoryRef.current) {
+          updateActiveCategory(finalCategory)
         }
       }, 16) // کاهش timeout به 16ms برای 60fps
     })

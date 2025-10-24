@@ -255,7 +255,7 @@ export default function HomePage() {
               {groupedItems.map(({ category, items }) => (
                 <div key={category.id} id={`category-${category.id}`} data-category={category.id} className="category-section">
                   {/* Category Header - Material Design 3 Typography */}
-                  <div className="mb-md-lg text-center">
+                  <div className="mb-8 sm:mb-12 text-center">
                     <h2 className="md-headline-medium mobile-headline text-auto-title">
                       {category.name}
                     </h2>
@@ -269,6 +269,25 @@ export default function HomePage() {
                         <div
                           key={item.id}
                           className="animate-md-scale-in flex justify-center"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <TemplateRenderer
+                            template={selectedTemplate}
+                            item={item}
+                            isAdmin={false}
+                            onEditItem={null}
+                            categoryDiscounts={categoryDiscounts}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : selectedTemplate === 'special' ? (
+                    // Special template - Single column with extra spacing for image overflow
+                    <div className="flex flex-col space-y-12 sm:space-y-16">
+                      {items.map((item, index) => (
+                        <div
+                          key={item.id}
+                          className="animate-md-slide-in"
                           style={{ animationDelay: `${index * 100}ms` }}
                         >
                           <TemplateRenderer

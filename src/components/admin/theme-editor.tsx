@@ -31,6 +31,7 @@ import { ItemManagement } from './item-management'
 
 import { UploadButton } from '@/components/ui/upload-button'
 import { StyledInput } from '@/components/ui/styled-input'
+import { PopupColorPicker } from '@/components/ui/color-picker'
 
 
 
@@ -1130,31 +1131,20 @@ export function ThemeEditor({
 
                 >
 
-                  <div className="space-y-4 pt-4">
+                  <div className="pt-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <PopupColorPicker
+                        label="پس‌زمینه"
+                        value={currentTheme.colors.background}
+                        onChange={(value) => updateColors({ background: value })}
+                      />
 
-                    <ColorInput
-
-                      label="پس‌زمینه"
-
-                      value={currentTheme.colors.background}
-
-                      onChange={(value) => updateColors({ background: value })}
-
-                    />
-
-                    
-                    
-                    <ColorInput
-
-                      label="رنگ اصلی"
-
-                      value={currentTheme.colors.primary}
-
-                      onChange={(value) => updateColors({ primary: value })}
-
-                    />
-
-                    
+                      <PopupColorPicker
+                        label="رنگ اصلی"
+                        value={currentTheme.colors.primary}
+                        onChange={(value) => updateColors({ primary: value })}
+                      />
+                    </div>
                   </div>
 
                 </CollapsibleSection>

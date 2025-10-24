@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { TemplateType, TemplateConfig } from '@/types/menu'
 import { cn } from '@/lib/utils'
-import { Layout, Square } from 'lucide-react'
+import { Layout, Square, Sparkles } from 'lucide-react'
 
 interface TemplateSelectorProps {
   selectedTemplate: TemplateType
@@ -26,6 +26,13 @@ const templates: TemplateConfig[] = [
     description: '',
     icon: '⬛',
     className: 'bg-gradient-to-r from-orange-50 to-red-50 border-orange-200'
+  },
+  {
+    id: 'special',
+    name: 'قالب خاص',
+    description: '',
+    icon: '✨',
+    className: 'bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200'
   }
 ]
 
@@ -35,6 +42,8 @@ const getTemplateIcon = (templateId: TemplateType) => {
       return <Layout className="w-5 h-5" />
     case 'square':
       return <Square className="w-5 h-5" />
+    case 'special':
+      return <Sparkles className="w-5 h-5" />
     default:
       return <Layout className="w-5 h-5" />
   }

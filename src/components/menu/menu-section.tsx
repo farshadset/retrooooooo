@@ -1,17 +1,21 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
-import { MenuCard } from './menu-card'
-import { MenuItem, Category } from '@/types/menu'
+import { TemplateRenderer } from './template-renderer'
+import { MenuItem, Category, TemplateType } from '@/types/menu'
 import { cn } from '@/lib/utils'
 
 interface MenuSectionProps {
   category: Category
   items: MenuItem[]
   className?: string
+  template?: TemplateType
+  isAdmin?: boolean
+  onEditItem?: ((item: MenuItem) => void) | null
+  categoryDiscounts?: Record<string, { isActive: boolean; percentage: number }>
 }
 
-export function MenuSection({ category, items, className }: MenuSectionProps) {
+export function MenuSection({ category, items, className, template = 'default', isAdmin = false, onEditItem, categoryDiscounts = {} }: MenuSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
 
   if (items.length === 0) return null
@@ -33,14 +37,20 @@ export function MenuSection({ category, items, className }: MenuSectionProps) {
         </div>
         
         {/* Menu Items - Vertical stack layout */}
-        <div className="flex flex-col space-y-4 sm:space-y-6">
+        <div className="flex flex-col space-y-8 sm:space-y-12">
           {items.map((item, index) => (
             <div
               key={item.id}
               className="animate-slide-up"
               style={{ animationDelay: `${index * 100}ms` }}
             >
-              <MenuCard item={item} />
+              <TemplateRenderer 
+                item={item} 
+                template={template}
+                isAdmin={isAdmin}
+                onEditItem={onEditItem}
+                categoryDiscounts={categoryDiscounts}
+              />
             </div>
           ))}
         </div>
