@@ -171,8 +171,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         )}
-                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-bold text-auto-foreground" 
-                            style={{ fontFamily: currentTheme.typography.headlineFontFamily }}>
+                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold text-auto-foreground">
                           {config.title}
                         </h2>
                       </div>

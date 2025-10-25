@@ -31,7 +31,7 @@ export function MenuSection({ category, items, className, template = 'default', 
       <div className="container mx-auto px-3 sm:px-4">
         {/* Category Header */}
         <div className="mb-6 sm:mb-8 text-center">
-          <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-bold text-auto-title">
+          <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold text-auto-title">
             {category.name}
           </h2>
         </div>

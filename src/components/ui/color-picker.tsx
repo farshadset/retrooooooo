@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react'
 import { createPortal } from 'react-dom'
 
 interface PopupColorPickerProps {
@@ -62,18 +62,33 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
   const popRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const hueSliderRef = useRef<HTMLInputElement | null>(null)
+  const hueOverlayRef = useRef<HTMLDivElement | null>(null)
   const knobRef = useRef<HTMLDivElement | null>(null)
+  const activePointerIdRef = useRef<number | null>(null)
+  const activePointerTypeRef = useRef<'sv' | 'hue' | null>(null)
   
   // Animation frame for smooth updates
   const animationFrameRef = useRef<number | null>(null)
   const lastUpdateTime = useRef<number>(0)
+  const isDraggingRef = useRef<boolean>(false)
+  const isHueDraggingRef = useRef<boolean>(false)
   
   // Debounced onChange to prevent excessive calls
   const onChangeTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const pendingChangeRef = useRef<string | null>(null)
 
+  useEffect(() => {
+    isDraggingRef.current = isDragging
+  }, [isDragging])
+
+  useEffect(() => {
+    isHueDraggingRef.current = isHueDragging
+  }, [isHueDragging])
+
   // Keep internal state in sync when external value changes
   useEffect(() => {
+    // Avoid syncing from external value while the user is actively dragging
+    if (isDraggingRef.current || isHueDraggingRef.current) return
     const next = hslToHsv(h, s, l)
     setHue(next.h)
     setSatV({ s: next.s, v: next.v })
@@ -123,12 +138,32 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
     }
     
     // Debounce the actual onChange call
+    const isActiveDrag = isDraggingRef.current || isHueDraggingRef.current
+    const delay = isActiveDrag ? 32 : 16
     onChangeTimeoutRef.current = setTimeout(() => {
       if (pendingChangeRef.current) {
-        onChange(pendingChangeRef.current)
+        const valueToCommit = pendingChangeRef.current
         pendingChangeRef.current = null
+        // Mark as a non-urgent update to keep dragging smooth
+        startTransition(() => {
+          onChange(valueToCommit)
+        })
       }
-    }, 16) // ~60fps debounce
+    }, delay)
+  }, [onChange])
+
+  const flushPendingChange = useCallback(() => {
+    if (onChangeTimeoutRef.current) {
+      clearTimeout(onChangeTimeoutRef.current)
+      onChangeTimeoutRef.current = null
+    }
+    if (pendingChangeRef.current) {
+      const valueToCommit = pendingChangeRef.current
+      pendingChangeRef.current = null
+      startTransition(() => {
+        onChange(valueToCommit)
+      })
+    }
   }, [onChange])
 
   // Close on Escape
@@ -179,13 +214,14 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
 
   // High-performance hue update
   const updateHueFromCoordinates = useCallback((clientX: number) => {
-    if (!hueSliderRef.current) return
+    const refEl = hueOverlayRef.current || hueSliderRef.current
+    if (!refEl) return
     
     const now = performance.now()
     if (now - lastUpdateTime.current < 8) return
     lastUpdateTime.current = now
     
-    const rect = hueSliderRef.current.getBoundingClientRect()
+    const rect = refEl.getBoundingClientRect()
     const x = clamp(clientX - rect.left, 0, rect.width)
     const hueValue = (x / rect.width) * 360
     
@@ -229,6 +265,8 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
     const handleGlobalMouseUp = () => {
       setIsDragging(false)
       setIsHueDragging(false)
+      // Ensure final value is committed immediately after drag ends
+      flushPendingChange()
     }
 
     const handleGlobalTouchMove = (e: TouchEvent) => {
@@ -246,6 +284,7 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
     const handleGlobalTouchEnd = () => {
       setIsDragging(false)
       setIsHueDragging(false)
+      flushPendingChange()
     }
 
     // Use passive: false for better performance
@@ -260,7 +299,7 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
       document.removeEventListener('touchmove', handleGlobalTouchMove)
       document.removeEventListener('touchend', handleGlobalTouchEnd)
     }
-  }, [isDragging, isHueDragging, updateColorFromCoordinates, updateHueFromCoordinates])
+  }, [isDragging, isHueDragging, updateColorFromCoordinates, updateHueFromCoordinates, flushPendingChange])
 
   // Touch events for mobile
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
@@ -271,10 +310,94 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
     updateColorFromCoordinates(touch.clientX, touch.clientY)
   }, [updateColorFromCoordinates])
 
+  // Local touch move on canvas for mobile devices
+  const handleTouchMoveCanvas = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const touch = e.touches[0]
+    if (!touch) return
+    if (!isDraggingRef.current) return
+    updateColorFromCoordinates(touch.clientX, touch.clientY)
+  }, [updateColorFromCoordinates])
+
   const handleHueTouchStart = useCallback((e: React.TouchEvent<HTMLInputElement>) => {
     e.preventDefault()
     const touch = e.touches[0]
     setIsHueDragging(true)
+    updateHueFromCoordinates(touch.clientX)
+  }, [updateHueFromCoordinates])
+
+  // Pointer Events - unified drag for mouse/touch/pen
+  const handleCanvasPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    activePointerIdRef.current = e.pointerId
+    activePointerTypeRef.current = 'sv'
+    setIsDragging(true)
+    if ((e.currentTarget as any).setPointerCapture) {
+      try { (e.currentTarget as any).setPointerCapture(e.pointerId) } catch {}
+    }
+    updateColorFromCoordinates(e.clientX, e.clientY)
+  }, [updateColorFromCoordinates])
+
+  const handleCanvasPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerTypeRef.current !== 'sv') return
+    if (activePointerIdRef.current !== e.pointerId) return
+    updateColorFromCoordinates(e.clientX, e.clientY)
+  }, [updateColorFromCoordinates])
+
+  const endCanvasPointer = useCallback(() => {
+    setIsDragging(false)
+    activePointerIdRef.current = null
+    activePointerTypeRef.current = null
+    flushPendingChange()
+  }, [flushPendingChange])
+
+  const handleCanvasPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    endCanvasPointer()
+  }, [endCanvasPointer])
+
+  const handleCanvasPointerCancel = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    endCanvasPointer()
+  }, [endCanvasPointer])
+
+  const handleHuePointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    e.preventDefault()
+    activePointerIdRef.current = e.pointerId
+    activePointerTypeRef.current = 'hue'
+    setIsHueDragging(true)
+    if ((e.currentTarget as any).setPointerCapture) {
+      try { (e.currentTarget as any).setPointerCapture(e.pointerId) } catch {}
+    }
+    updateHueFromCoordinates(e.clientX)
+  }, [updateHueFromCoordinates])
+
+  const handleHuePointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if (activePointerTypeRef.current !== 'hue') return
+    if (activePointerIdRef.current !== e.pointerId) return
+    updateHueFromCoordinates(e.clientX)
+  }, [updateHueFromCoordinates])
+
+  const endHuePointer = useCallback(() => {
+    setIsHueDragging(false)
+    activePointerIdRef.current = null
+    activePointerTypeRef.current = null
+    flushPendingChange()
+  }, [flushPendingChange])
+
+  const handleHuePointerUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    endHuePointer()
+  }, [endHuePointer])
+
+  const handleHuePointerCancel = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    endHuePointer()
+  }, [endHuePointer])
+
+  // Local touch move on hue slider for mobile devices
+  const handleHueTouchMove = useCallback((e: React.TouchEvent<HTMLInputElement>) => {
+    e.preventDefault()
+    const touch = e.touches[0]
+    if (!touch) return
+    if (!isHueDraggingRef.current) return
     updateHueFromCoordinates(touch.clientX)
   }, [updateHueFromCoordinates])
 
@@ -367,12 +490,18 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
               borderRadius: '0.5rem',
               cursor: 'crosshair',
               userSelect: 'none',
+              touchAction: 'none',
               backgroundColor: canvasBackground,
               backgroundImage: `linear-gradient(to top, rgba(0,0,0,1), rgba(0,0,0,0)), linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0))`,
               willChange: 'background-color' // Hint for browser optimization
             }}
             onMouseDown={handleMouseDown}
+            onPointerDown={handleCanvasPointerDown}
+            onPointerMove={handleCanvasPointerMove}
+            onPointerUp={handleCanvasPointerUp}
+            onPointerCancel={handleCanvasPointerCancel}
             onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMoveCanvas}
           >
             <div
               ref={knobRef}
@@ -390,7 +519,27 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
           </div>
 
           {/* Hue slider */}
-          <div style={{ marginTop: '0.75rem' }}>
+          <div style={{ marginTop: '0.75rem', position: 'relative' }}>
+            {/* Overlay to capture pointer/touch across full area reliably */}
+            <div
+              ref={hueOverlayRef}
+              onPointerDown={handleHuePointerDown}
+              onPointerMove={handleHuePointerMove}
+              onPointerUp={handleHuePointerUp}
+              onPointerCancel={handleHuePointerCancel}
+              onTouchStart={handleHueTouchStart}
+              onTouchMove={handleHueTouchMove}
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: 0,
+                zIndex: 3,
+                touchAction: 'none'
+              }}
+            />
+
             <input
               ref={hueSliderRef}
               type="range"
@@ -399,7 +548,6 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
               value={Math.round(hue)}
               onChange={handleHueChange}
               onMouseDown={handleHueMouseDown}
-              onTouchStart={handleHueTouchStart}
               style={{
                 width: '100%',
                 height: '12px',
@@ -410,6 +558,7 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
                 MozAppearance: 'none',
                 background: 'transparent',
                 cursor: 'pointer',
+                touchAction: 'none',
                 backgroundImage: `linear-gradient(to right,
                   hsl(0 100% 50%),
                   hsl(60 100% 50%),
@@ -425,7 +574,9 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
                 padding: '0',
                 margin: '0',
                 boxSizing: 'border-box',
-                direction: 'ltr'
+                direction: 'ltr',
+                position: 'relative',
+                zIndex: 2
               }}
             />
           </div>

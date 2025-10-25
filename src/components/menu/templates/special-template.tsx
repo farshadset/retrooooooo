@@ -249,7 +249,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
         <Card 
           data-item-id={item.id}
           className={cn(
-            "group relative flex w-60 sm:w-64 md:w-72 lg:w-80 xl:w-96 flex-col rounded-3xl touch-manipulation menu-card transition-all duration-500 ease-in-out hover:transform hover:-translate-y-1 overflow-visible",
+            "group relative flex w-80 sm:w-96 md:w-[28rem] lg:w-[32rem] xl:w-[36rem] flex-col rounded-3xl touch-manipulation menu-card transition-all duration-500 ease-in-out hover:transform hover:-translate-y-1 overflow-visible",
             "bg-white/50 backdrop-blur-[10px] border border-white/25",
             selectedCardId === item.id.toString() && "menu-card-selected",
             className
@@ -281,29 +281,29 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
         )}
 
          {/* Square Image - Centered */}
-         <div className="relative -mt-4 sm:-mt-6 h-32 w-32 sm:h-36 sm:w-36 md:h-40 md:w-40 lg:h-44 lg:w-44 xl:h-48 xl:w-48 mx-auto overflow-hidden rounded-xl shadow-lg z-10">
+         <div className="relative -mt-4 sm:-mt-6 h-48 w-48 sm:h-52 sm:w-52 md:h-56 md:w-56 lg:h-60 lg:w-60 xl:h-64 xl:w-64 mx-auto overflow-hidden rounded-xl shadow-lg z-10">
            <Image
              src={imagePreview || editImage || item.image}
              alt={item.title}
              fill
              className="object-cover object-center"
-             sizes="(max-width: 640px) 128px, (max-width: 768px) 144px, (max-width: 1024px) 160px, (max-width: 1280px) 176px, 192px"
+             sizes="(max-width: 640px) 192px, (max-width: 768px) 208px, (max-width: 1024px) 224px, (max-width: 1280px) 240px, 256px"
              priority={false}
            />
          </div>
 
         {/* Content Section */}
-        <div className="p-4 sm:p-6">
-          <h5 className="mb-2 block font-sans text-lg sm:text-xl font-semibold leading-snug tracking-normal text-gray-800 antialiased text-right">
+        <div className="p-8 sm:p-10">
+          <h5 className="mb-4 block font-sans text-2xl sm:text-3xl font-semibold leading-snug tracking-normal text-gray-800 antialiased text-right">
             {item.title}
           </h5>
-          <p className="block font-sans text-sm sm:text-base font-light leading-relaxed text-gray-600 antialiased text-right">
+          <p className="block font-sans text-lg sm:text-xl font-light leading-relaxed text-gray-600 antialiased text-right">
             {item.description}
           </p>
         </div>
 
         {/* Price Section */}
-        <div className="p-4 sm:p-6 pt-0">
+        <div className="p-8 sm:p-10 pt-0">
           {(() => {
             // Check for individual discount first
             if (item.hasIndividualDiscount && item.discountedPrice) {
@@ -311,20 +311,20 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                 <div className="text-center">
                   {/* Supplementary Text */}
                   {item.supplementaryText && (
-                    <div className="text-xs sm:text-sm font-bold text-gray-700 mb-2 text-center font-headline">
+                    <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
                       {item.supplementaryText}
                     </div>
                   )}
                   {/* Individual Discounted Price - Green */}
-                  <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 sm:py-2 rounded-full inline-block mb-2">
+                  <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-4 sm:px-5 py-3 sm:py-4 rounded-full inline-block mb-4">
                     {item.discountedPrice.toLocaleString('en-US', { 
                       minimumFractionDigits: 0, 
                       maximumFractionDigits: 2 
                     }).replace(/,/g, '.')} تومان
                   </span>
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-4">
                     {/* Original Price - Red with Strike-through */}
-                    <span className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-2 py-1 rounded-full line-through">
+                    <span className="text-base font-medium text-red-600 bg-red-100 border border-red-300 px-4 py-3 rounded-full line-through">
                       {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
                     </span>
                     {/* Discount Percentage Badge */}
@@ -335,7 +335,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                         const discountPercentage = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
                         if (discountPercentage > 0) {
                           return (
-                            <span className="text-xs font-bold text-white px-2 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                            <span className="text-base font-bold text-white px-4 py-3 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
                               {discountPercentage}%
                             </span>
                           )
@@ -365,24 +365,24 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                     <div className="text-center">
                       {/* Supplementary Text */}
                       {item.supplementaryText && (
-                        <div className="text-xs sm:text-sm font-bold text-gray-700 mb-2 text-center font-headline">
+                        <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
                           {item.supplementaryText}
                         </div>
                       )}
                       {/* Category Discounted Price - Green */}
-                      <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 sm:py-2 rounded-full inline-block mb-2">
+                      <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-4 sm:px-5 py-3 sm:py-4 rounded-full inline-block mb-4">
                         {discountedPrice.toLocaleString('en-US', { 
                           minimumFractionDigits: 0, 
                           maximumFractionDigits: 2 
                         }).replace(/,/g, '.')} تومان
                       </span>
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center justify-center gap-4">
                         {/* Original Price - Red with Strike-through */}
-                        <span className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-2 py-1 rounded-full line-through">
+                        <span className="text-base font-medium text-red-600 bg-red-100 border border-red-300 px-4 py-3 rounded-full line-through">
                           {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
                         {/* Discount Percentage Badge */}
-                        <span className="text-xs font-bold text-white px-2 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                        <span className="text-base font-bold text-white px-4 py-3 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
                           {discountPercentage}%
                         </span>
                       </div>
@@ -397,14 +397,14 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
               <div className="text-center">
                 {/* Supplementary Text */}
                 {item.supplementaryText && (
-                  <div className="text-xs sm:text-sm font-bold text-gray-700 mb-2 text-center font-headline">
-                    {item.supplementaryText}
-                  </div>
-                )}
-                <button 
-                  data-ripple-light="true" 
-                  type="button" 
-                  className={`select-none rounded-lg py-2 sm:py-3 px-4 sm:px-6 text-center align-middle font-sans text-xs font-bold uppercase text-white shadow-md transition-all hover:shadow-lg focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${
+                <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
+                  {item.supplementaryText}
+                </div>
+              )}
+              <button 
+                data-ripple-light="true" 
+                type="button" 
+                className={`select-none rounded-lg py-4 sm:py-5 px-8 sm:px-10 text-center align-middle font-sans text-base font-bold uppercase text-white shadow-md transition-all hover:shadow-lg focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${
                     item.category === 'desserts' 
                       ? 'bg-green-500 shadow-green-500/20 hover:shadow-green-500/40' 
                       : 'bg-blue-500 shadow-blue-500/20 hover:shadow-blue-500/40'

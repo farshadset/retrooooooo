@@ -407,7 +407,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
     switch (navbarStyle) {
       case 'text-only':
         return (
-          <span className={`text-xs sm:text-sm md:text-base font-medium ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
+          <span className={`text-xs sm:text-sm md:text-base font-sans font-medium ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
             {category.name}
           </span>
         )
@@ -426,7 +426,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
             <div className="flex items-center justify-center">
               {getCategoryIcon(category.icon)}
             </div>
-            <span className={`text-xs sm:text-sm md:text-sm font-medium text-center leading-tight ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
+            <span className={`text-xs sm:text-sm md:text-sm font-sans font-medium text-center leading-tight ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
               {category.name}
             </span>
           </div>
