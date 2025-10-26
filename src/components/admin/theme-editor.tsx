@@ -32,6 +32,7 @@ import { ItemManagement } from './item-management'
 import { UploadButton } from '@/components/ui/upload-button'
 import { StyledInput } from '@/components/ui/styled-input'
 import { PopupColorPicker } from '@/components/ui/color-picker'
+import { formatNumberWithCommas, parseCommaFormattedNumber } from '@/lib/utils'
 
 
 
@@ -3416,13 +3417,11 @@ export function ThemeEditor({
 
                         type="text"
 
-                        value={editingDessertsItem ? String(editingDessertsItem.price || '') : String(dessertsItemForm.price || '')}
+                        value={editingDessertsItem ? (editingDessertsItem.price ? formatNumberWithCommas(editingDessertsItem.price) : '') : (dessertsItemForm.price ? formatNumberWithCommas(dessertsItemForm.price) : '')}
 
                         onChange={(e) => {
 
-                          const value = e.target.value
-
-                          const numericValue = value === '' ? 0 : parseFloat(value) || 0
+                          const numericValue = parseCommaFormattedNumber(e.target.value)
 
                           if (editingDessertsItem) {
 
@@ -3435,8 +3434,6 @@ export function ThemeEditor({
                           }
 
                         }}
-
-                        placeholder="قیمت را وارد کنید"
 
                       />
 
@@ -3496,13 +3493,11 @@ export function ThemeEditor({
 
                           type="text"
 
-                          value={editingDessertsItem ? String(editingDessertsItem.discountedPrice || '') : String(dessertsItemForm.discountedPrice || '')}
+                          value={editingDessertsItem ? (editingDessertsItem.discountedPrice ? formatNumberWithCommas(editingDessertsItem.discountedPrice) : '') : (dessertsItemForm.discountedPrice ? formatNumberWithCommas(dessertsItemForm.discountedPrice) : '')}
 
                           onChange={(e) => {
 
-                            const value = e.target.value
-
-                            const numericValue = value === '' ? 0 : parseFloat(value) || 0
+                            const numericValue = parseCommaFormattedNumber(e.target.value)
 
                             if (editingDessertsItem) {
 
@@ -3515,8 +3510,6 @@ export function ThemeEditor({
                             }
 
                           }}
-
-                          placeholder="قیمت بعد از تخفیف را وارد کنید"
 
                         />
 
