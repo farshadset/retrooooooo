@@ -37,7 +37,7 @@ interface StyledInputProps {
 export function StyledInput({ 
   value, 
   onChange, 
-  placeholder = "Username", 
+  placeholder = "", 
   type = 'text',
   rows = 3,
   className = ""

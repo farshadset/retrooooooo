@@ -3363,7 +3363,7 @@ export function ThemeEditor({
 
                         }}
 
-                        placeholder="نام آیتم را وارد کنید"
+                        placeholder=""
 
                       />
 
@@ -3399,7 +3399,7 @@ export function ThemeEditor({
 
                         rows={3}
 
-                        placeholder="توضیحات آیتم را وارد کنید"
+                        placeholder=""
 
                       />
 
@@ -3434,6 +3434,8 @@ export function ThemeEditor({
                           }
 
                         }}
+
+                        placeholder=""
 
                       />
 
@@ -3510,6 +3512,8 @@ export function ThemeEditor({
                             }
 
                           }}
+
+                          placeholder=""
 
                         />
 

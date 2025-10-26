@@ -1800,21 +1800,29 @@ export function ItemManagement({
 
       {showAddCategory && typeof document !== 'undefined' && createPortal(
 
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]">
+        <div 
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowAddCategory(false)
+              setCategoryForm({ name: '', description: '', icon: 'coffee' })
+            }
+          }}
+        >
 
-          <Card className={`w-96 max-w-[90vw] backdrop-blur-md border border-border shadow-2xl ${
-
-              isDarkBackground 
-
-                ? 'bg-black/95 text-white' 
-
-                : 'bg-card/95'
-
-            }`}>
+          <Card 
+            className="w-96 max-w-[90vw] shadow-2xl"
+            style={{
+              background: 'rgba(255,255,255,0.7)',
+              WebkitBackdropFilter: 'blur(50px)',
+              backdropFilter: 'blur(50px)',
+              border: '1px solid rgba(255,255,255,0.35)'
+            }}
+          >
 
             <CardHeader>
 
-              <CardTitle className={isDarkBackground ? 'text-white' : ''}>افزودن بخش جدید</CardTitle>
+              <CardTitle className="text-xl font-bold text-gray-800">افزودن بخش جدید</CardTitle>
 
             </CardHeader>
 
@@ -1822,7 +1830,7 @@ export function ItemManagement({
 
               <div>
 
-                <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>نام بخش *</label>
+                <label className="block text-sm font-medium mb-2 text-gray-800">انتخاب نام</label>
 
                 <input
 
@@ -1832,25 +1840,15 @@ export function ItemManagement({
 
                   onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
 
-                  className={`w-full p-3 border border-border rounded-lg ${
-
-                    isDarkBackground 
-
-                      ? 'text-white placeholder:text-white/70' 
-
-                      : 'text-foreground placeholder:text-muted-foreground'
-
-                  }`}
+                  className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
                   style={{
 
-                    backgroundColor: `hsl(${currentTheme.colors.background})`
+                    border: 'none',
+
+                    boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
 
                   }}
-
-                  placeholder="مثال: قهوه‌های ویژه"
-
-                  autoFocus
 
                 />
 
@@ -1862,7 +1860,7 @@ export function ItemManagement({
 
               <div>
 
-                <label className={`block text-sm font-medium mb-2 ${isDarkBackground ? 'text-white' : ''}`}>انتخاب آیکون</label>
+                <label className="block text-sm font-medium mb-2 text-gray-800">انتخاب آیکون</label>
 
                 <div 
 
@@ -1870,7 +1868,7 @@ export function ItemManagement({
 
                   style={{
 
-                    backgroundColor: `hsl(${currentTheme.colors.background})`
+                    backgroundColor: 'rgba(255,255,255,0.7)'
 
                   }}
 
@@ -1897,27 +1895,15 @@ export function ItemManagement({
                         }}
 
                         className={`min-w-[48px] w-12 h-12 rounded-md flex items-center justify-center transition-colors duration-200 border-2 cursor-pointer ${
-
                         categoryForm.icon === iconOption.id
-
                             ? 'bg-blue-500 text-white border-blue-600'
-
-                            : isDarkBackground 
-
-                              ? 'text-white border-gray-600 hover:bg-gray-800'
-
-                              : 'text-gray-700 border-gray-300 hover:bg-gray-50'
-
+                            : 'text-gray-700 border-gray-300 hover:bg-gray-50'
                       }`}
 
                         style={{
-
                           backgroundColor: categoryForm.icon === iconOption.id 
-
                             ? undefined 
-
-                            : `hsl(${currentTheme.colors.background})`
-
+                            : 'rgba(255,255,255,0.7)'
                         }}
 
                         title={iconOption.name}
@@ -1952,7 +1938,7 @@ export function ItemManagement({
 
                   <Save size={16} />
 
-                  <span className={isDarkBackground ? 'text-white' : ''}>افزودن</span>
+                  <span>افزودن</span>
 
                 </Button>
 
@@ -1974,7 +1960,7 @@ export function ItemManagement({
 
                   <X size={16} />
 
-                  <span className={isDarkBackground ? 'text-white' : ''}>لغو</span>
+                  <span>لغو</span>
 
                 </Button>
 
@@ -2197,8 +2183,6 @@ export function ItemManagement({
                       boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
 
                     }}
-
-                    autoFocus
 
                     required
 
@@ -2510,9 +2494,7 @@ export function ItemManagement({
 
                         }}
 
-                        placeholder="نام بخش را وارد کنید..."
-
-                        autoFocus
+                        placeholder=""
 
                       />
 

@@ -563,7 +563,7 @@ export function AdminLogin({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
-                    placeholder="نام کاربری"
+                    placeholder=""
                     required
                   />
                 </div>
