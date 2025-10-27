@@ -308,41 +308,45 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
             // Check for individual discount first
             if (item.hasIndividualDiscount && item.discountedPrice) {
               return (
-                <div className="text-center">
+                <div className="flex flex-col items-center space-y-2 sm:space-y-3">
                   {/* Supplementary Text */}
                   {item.supplementaryText && (
-                    <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
+                    <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
                       {item.supplementaryText}
                     </div>
                   )}
-                  {/* Individual Discounted Price - Green */}
-                  <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-4 sm:px-5 py-3 sm:py-4 rounded-full inline-block mb-4">
-                    {item.discountedPrice.toLocaleString('en-US', { 
-                      minimumFractionDigits: 0, 
-                      maximumFractionDigits: 2 
-                    }).replace(/,/g, '.')} تومان
-                  </span>
-                  <div className="flex items-center justify-center gap-4">
-                    {/* Original Price - Red with Strike-through */}
-                    <span className="text-base font-medium text-red-600 bg-red-100 border border-red-300 px-4 py-3 rounded-full line-through">
-                      {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    {/* Individual Discounted Price - Green Box */}
+                    <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
+                      {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                     </span>
-                    {/* Discount Percentage Badge */}
-                    {(() => {
-                      const originalPrice = Number(item.price) || 0
-                      const discountedPrice = Number(item.discountedPrice) || 0
-                      if (originalPrice > 0 && discountedPrice > 0) {
-                        const discountPercentage = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
-                        if (discountPercentage > 0) {
-                          return (
-                            <span className="text-base font-bold text-white px-4 py-3 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                              {discountPercentage}%
-                            </span>
-                          )
+                    
+                    {/* Original Price with Discount Percentage inside - Mobile style like horizontal menu */}
+                    <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px]">
+                      {/* Price part with strike-through */}
+                      <span className="line-through">
+                        {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                      </span>
+                      {/* Discount Percentage Badge inside price box */}
+                      {(() => {
+                        const originalPrice = Number(item.price) || 0
+                        const discountedPrice = Number(item.discountedPrice) || 0
+                        if (originalPrice > 0 && discountedPrice > 0) {
+                          const discountPercentage = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
+                          if (discountPercentage > 0) {
+                            return (
+                              <div className="flex items-center">
+                                <div className="w-1 h-4 sm:h-5 bg-red-100"></div>
+                                <span className="text-xs sm:text-sm font-bold text-white px-1.5 sm:px-2 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                                  {discountPercentage}%
+                                </span>
+                              </div>
+                            )
+                          }
                         }
-                      }
-                      return null
-                    })()}
+                        return null
+                      })()}
+                    </div>
                   </div>
                 </div>
               )
@@ -362,29 +366,33 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                 // Final validation
                 if (!isNaN(discountedPrice) && discountedPrice > 0) {
                   return (
-                    <div className="text-center">
+                    <div className="flex flex-col items-center space-y-2 sm:space-y-3">
                       {/* Supplementary Text */}
                       {item.supplementaryText && (
-                        <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
+                        <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
                           {item.supplementaryText}
                         </div>
                       )}
-                      {/* Category Discounted Price - Green */}
-                      <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-4 sm:px-5 py-3 sm:py-4 rounded-full inline-block mb-4">
-                        {discountedPrice.toLocaleString('en-US', { 
-                          minimumFractionDigits: 0, 
-                          maximumFractionDigits: 2 
-                        }).replace(/,/g, '.')} تومان
-                      </span>
-                      <div className="flex items-center justify-center gap-4">
-                        {/* Original Price - Red with Strike-through */}
-                        <span className="text-base font-medium text-red-600 bg-red-100 border border-red-300 px-4 py-3 rounded-full line-through">
-                          {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        {/* Category Discounted Price - Green Box */}
+                        <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
+                          {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
-                        {/* Discount Percentage Badge */}
-                        <span className="text-base font-bold text-white px-4 py-3 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                          {discountPercentage}%
-                        </span>
+                        
+                        {/* Original Price with Discount Percentage inside */}
+                        <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px]">
+                          {/* Price part with strike-through */}
+                          <span className="line-through">
+                            {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                          </span>
+                          {/* Discount Percentage Badge inside price box */}
+                          <div className="flex items-center">
+                            <div className="w-1 h-4 sm:h-5 bg-red-100"></div>
+                            <span className="text-xs sm:text-sm font-bold text-white px-1.5 sm:px-2 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                              {discountPercentage}%
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )
@@ -397,14 +405,14 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
               <div className="text-center">
                 {/* Supplementary Text */}
                 {item.supplementaryText && (
-                <div className="text-base sm:text-lg font-bold text-gray-700 mb-4 text-center font-headline">
+                <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
                   {item.supplementaryText}
                 </div>
               )}
               <button 
                 data-ripple-light="true" 
                 type="button" 
-                className={`select-none rounded-lg py-4 sm:py-5 px-8 sm:px-10 text-center align-middle font-sans text-base font-bold uppercase text-white shadow-md transition-all hover:shadow-lg focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${
+                className={`select-none rounded-lg py-5 sm:py-6 px-10 sm:px-12 text-center align-middle font-sans text-lg sm:text-xl font-bold uppercase text-white shadow-md transition-all hover:shadow-lg focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${
                     item.category === 'desserts' 
                       ? 'bg-green-500 shadow-green-500/20 hover:shadow-green-500/40' 
                       : 'bg-blue-500 shadow-blue-500/20 hover:shadow-blue-500/40'

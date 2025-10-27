@@ -193,16 +193,18 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                           {item.supplementaryText}
                         </div>
                       )}
-                    {/* Individual Discounted Price - Green */}
-                    <span className="text-xs sm:text-sm md:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full text-center">
+                    {/* Discounted Price - Green Box - On Top */}
+                    <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
                       {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                     </span>
-                    <div className="flex items-center justify-center gap-2">
-                      {/* Original Price - Red with Strike-through */}
-                      <span className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 sm:px-2 py-1 rounded-full line-through">
-                        {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                    
+                    {/* Original Price with Discount Percentage inside - Below the green box */}
+                    <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                      {/* Price part with strike-through */}
+                      <span className="line-through">
+                        {item.price.toLocaleString('en-US').replace(/,/g, '.')}
                       </span>
-                      {/* Discount Percentage Badge */}
+                      {/* Discount Percentage Badge inside price box */}
                       {(() => {
                         const originalPrice = Number(item.price) || 0
                         const discountedPrice = Number(item.discountedPrice) || 0
@@ -210,9 +212,12 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                           const discountPercentage = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
                           if (discountPercentage > 0) {
                             return (
-                              <span className="text-xs font-bold text-white px-2 py-1 rounded-md" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                                {discountPercentage}%
-                              </span>
+                              <div className="flex items-center">
+                                <div className="w-0.5 sm:w-1 h-3 sm:h-4 bg-red-100"></div>
+                                <span className="text-[10px] sm:text-xs font-bold text-white px-0.5 sm:px-1 py-0.5 sm:py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                                  {discountPercentage}%
+                                </span>
+                              </div>
                             )
                           }
                         }
@@ -244,19 +249,24 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                             {item.supplementaryText}
                           </div>
                         )}
-                        {/* Category Discounted Price - Green */}
-                        <span className="text-xs sm:text-sm md:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full text-center">
+                        {/* Category Discounted Price - Green Box - On Top */}
+                        <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
                           {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
-                        <div className="flex items-center justify-center gap-2">
-                          {/* Original Price - Red with Strike-through */}
-                          <span className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 sm:px-2 py-1 rounded-full line-through">
-                            {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                        
+                        {/* Original Price with Discount Percentage inside - Below the green box */}
+                        <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                          {/* Price part with strike-through */}
+                          <span className="line-through">
+                            {item.price.toLocaleString('en-US').replace(/,/g, '.')}
                           </span>
-                          {/* Discount Percentage Badge */}
-                          <span className="text-xs font-bold text-white px-2 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                            {discountPercentage}%
-                          </span>
+                          {/* Discount Percentage Badge inside price box */}
+                          <div className="flex items-center">
+                            <div className="w-0.5 sm:w-1 h-3 sm:h-4 bg-red-100"></div>
+                            <span className="text-[10px] sm:text-xs font-bold text-white px-0.5 sm:px-1 py-0.5 sm:py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
+                              {discountPercentage}%
+                            </span>
+                          </div>
                         </div>
                       </div>
                     )
