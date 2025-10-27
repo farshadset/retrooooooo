@@ -207,6 +207,17 @@ const availableIcons = [
 ]
 
 
+const formatNumber = (value: number | string | undefined): string => {
+  if (value === undefined || value === null || value === '') return '';
+  const num = String(value).replace(/,/g, '');
+  if (isNaN(parseFloat(num))) return '';
+  // Using Intl.NumberFormat for robust formatting
+  const number = parseFloat(num);
+  return new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 2,
+  }).format(number);
+};
+
 
 export function ItemManagement({ 
 
@@ -2260,11 +2271,13 @@ export function ItemManagement({
 
                   <input
 
-                    type="number"
+                    type="text"
 
-                    value={itemForm.price || ''}
+                    inputMode="decimal"
 
-                    onChange={(e) => setItemForm({ ...itemForm, price: parseInt(e.target.value) || 0 })}
+                    value={itemForm.price ? formatNumber(itemForm.price) : ''}
+
+                    onChange={(e) => setItemForm({ ...itemForm, price: parseInt(e.target.value.replace(/,/g, '')) || 0 })}
 
                     className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -2322,13 +2335,13 @@ export function ItemManagement({
 
                     <input
 
-                      type="number"
+                      type="text"
 
-                      step="0.01"
+                      inputMode="decimal"
 
-                      value={itemForm.discountedPrice || ''}
+                      value={itemForm.discountedPrice ? formatNumber(itemForm.discountedPrice) : ''}
 
-                      onChange={(e) => setItemForm({ ...itemForm, discountedPrice: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => setItemForm({ ...itemForm, discountedPrice: parseFloat(e.target.value.replace(/,/g, '')) || 0 })}
 
                       className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -2914,11 +2927,13 @@ export function ItemManagement({
 
                       <input
 
-                        type="number"
+                        type="text"
 
-                        value={item.price || ''}
+                        inputMode="decimal"
 
-                        onChange={(e) => handleUpdateItem(item.id, { price: parseInt(e.target.value) || 0 })}
+                        value={item.price ? formatNumber(item.price) : ''}
+
+                        onChange={(e) => handleUpdateItem(item.id, { price: parseInt(e.target.value.replace(/,/g, '')) || 0 })}
 
                         className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -2978,13 +2993,13 @@ export function ItemManagement({
 
                           <input
 
-                            type="number"
+                            type="text"
 
-                            step="0.01"
+                            inputMode="decimal"
 
-                            value={item.discountedPrice || ''}
+                            value={item.discountedPrice ? formatNumber(item.discountedPrice) : ''}
 
-                            onChange={(e) => handleUpdateItem(item.id, { discountedPrice: parseFloat(e.target.value) || 0 })}
+                            onChange={(e) => handleUpdateItem(item.id, { discountedPrice: parseFloat(e.target.value.replace(/,/g, '')) || 0 })}
 
                             className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 

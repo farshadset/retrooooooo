@@ -320,10 +320,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                       <div className="flex sm:hidden items-center gap-2">
                         {/* Individual Discounted Price - Green */}
                         <span className="text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 py-1 rounded-full">
-                          {item.discountedPrice.toLocaleString('en-US', { 
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2 
-                          }).replace(/,/g, '.')} تومان
+                          {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
                         {/* Original Price with Discount Percentage inside - Mobile style */}
                         <div className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 py-1 rounded-full flex items-center gap-1 overflow-hidden">
@@ -357,10 +354,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                       <div className="hidden sm:flex items-center gap-2">
                         {/* Individual Discounted Price - Green */}
                         <span className="text-sm sm:text-base md:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full">
-                          {item.discountedPrice.toLocaleString('en-US', { 
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2 
-                          }).replace(/,/g, '.')} تومان
+                          {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
                         {/* Original Price - Red with Strike-through */}
                         <span className="text-xs sm:text-sm font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 sm:px-2 py-1 rounded-full line-through">
@@ -412,10 +406,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                           <div className="flex sm:hidden items-center gap-2">
                             {/* Category Discounted Price - Green */}
                             <span className="text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 py-1 rounded-full">
-                              {discountedPrice.toLocaleString('en-US', { 
-                                minimumFractionDigits: 0, 
-                                maximumFractionDigits: 2 
-                              }).replace(/,/g, '.')} تومان
+                              {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                             </span>
                             {/* Original Price with Discount Percentage inside - Mobile style */}
                             <div className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 py-1 rounded-full flex items-center gap-1 overflow-hidden">
@@ -437,10 +428,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                           <div className="hidden sm:flex items-center gap-2">
                             {/* Category Discounted Price - Green */}
                             <span className="text-sm sm:text-base md:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full">
-                              {discountedPrice.toLocaleString('en-US', { 
-                                minimumFractionDigits: 0, 
-                                maximumFractionDigits: 2 
-                              }).replace(/,/g, '.')} تومان
+                              {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                             </span>
                             {/* Original Price - Red with Strike-through */}
                             <span className="text-xs sm:text-sm font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 sm:px-2 py-1 rounded-full line-through">

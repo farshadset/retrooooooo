@@ -195,10 +195,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                       )}
                     {/* Individual Discounted Price - Green */}
                     <span className="text-xs sm:text-sm md:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full text-center">
-                      {item.discountedPrice.toLocaleString('en-US', { 
-                        minimumFractionDigits: 0, 
-                        maximumFractionDigits: 2 
-                      }).replace(/,/g, '.')} تومان
+                      {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                     </span>
                     <div className="flex items-center justify-center gap-2">
                       {/* Original Price - Red with Strike-through */}
@@ -249,10 +246,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                         )}
                         {/* Category Discounted Price - Green */}
                         <span className="text-xs sm:text-sm md:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-2 sm:px-3 py-1 rounded-full text-center">
-                          {discountedPrice.toLocaleString('en-US', { 
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2 
-                          }).replace(/,/g, '.')} تومان
+                          {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
                         </span>
                         <div className="flex items-center justify-center gap-2">
                           {/* Original Price - Red with Strike-through */}

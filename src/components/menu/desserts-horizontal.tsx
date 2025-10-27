@@ -272,10 +272,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                               {(() => {
                                 // Check if item has individual discount
                                 if (item.hasIndividualDiscount && item.discountedPrice) {
-                                  return item.discountedPrice.toLocaleString('en-US', { 
-                                    minimumFractionDigits: 0, 
-                                    maximumFractionDigits: 2 
-                                  }).replace(/,/g, '.')
+                                  return Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')
                                 }
                                 
                                 // Use global discount if no individual discount
@@ -296,10 +293,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                                     return originalPrice.toLocaleString('en-US').replace(/,/g, '.')
                                   }
                                   
-                                  return discountedPrice.toLocaleString('en-US', { 
-                                    minimumFractionDigits: 0, 
-                                    maximumFractionDigits: 2 
-                                  }).replace(/,/g, '.')
+                                  return Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')
                                 }
                                 
                                 // Fallback to original price
