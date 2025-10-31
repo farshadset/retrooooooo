@@ -44,7 +44,6 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
   }, [item.image, showEditModal])
 
   const handleEditClick = () => {
-    console.log('Square template edit button clicked for:', item.title)
     setEditTitle(item.title)
     setEditDescription(item.description)
     setEditSupplementaryText(item.supplementaryText || '')
@@ -94,7 +93,6 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
       image: imagePreview || editImage
     }
 
-    console.log('Saving updated item:', updatedItem)
     
     if (onEditItem) {
       onEditItem(updatedItem)
@@ -171,7 +169,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
               height={160}
               className="object-cover w-full h-full"
               sizes="(max-width: 640px) 128px, (max-width: 768px) 144px, 160px"
-              priority={false}
+              priority={item.id === 1}
             />
           </div>
           

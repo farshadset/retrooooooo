@@ -30,6 +30,7 @@ import { HelpTooltip } from './help-tooltip'
 import { ItemManagement } from './item-management'
 
 import { UploadButton } from '@/components/ui/upload-button'
+import { uploadImage } from '@/lib/image-upload'
 import { StyledInput } from '@/components/ui/styled-input'
 import { PopupColorPicker } from '@/components/ui/color-picker'
 import { formatNumberWithCommas, parseCommaFormattedNumber } from '@/lib/utils'
@@ -1000,11 +1001,11 @@ export function ThemeEditor({
 
                   <button
 
-                    onClick={() => {
+                    onClick={async () => {
 
-                      if (hasUnsavedChanges) saveTheme()
+                      if (hasUnsavedChanges) await saveTheme()
 
-                      if (hasMenuChanges) confirmMenuChanges()
+                      if (hasMenuChanges) await confirmMenuChanges()
 
                     }}
 
@@ -1249,17 +1250,17 @@ export function ThemeEditor({
                     <div className="space-y-2">
 
                       <UploadButton
-                        accept=".png"
-                        onChange={(file) => {
+                        accept="image/*"
+                        onChange={async (file) => {
                           if (file) {
-                            // Check file size (max 2MB)
-                            if (file.size > 2 * 1024 * 1024) {
-                              alert('حجم فایل باید کمتر از 2 مگابایت باشد')
-                              return
+                            // Upload to Supabase Storage
+                            const result = await uploadImage(file, 'logo')
+                            
+                            if (result.success && result.url) {
+                              updateHeader({ logoUrl: result.url })
+                            } else {
+                              alert(result.error || 'خطا در آپلود لوگو')
                             }
-                            // Create a temporary URL for preview
-                            const url = URL.createObjectURL(file)
-                            updateHeader({ logoUrl: url })
                           }
                         }}
                         className="flex justify-start"
@@ -3250,32 +3251,20 @@ export function ThemeEditor({
 
                             <UploadButton
                               accept="image/*"
-                              onChange={(file) => {
+                              onChange={async (file) => {
                                 if (file) {
-                                  // Validate file size (max 2MB)
-                                  const maxSize = 2 * 1024 * 1024
-                                  if (file.size > maxSize) {
-                                    alert('حجم فایل نباید بیشتر از 2 مگابایت باشد')
-                                    return
-                                  }
+                                  // Upload to Supabase Storage
+                                  const result = await uploadImage(file, 'menu')
                                   
-                                  // Validate file type
-                                  if (!file.type.startsWith('image/')) {
-                                    alert('فقط فایل‌های تصویری مجاز هستند')
-                                    return
-                                  }
-                                  
-                                  // Convert to base64 and update form
-                                  const reader = new FileReader()
-                                  reader.onload = (e) => {
-                                    const imageData = e.target?.result as string
+                                  if (result.success && result.url) {
                                     if (editingDessertsItem) {
-                                      setEditingDessertsItem({ ...editingDessertsItem, image: imageData })
+                                      setEditingDessertsItem({ ...editingDessertsItem, image: result.url })
                                     } else {
-                                      setDessertsItemForm({ ...dessertsItemForm, image: imageData })
+                                      setDessertsItemForm({ ...dessertsItemForm, image: result.url })
                                     }
+                                  } else {
+                                    alert(result.error || 'خطا در آپلود تصویر')
                                   }
-                                  reader.readAsDataURL(file)
                                 }
                               }}
                               className="flex justify-start"
@@ -3681,9 +3670,9 @@ export function ThemeEditor({
 
               <Button
 
-                onClick={() => {
+                onClick={async () => {
 
-                  saveTheme()
+                  await saveTheme()
 
                   onClose()
 

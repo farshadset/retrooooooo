@@ -10,8 +10,8 @@ interface StyledUploadButtonProps {
 
 export function StyledUploadButton({ 
   onFileSelect, 
-  accept = "image/*", 
-  maxSize = 2 * 1024 * 1024, // 2MB default
+  accept = "image/jpeg,image/jpg,image/png,image/webp,image/gif", 
+  maxSize = 10 * 1024 * 1024, // 10MB default (will be optimized before upload)
   className = "",
   children = "آپلود تصویر"
 }: StyledUploadButtonProps) {
@@ -84,6 +84,8 @@ export function StyledUploadButton({
         accept={accept}
         onChange={handleFileChange}
         style={{ display: 'none' }}
+        // Note: HTML5 input doesn't support maxSize attribute directly
+        // Validation is handled in handleFileChange
       />
     </>
   )

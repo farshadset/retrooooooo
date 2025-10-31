@@ -5,10 +5,11 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { MenuItem, Category, NavbarStyle, TemplateType, TemplateConfig, DessertsSectionConfig } from '@/types/menu'
-import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2 } from 'lucide-react'
+import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2, Upload } from 'lucide-react'
 import { ThemeEditor } from './theme-editor'
 import { cn } from '@/lib/utils'
 import { useMenuData } from '@/contexts/MenuDataContext'
+import { uploadImage } from '@/lib/image-upload'
 
 // Template configurations
 const templates: TemplateConfig[] = [
@@ -128,17 +129,42 @@ export function AdminLogin({
     setRememberMe(false)
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (username === 'retro' && password === 'majid') {
-      // Save credentials if remember me is checked
-      saveCredentials(username, password)
-      
-      onLogin(true)
-      setShowLoginModal(false)
-      setError('')
-    } else {
-      setError('نام کاربری یا رمز عبور اشتباه است')
+    setError('')
+    
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        // Save credentials if remember me is checked
+        saveCredentials(username, password)
+        
+        onLogin(true)
+        setShowLoginModal(false)
+        setError('')
+      } else {
+        // Show detailed error message if available (in development)
+        const errorMsg = data.error || 'نام کاربری یا رمز عبور اشتباه است'
+        const details = data.details ? ` (${data.details})` : ''
+        setError(errorMsg + details)
+      }
+    } catch (error) {
+      console.error('Login error:', error)
+      // Check if it's a network error
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        setError('خطا در اتصال به سرور. لطفا اتصال اینترنت خود را بررسی کنید.')
+      } else {
+        setError('خطا در ارتباط با سرور. لطفا دوباره تلاش کنید.')
+      }
     }
   }
 
@@ -159,14 +185,15 @@ export function AdminLogin({
     setShowAdminPanel(true)
   }
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Validate file size (max 2MB for website optimization)
-    const maxSize = 2 * 1024 * 1024 // 2MB
+    // Validate file size (max 10MB before optimization)
+    // Image will be optimized (compressed + WebP) before upload, reducing size by ~70%
+    const maxSize = 10 * 1024 * 1024 // 10MB
     if (file.size > maxSize) {
-      setImageError('حجم فایل نباید بیشتر از 2 مگابایت باشد')
+      setImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد (قبل از بهینه‌سازی)')
       return
     }
 
@@ -176,14 +203,17 @@ export function AdminLogin({
       return
     }
 
-    // Create preview
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      setImagePreview(e.target?.result as string)
-      setEditImage(e.target?.result as string)
-      setImageError('')
+    // Upload to Supabase Storage (optimization happens inside uploadImage)
+    setImageError('در حال بهینه‌سازی تصویر...')
+    const result = await uploadImage(file, 'menu')
+    
+    if (result.success && result.url) {
+      // Create preview from URL
+      setImagePreview(result.url)
+      setEditImage(result.url)
+    } else {
+      setImageError(result.error || 'خطا در آپلود تصویر')
     }
-    reader.readAsDataURL(file)
   }
 
   const handleSaveEdit = () => {
@@ -308,7 +338,7 @@ export function AdminLogin({
                             </label>
                             <input
                               type="file"
-                              accept="image/*"
+                              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
                               onChange={handleImageChange}
                               className="block w-full text-sm text-foreground border border-border rounded-lg cursor-pointer bg-background file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
                             />

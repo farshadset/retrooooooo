@@ -8,10 +8,12 @@ const isDevelopment = process.env.NODE_ENV === 'development'
 const isProduction = process.env.NODE_ENV === 'production'
 
 // Default configuration for development
+// اگر NEXT_PUBLIC_STORAGE_TYPE تنظیم شده باشد، استفاده می‌کند
 const developmentConfig: StorageConfig = {
-  type: 'browser',
-  prefix: 'retro-cafe-dev',
-  fallbackToBrowser: true
+  type: (process.env.NEXT_PUBLIC_STORAGE_TYPE as 'browser' | 'server' | 'hybrid') || 'browser',
+  prefix: process.env.NEXT_PUBLIC_STORAGE_PREFIX || 'retro-cafe-dev',
+  fallbackToBrowser: process.env.NEXT_PUBLIC_FALLBACK_TO_BROWSER !== 'false',
+  serverEndpoint: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined
 }
 
 // Configuration for production (can be easily changed)

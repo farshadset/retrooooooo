@@ -15,31 +15,50 @@ export function HelpTooltip({ content, className = '' }: HelpTooltipProps) {
   const handleMouseEnter = () => setIsVisible(true)
   const handleMouseLeave = () => setIsVisible(false)
 
-  const handleTouchStart: React.TouchEventHandler<HTMLButtonElement> = () => {
+  const handleTouchStart: React.TouchEventHandler<HTMLSpanElement> = () => {
     if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current)
     touchTimerRef.current = window.setTimeout(() => {
       setIsVisible(true)
     }, 350) // long-press threshold
   }
 
-  const handleTouchEnd: React.TouchEventHandler<HTMLButtonElement> = () => {
+  const handleTouchEnd: React.TouchEventHandler<HTMLSpanElement> = () => {
     if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current)
     setIsVisible(false)
   }
 
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsVisible(!isVisible)
+  }
+
   return (
-    <div className={`relative inline-block ${className}`}>
-      <button
-        type="button"
-        className="inline-flex items-center justify-center w-4 h-4 text-muted-foreground hover:text-foreground transition-colors"
+    <div 
+      className={`relative inline-block ${className}`}
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <span
+        role="button"
+        tabIndex={0}
+        className="inline-flex items-center justify-center w-4 h-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
+        onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsVisible(!isVisible)
+          }
+        }}
       >
         <HelpCircle size={14} />
-      </button>
+      </span>
       
       {isVisible && (
         <div className="absolute bottom-full right-0 mb-2 z-50">

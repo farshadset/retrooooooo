@@ -31,8 +31,6 @@ interface CropArea {
 }
 
 export function MenuCard({ item, className, isAdmin = false, onEditItem, categoryDiscounts = {} }: MenuCardProps) {
-  console.log('MenuCard props:', { isAdmin, onEditItem: !!onEditItem, itemTitle: item.title })
-  
   const { selectedCardId, setSelectedCardId } = useSelectedCard()
   const [showEditModal, setShowEditModal] = useState(false)
   const [editTitle, setEditTitle] = useState(item.title)
@@ -60,7 +58,6 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
   const imageRef = useRef<HTMLImageElement>(null)
 
   const handleEditClick = () => {
-    console.log('Edit button clicked for item:', item.title)
     setEditTitle(item.title)
     setEditDescription(item.description)
     setEditSupplementaryText(item.supplementaryText || '')
@@ -263,7 +260,6 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
-                console.log('Edit button clicked for item:', item.title)
                 handleEditClick()
               }}
               className="p-3 bg-red-500 text-white border-2 border-white shadow-lg rounded-full cursor-pointer"
@@ -288,7 +284,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                 fill
                 className="object-cover rounded-l-xl"
                 sizes="28vw"
-                priority={false}
+                priority={item.id === 1}
               />
             </div>
           </div>

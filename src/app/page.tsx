@@ -56,7 +56,10 @@ export default function HomePage() {
         for (const entry of entries) {
           const height = entry.contentRect.height
           setDessertsSectionHeight(height)
-          console.log('Desserts section height measured:', height)
+          // Debug logging (only in development)
+          if (process.env.NODE_ENV === 'development') {
+            console.log('Desserts section height measured:', height)
+          }
         }
       })
       
@@ -65,7 +68,10 @@ export default function HomePage() {
       return () => resizeObserver.disconnect()
     } else {
       setDessertsSectionHeight(0)
-      console.log('Desserts section hidden, height set to 0')
+      // Debug logging (only in development)
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Desserts section hidden, height set to 0')
+      }
     }
   }, [dessertsConfig.isVisible])
 

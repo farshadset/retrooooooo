@@ -1,5 +1,6 @@
 // Storage Service - Unified data persistence layer
 // Supports both browser storage and can be easily adapted for server storage
+import { storageConfig } from './storage-config'
 
 export interface StorageConfig {
   type: 'browser' | 'server' | 'hybrid'
@@ -13,6 +14,8 @@ export interface StorageData {
   categories: any[]
   navbarStyle: string
   dessertsConfig: any
+  dessertsDiscountConfig?: any // تخفیف کل بخش دسرها
+  categoryDiscounts?: Record<string, { isActive: boolean; percentage: number }> // تخفیف‌های هر دسته‌بندی
   selectedTemplate: string
   theme: any
   lastSaved: string
@@ -121,40 +124,37 @@ class StorageService {
     }
   }
 
-  // Server storage methods (placeholder for future implementation)
+  // Server storage methods - استفاده از Supabase
   private async saveToServer(data: StorageData): Promise<StorageResult> {
     try {
-      if (!this.config.serverEndpoint) {
-        throw new Error('Server endpoint not configured')
-      }
-
-      const response = await fetch(`${this.config.serverEndpoint}/api/save-data`, {
+      console.log('💾 Attempting to save to server (Supabase)...')
+      // Use API route for saving (server-side with service role)
+      const response = await fetch('/api/menu-data', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          ...data,
-          lastSaved: new Date().toISOString(),
-          version: this.STORAGE_VERSION
-        })
+        body: JSON.stringify({ data }),
       })
 
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}`)
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        console.error('❌ Server save failed:', result.error)
+        throw new Error(result.error || 'Failed to save menu data')
       }
 
-      const result = await response.json()
-      
+      console.log('✅ Successfully saved to server (Supabase)')
       return {
         success: true,
         data: result.data,
-        timestamp: new Date().toISOString()
+        timestamp: result.timestamp || new Date().toISOString()
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error('❌ Server storage error:', error)
       return {
         success: false,
-        error: `Server storage failed: ${error}`,
+        error: `Server storage failed: ${error?.message || error}`,
         timestamp: new Date().toISOString()
       }
     }
@@ -162,31 +162,52 @@ class StorageService {
 
   private async loadFromServer(): Promise<StorageResult> {
     try {
-      if (!this.config.serverEndpoint) {
-        throw new Error('Server endpoint not configured')
-      }
-
-      const response = await fetch(`${this.config.serverEndpoint}/api/load-data`)
-      
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}`)
-      }
+      console.log('📥 Attempting to load from server (Supabase)...')
+      // Use API route for loading
+      const response = await fetch('/api/menu-data', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
 
       const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        if (response.status === 404) {
+          // No data found is not an error, just return empty
+          console.warn('⚠️ No menu data found in Supabase')
+          return {
+            success: false,
+            error: 'No menu data found',
+            timestamp: new Date().toISOString()
+          }
+        }
+        console.error('❌ Server load failed:', result.error)
+        throw new Error(result.error || 'Failed to load menu data')
+      }
       
-      if (!this.validateDataStructure(result.data)) {
-        throw new Error('Invalid data structure from server')
+      // Validate data structure if loaded successfully
+      if (result.data && !this.validateDataStructure(result.data)) {
+        console.error('❌ Invalid data structure from server')
+        return {
+          success: false,
+          error: 'Invalid data structure from server',
+          timestamp: new Date().toISOString()
+        }
       }
 
+      console.log('✅ Successfully loaded from server (Supabase)')
       return {
         success: true,
         data: result.data,
-        timestamp: new Date().toISOString()
+        timestamp: result.timestamp || new Date().toISOString()
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error('❌ Server load error:', error)
       return {
         success: false,
-        error: `Failed to load from server: ${error}`,
+        error: `Failed to load from server: ${error?.message || error}`,
         timestamp: new Date().toISOString()
       }
     }
@@ -214,6 +235,8 @@ class StorageService {
       version: this.STORAGE_VERSION
     }
 
+    console.log(`💾 StorageService.saveData called with type: ${this.config.type}`)
+
     switch (this.config.type) {
       case 'server':
         try {
@@ -237,16 +260,21 @@ class StorageService {
 
       case 'hybrid':
         // Try server first, then browser
+        console.log('🔄 Hybrid mode: Trying server first...')
         try {
           const serverResult = await this.saveToServer(storageData)
           if (serverResult.success) {
+            console.log('✅ Hybrid: Server save successful, also saving to browser as backup')
             // Also save to browser as backup
             await this.saveToBrowser(storageData)
             return serverResult
+          } else {
+            console.warn('⚠️ Hybrid: Server save failed, falling back to browser:', serverResult.error)
           }
-        } catch (error) {
-          console.warn('Server storage failed, using browser storage')
+        } catch (error: any) {
+          console.error('❌ Hybrid: Server storage error, using browser storage:', error)
         }
+        console.log('💾 Hybrid: Saving to browser storage as fallback')
         return await this.saveToBrowser(storageData)
 
       case 'browser':
@@ -279,14 +307,23 @@ class StorageService {
 
       case 'hybrid':
         // Try server first, then browser
+        console.log('🔄 Hybrid mode: Trying to load from server first...')
         try {
           const serverResult = await this.loadFromServer()
           if (serverResult.success) {
+            console.log('✅ Hybrid: Successfully loaded from server, syncing to browser')
+            // Also sync to browser for offline access
+            if (serverResult.data) {
+              await this.saveToBrowser(serverResult.data)
+            }
             return serverResult
+          } else {
+            console.warn('⚠️ Hybrid: Server load failed, trying browser storage:', serverResult.error)
           }
-        } catch (error) {
-          console.warn('Server load failed, trying browser storage')
+        } catch (error: any) {
+          console.error('❌ Hybrid: Server load error, trying browser storage:', error)
         }
+        console.log('📥 Hybrid: Loading from browser storage as fallback')
         return await this.loadFromBrowser()
 
       case 'browser':
@@ -302,7 +339,16 @@ class StorageService {
         localStorage.removeItem(this.getKey('menu-data'))
       }
 
-      if (this.config.serverEndpoint) {
+      // Clear from Supabase if configured
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          const { supabaseStorageService } = await import('./supabase-storage-service')
+          await supabaseStorageService.clearData()
+        } catch (error) {
+          console.warn('Failed to clear Supabase data:', error)
+        }
+      } else if (this.config.serverEndpoint) {
         try {
           await fetch(`${this.config.serverEndpoint}/api/clear-data`, { method: 'DELETE' })
         } catch (error) {
@@ -382,8 +428,8 @@ class StorageService {
   }
 }
 
-// Create default instance
-export const storageService = new StorageService()
+// Create default instance with proper config
+export const storageService = new StorageService(storageConfig)
 
 // Export the class for custom instances
 export { StorageService }

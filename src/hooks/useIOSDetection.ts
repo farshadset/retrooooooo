@@ -79,8 +79,10 @@ export function useIOSDetection() {
 
       setConfig(newConfig)
 
-      // Debug logging
-      console.log('iOS Detection Config:', newConfig)
+      // Debug logging (only in development)
+      if (process.env.NODE_ENV === 'development') {
+        console.log('iOS Detection Config:', newConfig)
+      }
 
       return newConfig
     }

@@ -31,7 +31,6 @@ interface CropArea {
 }
 
 export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, categoryDiscounts = {} }: SpecialTemplateProps) {
-  console.log('SpecialTemplate props:', { isAdmin, onEditItem: !!onEditItem, itemTitle: item.title })
   
   const { selectedCardId, setSelectedCardId } = useSelectedCard()
   const [showEditModal, setShowEditModal] = useState(false)
@@ -60,7 +59,6 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
   const imageRef = useRef<HTMLImageElement>(null)
 
   const handleEditClick = () => {
-    console.log('Edit button clicked for item:', item.title)
     setEditTitle(item.title)
     setEditDescription(item.description)
     setEditSupplementaryText(item.supplementaryText || '')
@@ -265,7 +263,6 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
-                console.log('Edit button clicked for item:', item.title)
                 handleEditClick()
               }}
               className="p-3 bg-red-500 text-white border-2 border-white shadow-lg rounded-full cursor-pointer"
@@ -288,7 +285,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
              fill
              className="object-cover object-center"
              sizes="(max-width: 640px) 192px, (max-width: 768px) 208px, (max-width: 1024px) 224px, (max-width: 1280px) 240px, 256px"
-             priority={false}
+             priority={item.id === 1}
            />
          </div>
 

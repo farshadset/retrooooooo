@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, forwardRef } from 'react'
+import React, { useState, useRef, forwardRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Star, Sparkles, Flame, Gift, Heart, Cake, Cookie, Candy, Crown, Zap, Target, Ban, Percent, Coffee, Pizza, Utensils, GlassWater, Sandwich, Salad, Sun, IceCream, Fish, Beef, Grape } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useMenuData } from '@/contexts/MenuDataContext'
@@ -144,13 +144,32 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   }
 
   // Handle wheel events for horizontal scrolling
-  const handleWheel = (e: React.WheelEvent) => {
-    if (scrollContainerRef.current) {
-      e.preventDefault()
-      const scrollAmount = e.deltaY * 2 // Adjust scroll sensitivity
-      scrollContainerRef.current.scrollLeft += scrollAmount
+  // Use native event listener with { passive: false } to allow preventDefault
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    const handleWheel = (e: WheelEvent) => {
+      // Only handle wheel events when the event target is within the container
+      const target = e.target as Node
+      if (container.contains(target)) {
+        // Check if container can scroll horizontally
+        const canScrollHorizontally = container.scrollWidth > container.clientWidth
+        if (canScrollHorizontally) {
+          e.preventDefault()
+          const scrollAmount = e.deltaY * 2 // Adjust scroll sensitivity
+          container.scrollLeft += scrollAmount
+        }
+      }
     }
-  }
+
+    // Add event listener with { passive: false } to allow preventDefault
+    container.addEventListener('wheel', handleWheel, { passive: false })
+
+    return () => {
+      container.removeEventListener('wheel', handleWheel)
+    }
+  }, [])
 
   return (
     <section ref={ref} className="desserts-horizontal-section py-6">
@@ -222,7 +241,6 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
-              onWheel={handleWheel}
             >
               {/* All Items with Square Template Design - Mobile responsive */}
               {dessertsItems.map((item) => (

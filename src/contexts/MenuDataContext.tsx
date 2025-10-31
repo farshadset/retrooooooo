@@ -41,13 +41,13 @@ interface MenuDataContextType {
   updateCategoryDiscounts: (discounts: Record<string, CategoryDiscount>) => void
   
   // Change confirmation
-  confirmChanges: () => void
+  confirmChanges: () => Promise<void>
   cancelChanges: () => void
   resetToOriginal: () => void
   
   // Save/load
-  saveToStorage: () => void
-  loadFromStorage: () => void
+  saveToStorage: () => Promise<void>
+  loadFromStorage: () => Promise<void>
   
   // Admin state
   isAdmin: boolean
@@ -93,20 +93,12 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   // Admin state
   const [isAdmin, setIsAdmin] = useState(false)
 
-  // Load data from localStorage on mount
+  // Load data from Supabase (if available) or localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('retro-menu-data')
-      if (saved) {
-        try {
-          const parsedData = JSON.parse(saved)
-          setOriginalData(parsedData)
-          setCurrentData(parsedData)
-        } catch (error) {
-          console.error('Failed to parse saved menu data:', error)
-        }
-      }
+      loadFromStorage()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Check for unsaved changes
@@ -167,11 +159,11 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   }
 
   // Change confirmation functions
-  const confirmChanges = () => {
+  const confirmChanges = async () => {
     setOriginalData(currentData)
     setHasUnsavedChanges(false)
     setPendingChanges({})
-    saveToStorage()
+    await saveToStorage()
   }
 
   const cancelChanges = () => {
@@ -187,20 +179,130 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   }
 
   // Storage functions
-  const saveToStorage = () => {
+  const saveToStorage = async () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+      // Try to save to Supabase first (primary storage)
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          const { storageService } = await import('@/lib/storage-service')
+          
+          // Convert currentData to StorageData format
+          const storageData = {
+            menuItems: currentData.menuItems,
+            categories: currentData.categories,
+            navbarStyle: currentData.navbarStyle,
+            dessertsConfig: currentData.dessertsConfig,
+            dessertsDiscountConfig: currentData.dessertsDiscountConfig, // تخفیف کل بخش دسرها
+            categoryDiscounts: currentData.categoryDiscounts, // تخفیف‌های هر دسته‌بندی
+            selectedTemplate: currentData.selectedTemplate,
+            theme: {} // Theme is stored separately in theme_data
+          }
+          
+          console.log('💾 MenuDataContext: Calling storageService.saveData...')
+          const result = await storageService.saveData(storageData)
+          
+          if (result.success) {
+            console.log('✅ Menu data saved to Supabase successfully')
+            // Only sync to localStorage after successful Supabase save
+            // This ensures localStorage is always in sync with Supabase
+            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+            console.log('✅ localStorage synced with Supabase')
+            return
+          } else {
+            console.error('❌ Supabase save failed:', result.error)
+            // If Supabase save fails, still save to localStorage as backup
+            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            // Show user-friendly error
+            alert(`خطا در ذخیره در Supabase: ${result.error}\n\nتغییرات در localStorage ذخیره شد.`)
+          }
+        } catch (error) {
+          console.error('❌ Failed to save menu data to Supabase:', error)
+          // If Supabase save fails, still save to localStorage as backup
+          localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+        }
+      } else {
+        // No Supabase configured - use localStorage only
+        localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+        console.log('✅ Menu data saved to localStorage (Supabase not configured)')
+      }
     }
   }
 
-  const loadFromStorage = () => {
+  const loadFromStorage = async () => {
     if (typeof window !== 'undefined') {
+      // First try Supabase (primary source of truth)
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          const { storageService } = await import('@/lib/storage-service')
+          const result = await storageService.loadData()
+          
+          if (result.success && result.data) {
+            console.log('✅ Menu data loaded from Supabase')
+            const loadedData = {
+              menuItems: (result.data.menuItems || originalData.menuItems) as MenuItem[],
+              categories: (result.data.categories || originalData.categories) as Category[],
+              navbarStyle: (result.data.navbarStyle || originalData.navbarStyle) as NavbarStyle,
+              selectedTemplate: (result.data.selectedTemplate || originalData.selectedTemplate) as TemplateType,
+              dessertsConfig: (result.data.dessertsConfig || originalData.dessertsConfig) as DessertsSectionConfig,
+              dessertsDiscountConfig: (result.data.dessertsDiscountConfig || originalData.dessertsDiscountConfig) as DessertsDiscountConfig,
+              categoryDiscounts: (result.data.categoryDiscounts || originalData.categoryDiscounts) as Record<string, CategoryDiscount>
+            }
+            setOriginalData(loadedData)
+            setCurrentData(loadedData)
+            // Sync to localStorage for fallback (overwrite any local changes)
+            localStorage.setItem('retro-menu-data', JSON.stringify(loadedData))
+            console.log('✅ localStorage synced with Supabase data')
+            return
+          } else {
+            console.warn('⚠️ Supabase returned no data, trying localStorage:', result.error)
+          }
+        } catch (error) {
+          console.error('❌ Failed to load menu data from Supabase:', error)
+          console.warn('⚠️ Falling back to localStorage')
+        }
+      }
+      
+      // Fallback to localStorage only if Supabase failed or not configured
       const saved = localStorage.getItem('retro-menu-data')
       if (saved) {
         try {
           const parsedData = JSON.parse(saved)
           setOriginalData(parsedData)
           setCurrentData(parsedData)
+          console.log('✅ Menu data loaded from localStorage')
+          
+          // If Supabase is configured but we loaded from localStorage,
+          // try to sync localStorage data to Supabase (in background)
+          if (supabaseUrl) {
+            console.log('🔄 Attempting to sync localStorage data to Supabase...')
+            setTimeout(async () => {
+              try {
+                const { storageService } = await import('@/lib/storage-service')
+                const storageData = {
+                  menuItems: parsedData.menuItems || [],
+                  categories: parsedData.categories || [],
+                  navbarStyle: parsedData.navbarStyle || 'text-only',
+                  dessertsConfig: parsedData.dessertsConfig || {},
+                  dessertsDiscountConfig: parsedData.dessertsDiscountConfig || {},
+                  categoryDiscounts: parsedData.categoryDiscounts || {},
+                  selectedTemplate: parsedData.selectedTemplate || 'default',
+                  theme: {}
+                }
+                const syncResult = await storageService.saveData(storageData)
+                if (syncResult.success) {
+                  console.log('✅ Successfully synced localStorage data to Supabase')
+                } else {
+                  console.warn('⚠️ Failed to sync localStorage to Supabase:', syncResult.error)
+                }
+              } catch (error) {
+                console.error('❌ Error syncing to Supabase:', error)
+              }
+            }, 2000) // Delay to not block initial load
+          }
         } catch (error) {
           console.error('Failed to parse saved menu data:', error)
         }

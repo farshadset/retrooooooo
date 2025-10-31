@@ -96,13 +96,16 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
         behavior: 'smooth'
       })
 
-      console.log('Centering active nav item:', {
-        activeCategoryId,
-        scrollDistance,
-        containerCenter,
-        buttonCenter,
-        tolerance
-      })
+      // Debug logging (only in development)
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Centering active nav item:', {
+          activeCategoryId,
+          scrollDistance,
+          containerCenter,
+          buttonCenter,
+          tolerance
+        })
+      }
     }
   }, [])
 

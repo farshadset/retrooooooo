@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { IOSSwitch } from '@/components/ui/ios-switch'
 
 import { StyledUploadButton } from '@/components/ui/styled-upload-button'
+import { uploadImage } from '@/lib/image-upload'
 
 import { 
 
@@ -2109,27 +2110,22 @@ export function ItemManagement({
 
                       <StyledUploadButton
 
-                        onFileSelect={(file) => {
+                        onFileSelect={async (file) => {
 
-                          // Convert to base64 and update form
-
-                          const reader = new FileReader()
-
-                          reader.onload = (e) => {
-
-                            const imageData = e.target?.result as string
-
-                            setItemForm({ ...itemForm, image: imageData })
-
+                          // Upload to Supabase Storage and get URL
+                          const result = await uploadImage(file, 'menu')
+                          
+                          if (result.success && result.url) {
+                            setItemForm({ ...itemForm, image: result.url })
+                          } else {
+                            alert(result.error || 'خطا در آپلود تصویر')
                           }
-
-                          reader.readAsDataURL(file)
 
                         }}
 
-                        accept="image/*"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
 
-                        maxSize={2 * 1024 * 1024} // 2MB
+                        maxSize={10 * 1024 * 1024} // 10MB (will be optimized before upload)
 
                       />
 
@@ -2137,7 +2133,7 @@ export function ItemManagement({
 
                     <p className="text-xs text-center" style={{ color: '#000000' }}>
 
-                      حداکثر حجم: 2 مگابایت • فرمت‌های مجاز: JPG, PNG, GIF
+                      حداکثر حجم: 10 مگابایت (قبل از بهینه‌سازی) • به صورت خودکار فشرده و بهینه می‌شود
 
                     </p>
 
@@ -2765,27 +2761,22 @@ export function ItemManagement({
 
                             <StyledUploadButton
 
-                              onFileSelect={(file) => {
+                              onFileSelect={async (file) => {
 
-                                // Convert to base64 and update
-
-                                const reader = new FileReader()
-
-                                reader.onload = (e) => {
-
-                                  const imageData = e.target?.result as string
-
-                                  handleUpdateItem(item.id, { image: imageData })
-
+                                // Upload to Supabase Storage and get URL
+                                const result = await uploadImage(file, 'menu')
+                                
+                                if (result.success && result.url) {
+                                  handleUpdateItem(item.id, { image: result.url })
+                                } else {
+                                  alert(result.error || 'خطا در آپلود تصویر')
                                 }
-
-                                reader.readAsDataURL(file)
 
                               }}
 
-                              accept="image/*"
+                              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
 
-                              maxSize={2 * 1024 * 1024} // 2MB
+                              maxSize={10 * 1024 * 1024} // 10MB (will be optimized before upload)
 
                             />
 

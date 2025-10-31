@@ -9,7 +9,7 @@ interface ThemeContextType {
   applyPreset: (presetId: string) => void
   resetToDefault: () => void
   revertChanges: () => void
-  saveTheme: () => void
+  saveTheme: () => Promise<void>
   hasUnsavedChanges: boolean
   presets: ThemePreset[]
 }
@@ -25,19 +25,45 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const [savedTheme, setSavedTheme] = useState<ThemeConfig>(defaultTheme)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
-  // Load saved theme from localStorage on mount
+  // Load saved theme from Supabase (if available) or localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('retro-theme')
-      if (saved) {
-        try {
-          const parsedTheme = JSON.parse(saved)
-          setCurrentTheme(parsedTheme)
-          setSavedTheme(parsedTheme)
-        } catch (error) {
-          console.error('Failed to parse saved theme:', error)
+      const loadTheme = async () => {
+        // First try Supabase
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+        if (supabaseUrl) {
+          try {
+            const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
+            const result = await supabaseThemeService.loadTheme()
+            
+            if (result.success && result.theme) {
+              console.log('✅ Theme loaded from Supabase')
+              setCurrentTheme(result.theme)
+              setSavedTheme(result.theme)
+              // Also sync to localStorage for fallback
+              localStorage.setItem('retro-theme', JSON.stringify(result.theme))
+              return
+            }
+          } catch (error) {
+            console.warn('⚠️ Failed to load theme from Supabase, trying localStorage:', error)
+          }
+        }
+        
+        // Fallback to localStorage
+        const saved = localStorage.getItem('retro-theme')
+        if (saved) {
+          try {
+            const parsedTheme = JSON.parse(saved)
+            setCurrentTheme(parsedTheme)
+            setSavedTheme(parsedTheme)
+            console.log('✅ Theme loaded from localStorage')
+          } catch (error) {
+            console.error('Failed to parse saved theme:', error)
+          }
         }
       }
+      
+      loadTheme()
     }
   }, [])
 
@@ -159,11 +185,51 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     setCurrentTheme(savedTheme)
   }
 
-  const saveTheme = () => {
+  const saveTheme = async () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
-      setSavedTheme(currentTheme)
-      setHasUnsavedChanges(false)
+      // Try to save to Supabase first (primary storage)
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          console.log('💾 ThemeContext.saveTheme: Calling supabaseThemeService.saveTheme...')
+          const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
+          // Try to get admin user ID from localStorage (if available)
+          const adminUserId = localStorage.getItem('admin_user_id') || undefined
+          const result = await supabaseThemeService.saveTheme(currentTheme, adminUserId)
+          
+          if (result.success) {
+            console.log('✅ Theme saved to Supabase successfully')
+            // Only sync to localStorage after successful Supabase save
+            localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
+            setSavedTheme(currentTheme)
+            setHasUnsavedChanges(false)
+            return
+          } else {
+            console.error('❌ Supabase save failed:', result.error)
+            // If Supabase save fails, still save to localStorage as backup
+            localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
+            setSavedTheme(currentTheme)
+            setHasUnsavedChanges(false)
+            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            // Show user-friendly error
+            alert(`خطا در ذخیره تم در Supabase: ${result.error}\n\nتغییرات در localStorage ذخیره شد.`)
+          }
+        } catch (error: any) {
+          console.error('❌ Failed to save theme to Supabase:', error)
+          // If Supabase save fails, still save to localStorage as backup
+          localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
+          setSavedTheme(currentTheme)
+          setHasUnsavedChanges(false)
+          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+          alert(`خطا در ذخیره تم: ${error?.message || 'خطای ناشناخته'}\n\nتغییرات در localStorage ذخیره شد.`)
+        }
+      } else {
+        // No Supabase configured - use localStorage only
+        localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
+        setSavedTheme(currentTheme)
+        setHasUnsavedChanges(false)
+        console.log('✅ Theme saved to localStorage (Supabase not configured)')
+      }
     }
   }
 
