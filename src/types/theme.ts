@@ -92,6 +92,9 @@ export interface ThemeConfig {
   header: ThemeHeader
   layout: ThemeLayout
   effects: ThemeEffects
+  halloweenBackground?: boolean // فعال/غیرفعال کردن بک‌گراند هالووین
+  unicornStudioBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Unicorn Studio
+  auroraBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Aurora (درخشان)
 }
 
 export interface ThemePreset {
@@ -184,6 +187,9 @@ export const defaultTheme: ThemeConfig = {
     transitionDuration: '300ms',
     backdropBlur: '12px',
   },
+  halloweenBackground: false, // بک‌گراند هالووین به صورت پیش‌فرض غیرفعال است
+  unicornStudioBackground: false, // بک‌گراند Unicorn Studio به صورت پیش‌فرض غیرفعال است
+  auroraBackground: false, // بک‌گراند Aurora (درخشان) به صورت پیش‌فرض غیرفعال است
 }
 
 // Theme presets
@@ -248,6 +254,76 @@ export const themePresets: ThemePreset[] = [
         card: '0 0% 100%', // White
         border: '200 50% 80%', // Light blue border
       },
+    },
+  },
+  {
+    id: 'halloween',
+    name: '🎃 هالووین (شب هالووین)',
+    config: {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: '270 40% 15%', // Deep purple for Halloween
+        foreground: '0 0% 95%', // Light text
+        primary: '25 90% 55%', // Halloween orange
+        primaryForeground: '0 0% 98%',
+        accent: '45 100% 51%', // Gold
+        accentForeground: '0 0% 9%',
+        card: '270 35% 20%', // Dark purple card
+        cardForeground: '0 0% 95%',
+        border: '270 30% 30%', // Dark purple border
+        muted: '270 20% 50%',
+        mutedForeground: '270 10% 70%',
+      },
+      typography: {
+        ...defaultTheme.typography,
+        headerTitleFontFamily: 'Shlop, Montserrat, Arial, sans-serif', // فونت Shlop برای تم هالووین
+      },
+      halloweenBackground: true, // فعال کردن بک‌گراند هالووین
+    },
+  },
+  {
+    id: 'elegant',
+    name: '✨ شیک (موج‌های شیک)',
+    config: {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: '220 30% 15%', // Dark background for Unicorn Studio (متن سفید نیاز دارد)
+        foreground: '0 0% 95%', // Light text (سفید)
+        primary: '220 60% 50%', // Elegant blue
+        primaryForeground: '0 0% 98%',
+        accent: '280 50% 60%', // Soft purple accent
+        accentForeground: '0 0% 98%',
+        card: '220 25% 20%', // Dark card for contrast
+        cardForeground: '0 0% 95%', // Light text on cards
+        border: '220 20% 35%', // Darker border
+        muted: '220 15% 60%',
+        mutedForeground: '220 10% 75%', // Lighter muted foreground for dark background
+      },
+      unicornStudioBackground: true, // فعال کردن بک‌گراند Unicorn Studio
+    },
+  },
+  {
+    id: 'radiant',
+    name: '✨ درخشان (Aurora)',
+    config: {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: '240 10% 4%', // Very dark blue-gray for aurora
+        foreground: '0 0% 98%', // White text
+        primary: '240 90% 60%', // Bright blue
+        primaryForeground: '0 0% 98%',
+        accent: '270 80% 70%', // Purple-violet accent
+        accentForeground: '0 0% 98%',
+        card: '240 10% 8%', // Dark card
+        cardForeground: '0 0% 98%', // White text on cards
+        border: '240 20% 25%', // Border
+        muted: '240 10% 50%',
+        mutedForeground: '240 10% 80%',
+      },
+      auroraBackground: true, // فعال کردن بک‌گراند Aurora
     },
   },
 ]

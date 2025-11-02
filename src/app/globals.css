@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shlop Font for Halloween Theme */
+@font-face {
+  font-family: 'Shlop';
+  src: url('/fonts/shlop.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   /* Scroll padding for better mobile navigation */
   html {
@@ -687,6 +696,87 @@
     color: hsl(var(--md-on-primary));
   }
   
+  /* Halloween header transparency - matches navigation bar style */
+  .halloween-header-transparent.md-primary {
+    background-color: hsl(var(--md-primary) / 0.9); /* 90% opacity - same as navigation bar */
+    backdrop-filter: blur(12px); /* backdrop-blur-md - same as navigation bar */
+  }
+  
+  .halloween-header-transparent.md-surface {
+    background-color: hsl(var(--md-surface) / 0.9); /* 90% opacity - same as navigation bar */
+    backdrop-filter: blur(12px); /* backdrop-blur-md - same as navigation bar */
+  }
+  
+  /* Halloween haunted house in header */
+  .halloween-haunted-house {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+    height: 100%;
+  }
+  
+  .halloween-haunted-house svg,
+  .halloween-haunted-house img {
+    display: block;
+    align-self: center;
+  }
+
+  /* Apply Shlop font to header when Halloween theme is active */
+  .halloween-header-transparent h1 {
+    font-family: 'Shlop', Montserrat, Arial, sans-serif !important;
+    font-size: 2.5rem !important; /* بزرگ‌تر از حالت پیش‌فرض */
+    line-height: 1.2 !important; /* کاهش line-height برای کاهش ارتفاع */
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  /* برای حالت textAndLogo، فونت کوچک‌تر */
+  .halloween-header-transparent h1.text-sm {
+    font-size: 1.75rem !important;
+    line-height: 1.2 !important;
+  }
+  
+  /* کاهش padding header برای تم هالووین */
+  .halloween-header-transparent .mobile-container {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+  
+  @media (min-width: 640px) {
+    .halloween-header-transparent h1 {
+      font-size: 3rem !important;
+      line-height: 1.2 !important;
+    }
+    
+    .halloween-header-transparent h1.text-sm {
+      font-size: 2rem !important;
+      line-height: 1.2 !important;
+    }
+    
+    .halloween-header-transparent .mobile-container {
+      padding-top: 1rem !important;
+      padding-bottom: 1rem !important;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .halloween-header-transparent h1 {
+      font-size: 3.5rem !important;
+      line-height: 1.2 !important;
+    }
+    
+    .halloween-header-transparent h1.text-sm {
+      font-size: 2.25rem !important;
+      line-height: 1.2 !important;
+    }
+    
+    .halloween-header-transparent .mobile-container {
+      padding-top: 1.25rem !important;
+      padding-bottom: 1.25rem !important;
+    }
+  }
+  
   .md-primary-container {
     background-color: hsl(var(--md-primary-container));
     color: hsl(var(--md-on-primary-container));
@@ -808,6 +898,39 @@
     scroll-behavior: smooth;
   }
   
+  /* Aggressively hide ALL Unicorn Studio branding globally */
+  a[href*="unicorn.studio"]:not([data-us-project]),
+  a[href*="/unicorn"]:not([data-us-project]),
+  a[href*="unicorn.studio"],
+  *[href*="unicorn.studio"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -9999px !important;
+    top: -9999px !important;
+    z-index: -9999 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Hide fixed/absolute elements at bottom that might be branding */
+  *[style*="position: fixed"][style*="bottom"]:not([data-us-project]),
+  *[style*="position: absolute"][style*="bottom"]:not([data-us-project]) {
+    /* Checked by JavaScript - additional CSS coverage */
+  }
+
+  /* Hide elements with branding-related attributes */
+  [class*="made-with"]:not([data-us-project]),
+  [class*="branding"]:not([data-us-project]),
+  [id*="made-with"]:not([data-us-project]),
+  [id*="branding"]:not([data-us-project]) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
   /* Enhanced touch targets for mobile */
   @media (max-width: 768px) {
     .touch-target {

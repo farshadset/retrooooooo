@@ -38,6 +38,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             
             if (result.success && result.theme) {
               console.log('✅ Theme loaded from Supabase')
+              // اطمینان از وجود فیلد halloweenBackground
+              if (result.theme.halloweenBackground === undefined) {
+                result.theme.halloweenBackground = false
+              }
               setCurrentTheme(result.theme)
               setSavedTheme(result.theme)
               // Also sync to localStorage for fallback
@@ -54,6 +58,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         if (saved) {
           try {
             const parsedTheme = JSON.parse(saved)
+            // اطمینان از وجود فیلد halloweenBackground
+            if (parsedTheme.halloweenBackground === undefined) {
+              parsedTheme.halloweenBackground = false
+            }
             setCurrentTheme(parsedTheme)
             setSavedTheme(parsedTheme)
             console.log('✅ Theme loaded from localStorage')
@@ -89,19 +97,40 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       root.style.setProperty('--md-outline', currentTheme.colors.border)
 
       // Derive auto-foreground based on background lightness for high contrast titles/texts
+      // Also check if unicornStudioBackground is active (dark background)
       try {
         const bgParts = currentTheme.colors.background.split(' ')
         const lightnessRaw = bgParts[2] || '50%'
         const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
-        const autoForeground = lightnessValue < 50 ? '0 0% 100%' : '0 0% 9%'
+        
+        // If unicornStudioBackground is active, treat it as dark background (force white text)
+        const isDarkBackground = currentTheme.unicornStudioBackground || lightnessValue < 50
+        
+        const autoForeground = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
         root.style.setProperty('--auto-foreground', autoForeground)
 
         // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
-        const autoMutedForeground = lightnessValue < 50 ? '0 0% 95%' : currentTheme.colors.mutedForeground
+        const autoMutedForeground = isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground
         root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
 
+        // Auto title color: pure white when dark background, dark when light background
+        const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-title-color', autoTitleColor)
+
+        // Auto description color: dimmed white when dark background, muted when light background
+        const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground
+        root.style.setProperty('--auto-description-color', autoDescriptionColor)
+
+        // Auto text color: white when dark background, dark when light background
+        const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-text-color', autoTextColor)
+
+        // Auto price color: white when dark background, dark when light background
+        const autoPriceColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+        root.style.setProperty('--auto-price-color', autoPriceColor)
+
         // Also update standard foreground colors when background is dark
-        if (lightnessValue < 50) {
+        if (isDarkBackground) {
           root.style.setProperty('--foreground', '0 0% 100%')
           root.style.setProperty('--muted-foreground', '0 0% 95%')
           root.style.setProperty('--card-foreground', '0 0% 100%')
@@ -114,6 +143,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       } catch {
         root.style.setProperty('--auto-foreground', '0 0% 9%')
         root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
+        root.style.setProperty('--auto-title-color', '0 0% 9%')
+        root.style.setProperty('--auto-description-color', '0 0% 40%')
+        root.style.setProperty('--auto-text-color', '0 0% 9%')
+        root.style.setProperty('--auto-price-color', '0 0% 9%')
         root.style.setProperty('--foreground', currentTheme.colors.foreground)
         root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
         root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
@@ -173,7 +206,19 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const applyPreset = (presetId: string) => {
     const preset = themePresets.find(p => p.id === presetId)
     if (preset) {
-      setCurrentTheme(preset.config)
+      // اطمینان از اینکه تمام فیلدها شامل halloweenBackground، unicornStudioBackground و auroraBackground کپی می‌شوند
+      const newTheme = {
+        ...preset.config,
+        halloweenBackground: preset.config.halloweenBackground ?? false,
+        unicornStudioBackground: preset.config.unicornStudioBackground ?? false,
+        auroraBackground: preset.config.auroraBackground ?? false
+      }
+      console.log('🎨 Applying preset:', presetId, {
+        halloweenBackground: newTheme.halloweenBackground,
+        unicornStudioBackground: newTheme.unicornStudioBackground,
+        auroraBackground: newTheme.auroraBackground
+      })
+      setCurrentTheme(newTheme)
     }
   }
 

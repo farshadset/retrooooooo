@@ -172,29 +172,29 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   }, [])
 
   return (
-    <section ref={ref} className="desserts-horizontal-section py-6">
+    <section ref={ref} className="desserts-horizontal-section py-6 relative z-10">
       <div className="container mx-auto px-3 sm:px-4">
         <div className="max-w-7xl mx-auto">
           {/* Section Header - Mobile responsive */}
-          <div className="mb-4 sm:mb-6">
+          <div className="mb-4 sm:mb-6 relative z-10">
             <div className="flex items-center justify-between mb-2">
               <div className="flex-1">
                 <div className="mb-2">
                   <div className="flex items-start justify-between mb-2">
-                    <div className="flex-1">
+                    <div className="flex-1 relative z-10">
                       <div className="flex items-center gap-6 sm:gap-3 mb-2">
                         {config.icon && config.icon !== 'none' && (
-                          <div className="text-primary">
+                          <div className="relative z-10" style={{ color: 'hsl(var(--md-primary))' }}>
                             <div className="w-6 h-6 sm:w-8 sm:h-8">
                               {getDessertsIcon(config.icon)}
                             </div>
                           </div>
                         )}
-                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold text-auto-foreground">
+                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold text-auto-title relative z-10" style={{ color: 'hsl(var(--auto-title-color))' }}>
                           {config.title}
                         </h2>
                       </div>
-                      <p className="text-sm sm:text-base text-auto-muted-foreground mt-4 sm:mt-2">
+                      <p className="text-sm sm:text-base text-auto-muted-foreground mt-4 sm:mt-2 relative z-10" style={{ color: 'hsl(var(--auto-muted-foreground))' }}>
                         {dessertsItems.length} {config.description}
                       </p>
                     </div>

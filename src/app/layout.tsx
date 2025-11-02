@@ -6,6 +6,9 @@ import { MenuDataProvider } from '@/contexts/MenuDataContext'
 import { SelectedCardProvider } from '@/contexts/SelectedCardContext'
 import { IOSNavbarScript } from '@/components/layout/IOSNavbarScript'
 import { IOSDebugConsole } from '@/components/debug/IOSDebugConsole'
+import { ConditionalHalloweenBackground } from '@/components/halloween/ConditionalHalloweenBackground'
+import { ConditionalUnicornStudioBackground } from '@/components/elegant/ConditionalUnicornStudioBackground'
+import { ConditionalAuroraBackground } from '@/components/radiant/ConditionalAuroraBackground'
 
 
 const vazirmatn = Vazirmatn({ 
@@ -77,6 +80,9 @@ export default function RootLayout({
         <ThemeProvider>
           <MenuDataProvider>
             <SelectedCardProvider>
+              <ConditionalHalloweenBackground />
+              <ConditionalUnicornStudioBackground />
+              <ConditionalAuroraBackground />
               {children}
             </SelectedCardProvider>
           </MenuDataProvider>

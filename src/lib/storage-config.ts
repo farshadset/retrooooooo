@@ -10,7 +10,7 @@ const isProduction = process.env.NODE_ENV === 'production'
 // Default configuration for development
 // اگر NEXT_PUBLIC_STORAGE_TYPE تنظیم شده باشد، استفاده می‌کند
 const developmentConfig: StorageConfig = {
-  type: (process.env.NEXT_PUBLIC_STORAGE_TYPE as 'browser' | 'server' | 'hybrid') || 'browser',
+  type: (process.env.NEXT_PUBLIC_STORAGE_TYPE as 'browser' | 'server' | 'hybrid') || 'hybrid',
   prefix: process.env.NEXT_PUBLIC_STORAGE_PREFIX || 'retro-cafe-dev',
   fallbackToBrowser: process.env.NEXT_PUBLIC_FALLBACK_TO_BROWSER !== 'false',
   serverEndpoint: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined
@@ -18,9 +18,9 @@ const developmentConfig: StorageConfig = {
 
 // Configuration for production (can be easily changed)
 const productionConfig: StorageConfig = {
-  type: 'browser', // Change to 'server' or 'hybrid' when deploying
+  type: 'hybrid', // Use hybrid to save in Supabase and sync in real-time
   prefix: 'retro-cafe-prod',
-  serverEndpoint: process.env.NEXT_PUBLIC_API_ENDPOINT || 'https://your-api-domain.com',
+  serverEndpoint: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_API_ENDPOINT || undefined,
   fallbackToBrowser: true
 }
 

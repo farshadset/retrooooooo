@@ -171,9 +171,9 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-md-background mobile-portrait">
+    <div className={`min-h-screen mobile-portrait ${(currentTheme.halloweenBackground || currentTheme.unicornStudioBackground || currentTheme.auroraBackground) ? '' : 'bg-md-background'}`}>
       {/* Header - Material Design 3 optimized */}
-      <header className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top`}>
+      <header className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.halloweenBackground || currentTheme.unicornStudioBackground || currentTheme.auroraBackground) ? 'relative z-10 halloween-header-transparent' : ''}`}>
         <div className="mobile-container py-md-lg">
           <div className="flex justify-between items-center relative">
             {/* Admin Login - Top Left */}
@@ -194,7 +194,15 @@ export default function HomePage() {
             {/* Main Title/Logo - Center - Material Design 3 Typography */}
             <div className="mobile-header-center">
               {currentTheme.header.type === 'text' && (
-                <h1 className="md-display-small mobile-headline" style={{ fontFamily: currentTheme.typography.headerTitleFontFamily }}>
+                <h1 
+                  className="md-display-small mobile-headline" 
+                  style={{ 
+                    fontFamily: currentTheme.halloweenBackground 
+                      ? "'Shlop', Montserrat, Arial, sans-serif"
+                      : currentTheme.typography.headerTitleFontFamily,
+                    fontFeatureSettings: '"liga" 1, "calt" 1'
+                  }}
+                >
                   {currentTheme.header.title}
                 </h1>
               )}
@@ -216,15 +224,34 @@ export default function HomePage() {
                       className="h-10 sm:h-16 md:h-20 w-auto"
                     />
                   </div>
-                  <h1 className="md-display-small mobile-headline text-sm sm:text-base" style={{ fontFamily: currentTheme.typography.headerTitleFontFamily }}>
+                  <h1 
+                    className="md-display-small mobile-headline text-sm sm:text-base" 
+                    style={{ 
+                      fontFamily: currentTheme.halloweenBackground 
+                        ? "'Shlop', Montserrat, Arial, sans-serif"
+                        : currentTheme.typography.headerTitleFontFamily
+                    }}
+                  >
                     {currentTheme.header.title}
                   </h1>
                 </div>
               )}
             </div>
             
-            {/* Spacer for balance - same width as left side */}
+            {/* Halloween Haunted House - Right Side (only for Halloween theme) */}
+            {currentTheme.halloweenBackground ? (
+              <div className="flex-shrink-0 flex items-center justify-end">
+                <div className="halloween-haunted-house">
+                  <img 
+                    src="/images/haunted-house.png" 
+                    alt="Haunted House" 
+                    className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 object-contain"
+                  />
+                </div>
+              </div>
+            ) : (
             <div className="flex-shrink-0 w-12 sm:w-16 md:w-24"></div>
+            )}
           </div>
         </div>
       </header>
@@ -254,8 +281,8 @@ export default function HomePage() {
 
 
       {/* Menu Content - Material Design 3 optimized for mobile */}
-      <main className="content-section mobile-scroll-container relative bg-md-background">
-        <div className="mobile-container relative z-10">
+      <main className={`content-section mobile-scroll-container relative z-10 ${(currentTheme.halloweenBackground || currentTheme.unicornStudioBackground || currentTheme.auroraBackground) ? '' : 'bg-md-background'}`}>
+        <div className={`mobile-container relative ${currentTheme.halloweenBackground ? 'z-10' : ''}`}>
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-col space-y-md-2xl">
               {groupedItems.map(({ category, items }) => (
@@ -334,7 +361,7 @@ export default function HomePage() {
       </main>
 
       {/* Footer - Material Design 3 optimized */}
-      <footer className="md-surface-container safe-area-bottom">
+      <footer className={`md-surface-container safe-area-bottom ${(currentTheme.halloweenBackground || currentTheme.unicornStudioBackground || currentTheme.auroraBackground) ? 'relative z-10' : ''}`}>
         <div className="mobile-container py-md-lg text-center">
           <p className="md-title-medium mobile-title text-md-on-surface mb-md-sm">کافه RETRO</p>
           <p className="md-body-medium mobile-body text-md-on-surface-variant">

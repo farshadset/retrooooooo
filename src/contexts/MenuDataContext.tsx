@@ -1,7 +1,8 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef, useCallback } from 'react'
 import { Category, MenuItem, NavbarStyle, DessertsSectionConfig, DessertsDiscountConfig, TemplateType } from '@/types/menu'
+import { supabase } from '@/lib/supabase-client'
 
 interface CategoryDiscount {
   isActive: boolean
@@ -92,146 +93,13 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   
   // Admin state
   const [isAdmin, setIsAdmin] = useState(false)
+  
+  // Auto-save timer ref
+  const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const isSavingRef = useRef(false)
 
-  // Load data from Supabase (if available) or localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      loadFromStorage()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Check for unsaved changes
-  useEffect(() => {
-    const hasChanges = JSON.stringify(currentData) !== JSON.stringify(originalData)
-    setHasUnsavedChanges(hasChanges)
-    
-    // Update pending changes
-    if (hasChanges) {
-      const changes: Partial<typeof originalData> = {}
-      Object.keys(currentData).forEach(key => {
-        const k = key as keyof typeof currentData
-        if (JSON.stringify(currentData[k]) !== JSON.stringify(originalData[k])) {
-          (changes as any)[k] = currentData[k]
-        }
-      })
-      setPendingChanges(changes)
-    } else {
-      setPendingChanges({})
-    }
-  }, [currentData, originalData])
-
-  // Note: Auto-save removed - changes are only saved when admin confirms them
-
-  // Update functions
-  const updateMenuItems = (items: MenuItem[]) => {
-    setCurrentData(prev => ({ ...prev, menuItems: items }))
-  }
-
-  const updateCategories = (categories: Category[]) => {
-    // Ensure desserts category is always first
-    const sortedCategories = [...categories].sort((a, b) => {
-      if (a.id === 'desserts') return -1
-      if (b.id === 'desserts') return 1
-      return 0
-    })
-    setCurrentData(prev => ({ ...prev, categories: sortedCategories }))
-  }
-
-  const updateNavbarStyle = (style: NavbarStyle) => {
-    setCurrentData(prev => ({ ...prev, navbarStyle: style }))
-  }
-
-  const updateTemplate = (template: TemplateType) => {
-    setCurrentData(prev => ({ ...prev, selectedTemplate: template }))
-  }
-
-  const updateDessertsConfig = (config: DessertsSectionConfig) => {
-    setCurrentData(prev => ({ ...prev, dessertsConfig: config }))
-  }
-
-  const updateDessertsDiscountConfig = (config: DessertsDiscountConfig) => {
-    setCurrentData(prev => ({ ...prev, dessertsDiscountConfig: config }))
-  }
-
-  const updateCategoryDiscounts = (discounts: Record<string, CategoryDiscount>) => {
-    setCurrentData(prev => ({ ...prev, categoryDiscounts: discounts }))
-  }
-
-  // Change confirmation functions
-  const confirmChanges = async () => {
-    setOriginalData(currentData)
-    setHasUnsavedChanges(false)
-    setPendingChanges({})
-    await saveToStorage()
-  }
-
-  const cancelChanges = () => {
-    setCurrentData(originalData)
-    setHasUnsavedChanges(false)
-    setPendingChanges({})
-  }
-
-  const resetToOriginal = () => {
-    setCurrentData(originalData)
-    setHasUnsavedChanges(false)
-    setPendingChanges({})
-  }
-
-  // Storage functions
-  const saveToStorage = async () => {
-    if (typeof window !== 'undefined') {
-      // Try to save to Supabase first (primary storage)
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-      if (supabaseUrl) {
-        try {
-          const { storageService } = await import('@/lib/storage-service')
-          
-          // Convert currentData to StorageData format
-          const storageData = {
-            menuItems: currentData.menuItems,
-            categories: currentData.categories,
-            navbarStyle: currentData.navbarStyle,
-            dessertsConfig: currentData.dessertsConfig,
-            dessertsDiscountConfig: currentData.dessertsDiscountConfig, // تخفیف کل بخش دسرها
-            categoryDiscounts: currentData.categoryDiscounts, // تخفیف‌های هر دسته‌بندی
-            selectedTemplate: currentData.selectedTemplate,
-            theme: {} // Theme is stored separately in theme_data
-          }
-          
-          console.log('💾 MenuDataContext: Calling storageService.saveData...')
-          const result = await storageService.saveData(storageData)
-          
-          if (result.success) {
-            console.log('✅ Menu data saved to Supabase successfully')
-            // Only sync to localStorage after successful Supabase save
-            // This ensures localStorage is always in sync with Supabase
-            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-            console.log('✅ localStorage synced with Supabase')
-            return
-          } else {
-            console.error('❌ Supabase save failed:', result.error)
-            // If Supabase save fails, still save to localStorage as backup
-            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
-            // Show user-friendly error
-            alert(`خطا در ذخیره در Supabase: ${result.error}\n\nتغییرات در localStorage ذخیره شد.`)
-          }
-        } catch (error) {
-          console.error('❌ Failed to save menu data to Supabase:', error)
-          // If Supabase save fails, still save to localStorage as backup
-          localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
-        }
-      } else {
-        // No Supabase configured - use localStorage only
-        localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-        console.log('✅ Menu data saved to localStorage (Supabase not configured)')
-      }
-    }
-  }
-
-  const loadFromStorage = async () => {
+  // Load data from Supabase (if available) or localStorage
+  const loadFromStorage = useCallback(async () => {
     if (typeof window !== 'undefined') {
       // First try Supabase (primary source of truth)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -308,6 +176,241 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
         }
       }
     }
+  }, [originalData])
+
+  // Load data from Supabase (if available) or localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      loadFromStorage()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Real-time sync: Subscribe to changes in Supabase
+  useEffect(() => {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    if (!supabaseUrl || typeof window === 'undefined') {
+      return
+    }
+
+    console.log('🔄 Setting up real-time subscription for menu data...')
+    
+    // Subscribe to changes in the settings table for menu_data
+    const channel = supabase
+      .channel('menu-data-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'settings',
+          filter: 'key=eq.menu_data'
+        },
+        (payload) => {
+          console.log('🔄 Real-time update received for menu_data:', payload)
+          // Only reload if this change wasn't made by us (to avoid infinite loops)
+          // We check if we're currently saving
+          if (!isSavingRef.current) {
+            console.log('📥 Reloading menu data due to external change...')
+            loadFromStorage()
+          } else {
+            console.log('⏭️ Skipping reload - change was made by us')
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('✅ Real-time subscription active for menu data')
+        } else if (status === 'CHANNEL_ERROR') {
+          console.error('❌ Real-time subscription error')
+        } else {
+          console.log(`🔄 Real-time subscription status: ${status}`)
+        }
+      })
+
+    // Cleanup subscription on unmount
+    return () => {
+      console.log('🔌 Cleaning up real-time subscription')
+      supabase.removeChannel(channel)
+    }
+  }, [loadFromStorage])
+
+  // Check for unsaved changes
+  useEffect(() => {
+    const hasChanges = JSON.stringify(currentData) !== JSON.stringify(originalData)
+    setHasUnsavedChanges(hasChanges)
+    
+    // Update pending changes
+    if (hasChanges) {
+      const changes: Partial<typeof originalData> = {}
+      Object.keys(currentData).forEach(key => {
+        const k = key as keyof typeof currentData
+        if (JSON.stringify(currentData[k]) !== JSON.stringify(originalData[k])) {
+          (changes as any)[k] = currentData[k]
+        }
+      })
+      setPendingChanges(changes)
+    } else {
+      setPendingChanges({})
+    }
+  }, [currentData, originalData])
+
+  // Storage functions (memoized with useCallback to avoid recreating on each render)
+  const saveToStorage = useCallback(async () => {
+    if (typeof window !== 'undefined') {
+      // Try to save to Supabase first (primary storage)
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          const { storageService } = await import('@/lib/storage-service')
+          
+          // Convert currentData to StorageData format
+          const storageData = {
+            menuItems: currentData.menuItems,
+            categories: currentData.categories,
+            navbarStyle: currentData.navbarStyle,
+            dessertsConfig: currentData.dessertsConfig,
+            dessertsDiscountConfig: currentData.dessertsDiscountConfig, // تخفیف کل بخش دسرها
+            categoryDiscounts: currentData.categoryDiscounts, // تخفیف‌های هر دسته‌بندی
+            selectedTemplate: currentData.selectedTemplate,
+            theme: {} // Theme is stored separately in theme_data
+          }
+          
+          console.log('💾 MenuDataContext: Calling storageService.saveData...')
+          console.log('📦 Saving data:', {
+            menuItemsCount: storageData.menuItems.length,
+            categoriesCount: storageData.categories.length,
+            navbarStyle: storageData.navbarStyle,
+            dessertsConfig: storageData.dessertsConfig,
+            selectedTemplate: storageData.selectedTemplate
+          })
+          
+          const result = await storageService.saveData(storageData)
+          
+          if (result.success) {
+            console.log('✅ Menu data saved to Supabase successfully')
+            // Only sync to localStorage after successful Supabase save
+            // This ensures localStorage is always in sync with Supabase
+            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+            console.log('✅ localStorage synced with Supabase')
+            return
+          } else {
+            console.error('❌ Supabase save failed:', result.error)
+            // If Supabase save fails, still save to localStorage as backup
+            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            // Don't show alert for auto-save failures to avoid interrupting user
+            throw new Error(result.error || 'Failed to save to Supabase')
+          }
+        } catch (error) {
+          console.error('❌ Failed to save menu data to Supabase:', error)
+          // If Supabase save fails, still save to localStorage as backup
+          localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+          throw error // Re-throw to let caller handle
+        }
+      } else {
+        // No Supabase configured - use localStorage only
+        localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+        console.log('✅ Menu data saved to localStorage (Supabase not configured)')
+      }
+    }
+  }, [currentData])
+
+  // Auto-save effect: automatically save changes to database after debounce period
+  useEffect(() => {
+    // Skip auto-save if there are no changes or if already saving
+    const hasChanges = JSON.stringify(currentData) !== JSON.stringify(originalData)
+    if (!hasChanges || isSavingRef.current) {
+      return
+    }
+
+    // Clear previous timer
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current)
+    }
+
+    // Set new timer for auto-save (2 seconds debounce)
+    autoSaveTimerRef.current = setTimeout(async () => {
+      if (!isSavingRef.current) {
+        isSavingRef.current = true
+        console.log('💾 Auto-saving menu data changes...')
+        try {
+          await saveToStorage()
+          // Update originalData after successful save
+          setOriginalData(currentData)
+          setHasUnsavedChanges(false)
+          setPendingChanges({})
+          console.log('✅ Menu data auto-saved successfully')
+        } catch (error) {
+          console.error('❌ Auto-save failed:', error)
+        } finally {
+          isSavingRef.current = false
+        }
+      }
+    }, 2000) // 2 seconds debounce
+
+    // Cleanup timer on unmount or when dependencies change
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current)
+      }
+    }
+  }, [currentData, originalData, saveToStorage])
+
+  // Update functions
+  const updateMenuItems = (items: MenuItem[]) => {
+    setCurrentData(prev => ({ ...prev, menuItems: items }))
+  }
+
+  const updateCategories = (categories: Category[]) => {
+    // Ensure desserts category is always first
+    const sortedCategories = [...categories].sort((a, b) => {
+      if (a.id === 'desserts') return -1
+      if (b.id === 'desserts') return 1
+      return 0
+    })
+    setCurrentData(prev => ({ ...prev, categories: sortedCategories }))
+  }
+
+  const updateNavbarStyle = (style: NavbarStyle) => {
+    setCurrentData(prev => ({ ...prev, navbarStyle: style }))
+  }
+
+  const updateTemplate = (template: TemplateType) => {
+    setCurrentData(prev => ({ ...prev, selectedTemplate: template }))
+  }
+
+  const updateDessertsConfig = (config: DessertsSectionConfig) => {
+    setCurrentData(prev => ({ ...prev, dessertsConfig: config }))
+  }
+
+  const updateDessertsDiscountConfig = (config: DessertsDiscountConfig) => {
+    setCurrentData(prev => ({ ...prev, dessertsDiscountConfig: config }))
+  }
+
+  const updateCategoryDiscounts = (discounts: Record<string, CategoryDiscount>) => {
+    setCurrentData(prev => ({ ...prev, categoryDiscounts: discounts }))
+  }
+
+  // Change confirmation functions
+  const confirmChanges = async () => {
+    setOriginalData(currentData)
+    setHasUnsavedChanges(false)
+    setPendingChanges({})
+    await saveToStorage()
+  }
+
+  const cancelChanges = () => {
+    setCurrentData(originalData)
+    setHasUnsavedChanges(false)
+    setPendingChanges({})
+  }
+
+  const resetToOriginal = () => {
+    setCurrentData(originalData)
+    setHasUnsavedChanges(false)
+    setPendingChanges({})
   }
 
   const value: MenuDataContextType = {

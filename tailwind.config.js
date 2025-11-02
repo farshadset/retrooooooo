@@ -185,8 +185,33 @@ module.exports = {
           "0%": { opacity: "0", transform: "scale(0.9)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
+        // Aurora animation for radiant theme
+        aurora: {
+          "from": {
+            backgroundPosition: "50% 50%, 50% 50%",
+          },
+          "to": {
+            backgroundPosition: "350% 50%, 350% 50%",
+          },
+        },
       },
     },
   },
-  plugins: [],
+  plugins: [addVariablesForColors],
+}
+
+// This plugin adds each Tailwind color as a global CSS variable, e.g. var(--gray-200).
+function addVariablesForColors({ addBase, theme }) {
+  const {
+    default: flattenColorPalette,
+  } = require("tailwindcss/lib/util/flattenColorPalette")
+  
+  let allColors = flattenColorPalette(theme("colors"));
+  let newVars = Object.fromEntries(
+    Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
+  );
+
+  addBase({
+    ":root": newVars,
+  });
 }
