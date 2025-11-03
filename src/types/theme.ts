@@ -52,6 +52,9 @@ export interface ThemeHeader {
   logoUrl?: string
   showBackground: boolean
   backgroundHeight: 'normal' | 'large'
+  titleColor?: string // رنگ متن سربرگ (HSL format)
+  customFontUrl?: string // URL فونت سفارشی برای سربرگ
+  customFontName?: string // نام فونت سفارشی
 }
 
 export interface ThemeLayout {
@@ -86,6 +89,15 @@ export interface ThemeEffects {
   backdropBlur: string
 }
 
+export interface DarkVeilConfig {
+  speed?: number
+  hueShift?: number
+  noiseIntensity?: number
+  scanlineFrequency?: number
+  scanlineIntensity?: number
+  warpAmount?: number
+}
+
 export interface ThemeConfig {
   colors: ThemeColors
   typography: ThemeTypography
@@ -93,8 +105,10 @@ export interface ThemeConfig {
   layout: ThemeLayout
   effects: ThemeEffects
   halloweenBackground?: boolean // فعال/غیرفعال کردن بک‌گراند هالووین
-  unicornStudioBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Unicorn Studio
   auroraBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Aurora (درخشان)
+  gradientBackground?: boolean // فعال/غیرفعال کردن بک‌گراند گرادیان پویا
+  darkVeilBackground?: boolean // فعال/غیرفعال کردن بک‌گراند DarkVeil (دودی)
+  darkVeilConfig?: DarkVeilConfig // تنظیمات بک‌گراند DarkVeil
 }
 
 export interface ThemePreset {
@@ -156,6 +170,7 @@ export const defaultTheme: ThemeConfig = {
     logoUrl: '/api/placeholder/200/80/cccccc/666666?text=RETRO',
     showBackground: true,
     backgroundHeight: 'normal',
+    titleColor: '0 0% 9%', // رنگ پیش‌فرض متن سربرگ (مشکی)
   },
   layout: {
     borderRadius: {
@@ -188,8 +203,9 @@ export const defaultTheme: ThemeConfig = {
     backdropBlur: '12px',
   },
   halloweenBackground: false, // بک‌گراند هالووین به صورت پیش‌فرض غیرفعال است
-  unicornStudioBackground: false, // بک‌گراند Unicorn Studio به صورت پیش‌فرض غیرفعال است
   auroraBackground: false, // بک‌گراند Aurora (درخشان) به صورت پیش‌فرض غیرفعال است
+  gradientBackground: false, // بک‌گراند گرادیان پویا به صورت پیش‌فرض غیرفعال است
+  darkVeilBackground: false, // بک‌گراند DarkVeil (دودی) به صورت پیش‌فرض غیرفعال است
 }
 
 // Theme presets
@@ -283,47 +299,77 @@ export const themePresets: ThemePreset[] = [
     },
   },
   {
-    id: 'elegant',
-    name: '✨ شیک (موج‌های شیک)',
-    config: {
-      ...defaultTheme,
-      colors: {
-        ...defaultTheme.colors,
-        background: '220 30% 15%', // Dark background for Unicorn Studio (متن سفید نیاز دارد)
-        foreground: '0 0% 95%', // Light text (سفید)
-        primary: '220 60% 50%', // Elegant blue
-        primaryForeground: '0 0% 98%',
-        accent: '280 50% 60%', // Soft purple accent
-        accentForeground: '0 0% 98%',
-        card: '220 25% 20%', // Dark card for contrast
-        cardForeground: '0 0% 95%', // Light text on cards
-        border: '220 20% 35%', // Darker border
-        muted: '220 15% 60%',
-        mutedForeground: '220 10% 75%', // Lighter muted foreground for dark background
-      },
-      unicornStudioBackground: true, // فعال کردن بک‌گراند Unicorn Studio
-    },
-  },
-  {
     id: 'radiant',
     name: '✨ درخشان (Aurora)',
     config: {
       ...defaultTheme,
       colors: {
         ...defaultTheme.colors,
-        background: '240 10% 4%', // Very dark blue-gray for aurora
+        background: '240 20% 8%', // Dark background like the image (almost black with blue-gray tint)
         foreground: '0 0% 98%', // White text
-        primary: '240 90% 60%', // Bright blue
+        primary: '240 90% 50%', // Bright blue (same as radiant-light)
         primaryForeground: '0 0% 98%',
-        accent: '270 80% 70%', // Purple-violet accent
+        accent: '270 80% 60%', // Purple-violet accent (same as radiant-light)
         accentForeground: '0 0% 98%',
-        card: '240 10% 8%', // Dark card
+        card: '240 15% 12%', // Dark card (slightly lighter than background)
         cardForeground: '0 0% 98%', // White text on cards
-        border: '240 20% 25%', // Border
-        muted: '240 10% 50%',
-        mutedForeground: '240 10% 80%',
+        border: '240 25% 20%', // Dark border with blue tint
+        muted: '240 15% 55%', // Muted with blue tint
+        mutedForeground: '240 10% 75%', // Lighter muted foreground
       },
       auroraBackground: true, // فعال کردن بک‌گراند Aurora
+    },
+  },
+  {
+    id: 'dynamic',
+    name: '🌈 پویا (گرادیان متحرک)',
+    config: {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: '270 60% 15%', // Dark purple-blue background (متن سفید نیاز دارد)
+        foreground: '0 0% 98%', // White text
+        primary: '270 80% 60%', // Purple
+        primaryForeground: '0 0% 98%',
+        accent: '240 90% 60%', // Bright blue accent
+        accentForeground: '0 0% 98%',
+        card: '270 50% 20%', // Dark card for contrast
+        cardForeground: '0 0% 98%', // White text on cards
+        border: '270 40% 30%', // Darker border
+        muted: '270 30% 55%',
+        mutedForeground: '270 20% 75%', // Lighter muted foreground for dark background
+      },
+      gradientBackground: true, // فعال کردن بک‌گراند گرادیان پویا
+    },
+  },
+  {
+    id: 'smoky',
+    name: '💨 دودی (DarkVeil)',
+    config: {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: '270 40% 8%', // Dark purple background for smoky theme
+        foreground: '0 0% 98%', // White text
+        primary: '270 80% 60%', // Purple
+        primaryForeground: '0 0% 98%',
+        accent: '350 70% 55%', // Pink-red accent matching hue shift
+        accentForeground: '0 0% 98%',
+        card: '270 35% 12%', // Dark card for contrast
+        cardForeground: '0 0% 98%', // White text on cards
+        border: '270 30% 20%', // Darker border
+        muted: '270 20% 55%',
+        mutedForeground: '270 15% 75%', // Lighter muted foreground for dark background
+      },
+      darkVeilBackground: true, // فعال کردن بک‌گراند DarkVeil
+      darkVeilConfig: {
+        speed: 1,
+        hueShift: 350,
+        noiseIntensity: 0,
+        scanlineFrequency: 0.5,
+        scanlineIntensity: 0,
+        warpAmount: 4.6,
+      },
     },
   },
 ]

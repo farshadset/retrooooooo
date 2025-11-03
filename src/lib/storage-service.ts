@@ -171,6 +171,12 @@ class StorageService {
         },
       })
 
+      // Check if response is JSON before parsing
+      const contentType = response.headers.get('content-type')
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Invalid response format from server')
+      }
+
       const result = await response.json()
 
       if (!response.ok || !result.success) {
@@ -204,7 +210,12 @@ class StorageService {
         timestamp: result.timestamp || new Date().toISOString()
       }
     } catch (error: any) {
-      console.error('❌ Server load error:', error)
+      // Only log network errors once, reduce console noise
+      if (error?.message?.includes('fetch') || error?.message?.includes('Network')) {
+        console.warn('⚠️ Network error loading from server - using cached data')
+      } else {
+        console.error('❌ Server load error:', error?.message || error)
+      }
       return {
         success: false,
         error: `Failed to load from server: ${error?.message || error}`,

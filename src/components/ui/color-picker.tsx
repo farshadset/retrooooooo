@@ -44,6 +44,70 @@ function hsvToHsl(h: number, s: number, v: number): { h: number; s: number; l: n
   return { h, s: sl * 100, l: l * 100 }
 }
 
+// Convert HSL to HEX
+function hslToHex(h: number, s: number, l: number): string {
+  l /= 100
+  const a = (s * Math.min(l, 1 - l)) / 100
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+    return Math.round(255 * color)
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+}
+
+// Convert HEX to HSL
+function hexToHsl(hex: string): { h: number; s: number; l: number } | null {
+  // Remove # if present
+  hex = hex.replace('#', '')
+  
+  // Handle 3-digit hex
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((char) => char + char)
+      .join('')
+  }
+  
+  // Validate hex length
+  if (hex.length !== 6) return null
+  
+  const r = parseInt(hex.substr(0, 2), 16) / 255
+  const g = parseInt(hex.substr(2, 2), 16) / 255
+  const b = parseInt(hex.substr(4, 2), 16) / 255
+  
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  let h = 0
+  let s = 0
+  const l = (max + min) / 2
+  
+  if (max !== min) {
+    const d = max - min
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+        break
+      case g:
+        h = ((b - r) / d + 2) / 6
+        break
+      case b:
+        h = ((r - g) / d + 4) / 6
+        break
+    }
+  }
+  
+  return {
+    h: Math.round(h * 360),
+    s: Math.round(s * 100),
+    l: Math.round(l * 100),
+  }
+}
+
 // High-performance color picker with 120fps smooth updates
 export function PopupColorPicker({ label, value, onChange }: PopupColorPickerProps) {
   const { h, s, l } = useMemo(() => parseHsl(value), [value])
@@ -586,27 +650,101 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
     )
   }
 
+  // Convert HSL to HEX for display
+  const hexValue = useMemo(() => hslToHex(h, s, l), [h, s, l])
+  const [hexInput, setHexInput] = useState(hexValue)
+  const [isHexFocused, setIsHexFocused] = useState(false)
+
+  // Update hex input when value changes externally
+  useEffect(() => {
+    setHexInput(hexValue)
+  }, [hexValue])
+
+  // Handle HEX input change
+  const handleHexChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const newHex = e.target.value.trim().toUpperCase()
+    setHexInput(newHex)
+    
+    // Validate and convert hex to HSL (allow typing without #)
+    const hexWithoutHash = newHex.replace(/^#/, '')
+    if (hexWithoutHash.match(/^[0-9A-Fa-f]{6}$/) || hexWithoutHash.match(/^[0-9A-Fa-f]{3}$/)) {
+      const hexWithHash = newHex.startsWith('#') ? newHex : `#${newHex}`
+      const hsl = hexToHsl(hexWithHash)
+      if (hsl) {
+        const newHslValue = `${hsl.h} ${hsl.s}% ${hsl.l}%`
+        startTransition(() => {
+          onChange(newHslValue)
+        })
+      }
+    }
+  }, [onChange])
+
+  // Handle HEX input blur - validate and reset if invalid
+  const handleHexBlur = useCallback(() => {
+    const hexWithoutHash = hexInput.replace(/^#/, '')
+    if (!hexWithoutHash.match(/^[0-9A-Fa-f]{6}$/) && !hexWithoutHash.match(/^[0-9A-Fa-f]{3}$/)) {
+      // Reset to current valid hex value
+      setHexInput(hexValue)
+    } else {
+      // Ensure it has # prefix
+      const normalizedHex = hexInput.startsWith('#') ? hexInput : `#${hexInput}`
+      setHexInput(normalizedHex.toUpperCase())
+    }
+  }, [hexInput, hexValue])
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium">{label}</label>
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-label={`${label} picker`}
-          onClick={() => {
-            // Close any other open picker
-            if (activePickerId && activePickerId !== pickerId) {
-              const closeHandler = pickerInstances.get(activePickerId)
-              if (closeHandler) closeHandler()
-            }
-            // Set this as the active picker
-            activePickerId = pickerId
-            setIsOpen(true)
-          }}
-          className="w-7 h-7 rounded-md border border-border shadow-inner focus:outline-none focus:ring-2 focus:ring-offset-2"
-          style={{ backgroundColor: `hsl(${value})` }}
-        />
+        <div className="flex items-center gap-2">
+          {/* Hex color code input */}
+          <input
+            type="text"
+            value={hexInput}
+            onChange={handleHexChange}
+            placeholder="#B3B3B3"
+            className="input-hex-color"
+            style={{ 
+              direction: 'ltr', 
+              textAlign: 'left',
+              border: 'none',
+              outline: 'none',
+              borderRadius: '15px',
+              padding: '1em',
+              backgroundColor: isHexFocused ? 'white' : '#ccc',
+              boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)',
+              transition: 'background-color 300ms ease-in-out',
+              fontSize: '14px',
+              color: '#333',
+              width: '100px',
+              minWidth: '100px',
+            }}
+            onFocus={() => {
+              setIsHexFocused(true)
+            }}
+            onBlur={() => {
+              setIsHexFocused(false)
+              handleHexBlur()
+            }}
+          />
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label={`${label} picker`}
+            onClick={() => {
+              // Close any other open picker
+              if (activePickerId && activePickerId !== pickerId) {
+                const closeHandler = pickerInstances.get(activePickerId)
+                if (closeHandler) closeHandler()
+              }
+              // Set this as the active picker
+              activePickerId = pickerId
+              setIsOpen(true)
+            }}
+            className="w-7 h-7 rounded-md border border-border shadow-inner focus:outline-none focus:ring-2 focus:ring-offset-2"
+            style={{ backgroundColor: `hsl(${value})` }}
+          />
+        </div>
       </div>
 
       <ColorPickerPopup />

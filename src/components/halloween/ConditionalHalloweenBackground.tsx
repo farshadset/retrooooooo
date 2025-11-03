@@ -13,15 +13,11 @@ export function ConditionalHalloweenBackground() {
     const isActive = currentTheme.halloweenBackground === true;
     setShowBackground(isActive);
     
-    // Debug: برای بررسی مقدار
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🎃 Halloween Background Check:', {
-        halloweenBackground: currentTheme.halloweenBackground,
-        isActive,
-        fullTheme: currentTheme
-      });
+    // Debug: فقط در صورت تغییر state
+    if (process.env.NODE_ENV === 'development' && isActive) {
+      console.log('🎃 Halloween Background: Active');
     }
-  }, [currentTheme]);
+  }, [currentTheme.halloweenBackground]);
   
   // فقط اگر halloweenBackground فعال باشد، بک‌گراند را نمایش بده
   if (!showBackground) {

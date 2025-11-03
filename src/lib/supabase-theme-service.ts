@@ -66,6 +66,12 @@ export class SupabaseThemeService {
         },
       })
 
+      // Check if response is JSON before parsing
+      const contentType = response.headers.get('content-type')
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Invalid response format from server')
+      }
+
       const result = await response.json()
 
       if (!response.ok || !result.success) {
@@ -86,7 +92,12 @@ export class SupabaseThemeService {
         theme: result.theme as ThemeConfig
       }
     } catch (error: any) {
-      console.error('❌ Supabase theme load error:', error)
+      // Only log network errors once, reduce console noise
+      if (error?.message?.includes('fetch') || error?.message?.includes('Network')) {
+        console.warn('⚠️ Network error loading theme - using cached theme')
+      } else {
+        console.error('❌ Supabase theme load error:', error?.message || error)
+      }
       return {
         success: false,
         error: `Supabase theme load failed: ${error?.message || error}`

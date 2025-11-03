@@ -139,6 +139,16 @@ module.exports = {
         "fade-in": "fadeIn 0.5s ease-in-out",
         "slide-up": "slideUp 0.6s ease-out",
         "scale-in": "scaleIn 0.3s ease-out",
+        
+        // Aurora background animation
+        "aurora": "aurora 60s linear infinite",
+        
+        // Gradient animation for dynamic theme - random independent movements
+        "first": "first 18s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+        "second": "second 22s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+        "third": "third 20s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+        "fourth": "fourth 16s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+        "fifth": "fifth 24s cubic-bezier(0.4, 0, 0.2, 1) infinite",
       },
       keyframes: {
         // Material Design 3 Motion Keyframes
@@ -187,11 +197,115 @@ module.exports = {
         },
         // Aurora animation for radiant theme
         aurora: {
-          "from": {
+          "0%": {
             backgroundPosition: "50% 50%, 50% 50%",
           },
-          "to": {
-            backgroundPosition: "350% 50%, 350% 50%",
+          "50%": {
+            backgroundPosition: "250% 50%, 350% 50%",
+          },
+          "100%": {
+            backgroundPosition: "350% 50%, 200% 50%",
+          },
+        },
+        // Gradient animations for dynamic theme - random independent movements
+        first: {
+          "0%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+          "20%": {
+            transform: "translate(480px, -380px) scale(1.3)",
+          },
+          "40%": {
+            transform: "translate(-420px, 460px) scale(0.7)",
+          },
+          "60%": {
+            transform: "translate(520px, 320px) scale(1.1)",
+          },
+          "80%": {
+            transform: "translate(-280px, -440px) scale(0.9)",
+          },
+          "100%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+        },
+        second: {
+          "0%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+          "18%": {
+            transform: "translate(-580px, 420px) scale(1.2)",
+          },
+          "35%": {
+            transform: "translate(450px, -500px) scale(0.8)",
+          },
+          "55%": {
+            transform: "translate(380px, 480px) scale(1.15)",
+          },
+          "75%": {
+            transform: "translate(-350px, -360px) scale(0.85)",
+          },
+          "100%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+        },
+        third: {
+          "0%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+          "22%": {
+            transform: "translate(550px, 520px) scale(1.25)",
+          },
+          "42%": {
+            transform: "translate(-480px, -500px) scale(0.75)",
+          },
+          "62%": {
+            transform: "translate(-360px, 440px) scale(1.1)",
+          },
+          "82%": {
+            transform: "translate(420px, -380px) scale(0.9)",
+          },
+          "100%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+        },
+        fourth: {
+          "0%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+          "15%": {
+            transform: "translate(-450px, -520px) scale(1.2)",
+          },
+          "38%": {
+            transform: "translate(500px, 440px) scale(0.8)",
+          },
+          "58%": {
+            transform: "translate(-320px, 360px) scale(1.1)",
+          },
+          "78%": {
+            transform: "translate(380px, -420px) scale(0.85)",
+          },
+          "100%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+        },
+        fifth: {
+          "0%": {
+            transform: "translate(0px, 0px) scale(1)",
+          },
+          "25%": {
+            transform: "translate(600px, -580px) scale(1.3)",
+          },
+          "45%": {
+            transform: "translate(-520px, 560px) scale(0.7)",
+          },
+          "65%": {
+            transform: "translate(440px, 480px) scale(1.2)",
+          },
+          "85%": {
+            transform: "translate(-400px, -460px) scale(0.8)",
+          },
+          "100%": {
+            transform: "translate(0px, 0px) scale(1)",
           },
         },
       },

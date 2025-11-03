@@ -31,6 +31,7 @@ import { ItemManagement } from './item-management'
 
 import { UploadButton } from '@/components/ui/upload-button'
 import { uploadImage } from '@/lib/image-upload'
+import { uploadFont } from '@/lib/font-upload'
 import { StyledInput } from '@/components/ui/styled-input'
 import { PopupColorPicker } from '@/components/ui/color-picker'
 import { formatNumberWithCommas, parseCommaFormattedNumber } from '@/lib/utils'
@@ -1238,6 +1239,134 @@ export function ThemeEditor({
                         placeholder="متن سربرگ را وارد کنید"
 
                       />
+
+                    </div>
+
+
+
+                    {/* Header Title Color */}
+
+                    <div>
+
+                      <PopupColorPicker
+
+                        label="رنگ متن سربرگ"
+
+                        value={currentTheme.header.titleColor || currentTheme.colors.foreground}
+
+                        onChange={(value) => updateHeader({ titleColor: value })}
+
+                      />
+
+                    </div>
+
+
+
+                    {/* Header Custom Font Upload */}
+
+                    <div>
+
+                      <div className="space-y-2">
+
+                        <UploadButton
+
+                          accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
+
+                          onChange={async (file) => {
+
+                            if (file) {
+
+                              // Upload font to Supabase Storage
+
+                              const result = await uploadFont(file)
+
+                              
+
+                              if (result.success && result.url) {
+
+                                // Extract font name from filename
+
+                                const fontName = file.name.substring(0, file.name.lastIndexOf('.')) || 'CustomFont'
+
+                                updateHeader({ 
+
+                                  customFontUrl: result.url,
+
+                                  customFontName: fontName
+
+                                })
+
+                              } else {
+
+                                alert(result.error || 'خطا در آپلود فونت')
+
+                              }
+
+                            }
+
+                          }}
+
+                          className="flex justify-start"
+
+                        >
+
+                          آپلود فونت سربرگ
+
+                        </UploadButton>
+
+
+
+                        {currentTheme.header.customFontUrl && (
+
+                          <div className="flex items-center gap-2">
+
+                            <span className="text-xs">
+
+                              فونت فعلی: {currentTheme.header.customFontName || 'فونت سفارشی'}
+
+                            </span>
+
+                            <Button
+
+                              variant="destructive"
+
+                              size="sm"
+
+                              onClick={() => updateHeader({ customFontUrl: undefined, customFontName: undefined })}
+
+                            >
+
+                              حذف فونت
+
+                            </Button>
+
+                          </div>
+
+                        )}
+
+
+
+                        <div 
+
+                          className="text-xs space-y-1"
+
+                          style={{ 
+
+                            color: getDynamicTextColor(currentTheme.colors.background)
+
+                          }}
+
+                        >
+
+                          <p>• فرمت‌های مجاز: TTF, OTF, WOFF, WOFF2</p>
+
+                          <p>• حداکثر حجم: 5 مگابایت</p>
+
+                          <p>• فونت‌های WOFF2 توصیه می‌شود (بهترین فشرده‌سازی)</p>
+
+                        </div>
+
+                      </div>
 
                     </div>
 

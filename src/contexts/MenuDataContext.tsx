@@ -186,7 +186,13 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Real-time sync: Subscribe to changes in Supabase
+  // Store loadFromStorage in ref to avoid recreating subscription
+  const loadFromStorageRef = useRef(loadFromStorage)
+  useEffect(() => {
+    loadFromStorageRef.current = loadFromStorage
+  }, [loadFromStorage])
+
+  // Real-time sync: Subscribe to changes in Supabase (only once on mount)
   useEffect(() => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     if (!supabaseUrl || typeof window === 'undefined') {
@@ -195,8 +201,12 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
     console.log('🔄 Setting up real-time subscription for menu data...')
     
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let errorLogged = false // Track if we've already logged an error
+    let subscriptionStatus: string | null = null
+    
     // Subscribe to changes in the settings table for menu_data
-    const channel = supabase
+    channel = supabase
       .channel('menu-data-changes')
       .on(
         'postgres_changes',
@@ -212,28 +222,44 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
           // We check if we're currently saving
           if (!isSavingRef.current) {
             console.log('📥 Reloading menu data due to external change...')
-            loadFromStorage()
+            loadFromStorageRef.current()
           } else {
             console.log('⏭️ Skipping reload - change was made by us')
           }
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('✅ Real-time subscription active for menu data')
-        } else if (status === 'CHANNEL_ERROR') {
-          console.error('❌ Real-time subscription error')
-        } else {
-          console.log(`🔄 Real-time subscription status: ${status}`)
+        // Only log status changes, not repeated errors
+        if (status !== subscriptionStatus) {
+          subscriptionStatus = status
+          
+          if (status === 'SUBSCRIBED') {
+            console.log('✅ Real-time subscription active for menu data')
+            errorLogged = false // Reset error flag on successful subscription
+          } else if (status === 'CHANNEL_ERROR') {
+            if (!errorLogged) {
+              console.warn('⚠️ Real-time subscription error - WebSocket connection failed (this is normal if offline or Supabase is unreachable)')
+              errorLogged = true
+            }
+          } else if (status === 'TIMED_OUT') {
+            if (!errorLogged) {
+              console.warn('⚠️ Real-time subscription timed out - will retry automatically')
+              errorLogged = true
+            }
+          }
+          // Don't log CLOSED status during normal operation
         }
       })
 
     // Cleanup subscription on unmount
     return () => {
       console.log('🔌 Cleaning up real-time subscription')
-      supabase.removeChannel(channel)
+      if (channel) {
+        supabase.removeChannel(channel)
+      }
     }
-  }, [loadFromStorage])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Empty dependency array - only setup once on mount
 
   // Check for unsaved changes
   useEffect(() => {

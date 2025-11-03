@@ -77,119 +77,174 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   // Apply theme to CSS variables whenever theme changes
   useEffect(() => {
-    if (typeof document !== 'undefined') {
+    if (typeof document !== 'undefined' && document.documentElement) {
       const root = document.documentElement
+      
+      if (!root || !root.style) {
+        return
+      }
       
       // Apply color variables
       Object.entries(currentTheme.colors).forEach(([key, value]) => {
         const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-        root.style.setProperty(`--${cssVar}`, value)
+        try {
+          root.style.setProperty(`--${cssVar}`, value)
+        } catch (e) {
+          // Ignore style errors
+        }
       })
 
       // Apply theme colors to Material Design CSS variables
-      root.style.setProperty('--md-background', currentTheme.colors.background)
-      root.style.setProperty('--md-primary', currentTheme.colors.primary)
-      root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground)
-      root.style.setProperty('--md-secondary', currentTheme.colors.accent)
-      root.style.setProperty('--md-on-secondary', currentTheme.colors.accentForeground)
-      root.style.setProperty('--md-surface', currentTheme.colors.card)
-      root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground)
-      root.style.setProperty('--md-outline', currentTheme.colors.border)
+      try {
+        root.style.setProperty('--md-background', currentTheme.colors.background)
+        root.style.setProperty('--md-primary', currentTheme.colors.primary)
+        root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground)
+        root.style.setProperty('--md-secondary', currentTheme.colors.accent)
+        root.style.setProperty('--md-on-secondary', currentTheme.colors.accentForeground)
+        root.style.setProperty('--md-surface', currentTheme.colors.card)
+        root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground)
+        root.style.setProperty('--md-outline', currentTheme.colors.border)
+      } catch (e) {
+        // Ignore style errors
+      }
 
       // Derive auto-foreground based on background lightness for high contrast titles/texts
-      // Also check if unicornStudioBackground is active (dark background)
       try {
         const bgParts = currentTheme.colors.background.split(' ')
         const lightnessRaw = bgParts[2] || '50%'
         const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
         
-        // If unicornStudioBackground is active, treat it as dark background (force white text)
-        const isDarkBackground = currentTheme.unicornStudioBackground || lightnessValue < 50
+        // Determine if background is dark
+        const isDarkBackground = lightnessValue < 50
         
         const autoForeground = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
-        root.style.setProperty('--auto-foreground', autoForeground)
+        try {
+          root.style.setProperty('--auto-foreground', autoForeground)
 
-        // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
-        const autoMutedForeground = isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground
-        root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
+          // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
+          const autoMutedForeground = isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground
+          root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
 
-        // Auto title color: pure white when dark background, dark when light background
-        const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
-        root.style.setProperty('--auto-title-color', autoTitleColor)
+          // Auto title color: pure white when dark background, dark when light background
+          const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          root.style.setProperty('--auto-title-color', autoTitleColor)
 
-        // Auto description color: dimmed white when dark background, muted when light background
-        const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground
-        root.style.setProperty('--auto-description-color', autoDescriptionColor)
+          // Auto description color: dimmed white when dark background, muted when light background
+          const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground
+          root.style.setProperty('--auto-description-color', autoDescriptionColor)
 
-        // Auto text color: white when dark background, dark when light background
-        const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
-        root.style.setProperty('--auto-text-color', autoTextColor)
+          // Auto text color: white when dark background, dark when light background
+          const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          root.style.setProperty('--auto-text-color', autoTextColor)
 
-        // Auto price color: white when dark background, dark when light background
-        const autoPriceColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
-        root.style.setProperty('--auto-price-color', autoPriceColor)
+          // Auto price color: white when dark background, dark when light background
+          const autoPriceColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          root.style.setProperty('--auto-price-color', autoPriceColor)
 
-        // Also update standard foreground colors when background is dark
-        if (isDarkBackground) {
-          root.style.setProperty('--foreground', '0 0% 100%')
-          root.style.setProperty('--muted-foreground', '0 0% 95%')
-          root.style.setProperty('--card-foreground', '0 0% 100%')
-        } else {
-          // Reset to theme colors for light backgrounds
+          // Also update standard foreground colors when background is dark
+          if (isDarkBackground) {
+            root.style.setProperty('--foreground', '0 0% 100%')
+            root.style.setProperty('--muted-foreground', '0 0% 95%')
+            root.style.setProperty('--card-foreground', '0 0% 100%')
+          } else {
+            // Reset to theme colors for light backgrounds
+            root.style.setProperty('--foreground', currentTheme.colors.foreground)
+            root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
+            root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
+          }
+        } catch (e) {
+          // Ignore style errors
+        }
+      } catch {
+        try {
+          root.style.setProperty('--auto-foreground', '0 0% 9%')
+          root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
+          root.style.setProperty('--auto-title-color', '0 0% 9%')
+          root.style.setProperty('--auto-description-color', '0 0% 40%')
+          root.style.setProperty('--auto-text-color', '0 0% 9%')
+          root.style.setProperty('--auto-price-color', '0 0% 9%')
           root.style.setProperty('--foreground', currentTheme.colors.foreground)
           root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
           root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
+        } catch (e) {
+          // Ignore fallback style errors
         }
-      } catch {
-        root.style.setProperty('--auto-foreground', '0 0% 9%')
-        root.style.setProperty('--auto-muted-foreground', '0 0% 40%')
-        root.style.setProperty('--auto-title-color', '0 0% 9%')
-        root.style.setProperty('--auto-description-color', '0 0% 40%')
-        root.style.setProperty('--auto-text-color', '0 0% 9%')
-        root.style.setProperty('--auto-price-color', '0 0% 9%')
-        root.style.setProperty('--foreground', currentTheme.colors.foreground)
-        root.style.setProperty('--muted-foreground', currentTheme.colors.mutedForeground)
-        root.style.setProperty('--card-foreground', currentTheme.colors.cardForeground)
       }
 
       // Apply typography variables
-      root.style.setProperty('--font-family', currentTheme.typography.fontFamily)
-      root.style.setProperty('--font-headline', currentTheme.typography.headlineFontFamily)
-      
-      Object.entries(currentTheme.typography.fontSize).forEach(([key, value]) => {
-        root.style.setProperty(`--font-size-${key}`, value)
-      })
+      try {
+        root.style.setProperty('--font-family', currentTheme.typography.fontFamily)
+        root.style.setProperty('--font-headline', currentTheme.typography.headlineFontFamily)
+        
+        Object.entries(currentTheme.typography.fontSize).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--font-size-${key}`, value)
+          } catch (e) {
+            // Ignore individual font size errors
+          }
+        })
 
-      Object.entries(currentTheme.typography.fontWeight).forEach(([key, value]) => {
-        root.style.setProperty(`--font-weight-${key}`, value)
-      })
+        Object.entries(currentTheme.typography.fontWeight).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--font-weight-${key}`, value)
+          } catch (e) {
+            // Ignore individual font weight errors
+          }
+        })
 
-      Object.entries(currentTheme.typography.lineHeight).forEach(([key, value]) => {
-        root.style.setProperty(`--line-height-${key}`, value)
-      })
+        Object.entries(currentTheme.typography.lineHeight).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--line-height-${key}`, value)
+          } catch (e) {
+            // Ignore individual line height errors
+          }
+        })
 
-      // Apply layout variables
-      Object.entries(currentTheme.layout.borderRadius).forEach(([key, value]) => {
-        root.style.setProperty(`--border-radius-${key}`, value)
-      })
+        // Apply layout variables
+        Object.entries(currentTheme.layout.borderRadius).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--border-radius-${key}`, value)
+          } catch (e) {
+            // Ignore individual border radius errors
+          }
+        })
 
-      Object.entries(currentTheme.layout.shadow).forEach(([key, value]) => {
-        root.style.setProperty(`--shadow-${key}`, value)
-      })
+        Object.entries(currentTheme.layout.shadow).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--shadow-${key}`, value)
+          } catch (e) {
+            // Ignore individual shadow errors
+          }
+        })
 
-      Object.entries(currentTheme.layout.opacity).forEach(([key, value]) => {
-        root.style.setProperty(`--opacity-${key}`, value)
-      })
+        Object.entries(currentTheme.layout.opacity).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--opacity-${key}`, value)
+          } catch (e) {
+            // Ignore individual opacity errors
+          }
+        })
 
-      Object.entries(currentTheme.layout.spacing).forEach(([key, value]) => {
-        root.style.setProperty(`--spacing-${key}`, value)
-      })
+        Object.entries(currentTheme.layout.spacing).forEach(([key, value]) => {
+          try {
+            root.style.setProperty(`--spacing-${key}`, value)
+          } catch (e) {
+            // Ignore individual spacing errors
+          }
+        })
 
-      // Apply effects variables
-      Object.entries(currentTheme.effects).forEach(([key, value]) => {
-        const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-        root.style.setProperty(`--${cssVar}`, value)
-      })
+        // Apply effects variables
+        Object.entries(currentTheme.effects).forEach(([key, value]) => {
+          try {
+            const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
+            root.style.setProperty(`--${cssVar}`, value)
+          } catch (e) {
+            // Ignore individual effects errors
+          }
+        })
+      } catch (e) {
+        // Ignore typography/layout/effects errors
+      }
     }
   }, [currentTheme])
 
@@ -206,17 +261,17 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const applyPreset = (presetId: string) => {
     const preset = themePresets.find(p => p.id === presetId)
     if (preset) {
-      // اطمینان از اینکه تمام فیلدها شامل halloweenBackground، unicornStudioBackground و auroraBackground کپی می‌شوند
+      // اطمینان از اینکه تمام فیلدها شامل halloweenBackground، auroraBackground و gradientBackground کپی می‌شوند
       const newTheme = {
         ...preset.config,
         halloweenBackground: preset.config.halloweenBackground ?? false,
-        unicornStudioBackground: preset.config.unicornStudioBackground ?? false,
-        auroraBackground: preset.config.auroraBackground ?? false
+        auroraBackground: preset.config.auroraBackground ?? false,
+        gradientBackground: preset.config.gradientBackground ?? false
       }
       console.log('🎨 Applying preset:', presetId, {
         halloweenBackground: newTheme.halloweenBackground,
-        unicornStudioBackground: newTheme.unicornStudioBackground,
-        auroraBackground: newTheme.auroraBackground
+        auroraBackground: newTheme.auroraBackground,
+        gradientBackground: newTheme.gradientBackground
       })
       setCurrentTheme(newTheme)
     }
