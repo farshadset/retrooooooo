@@ -44,7 +44,7 @@ export function ConditionalGradientBackground() {
   useEffect(() => {
     const isActive = currentTheme.gradientBackground === true
     setShowBackground(isActive)
-
+    
     if (currentTheme.gradientConfig) {
       const newConfig = {
         gradientBackgroundStart: currentTheme.gradientConfig.gradientBackgroundStart ?? "rgb(220, 194, 132)",
@@ -64,9 +64,9 @@ export function ConditionalGradientBackground() {
       }
       setConfig(newConfig)
 
-      if (process.env.NODE_ENV === 'development' && isActive) {
+    if (process.env.NODE_ENV === 'development' && isActive) {
         console.log('🌈 Gradient Background: Active', newConfig)
-      }
+    }
     } else if (isActive) {
       // Reset to default values if no config is provided
       setConfig({

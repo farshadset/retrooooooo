@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Vazirmatn } from 'next/font/google'
 import './globals.css'
+import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { MenuDataProvider } from '@/contexts/MenuDataContext'
 import { SelectedCardProvider } from '@/contexts/SelectedCardContext'
@@ -10,7 +11,8 @@ import { ConditionalAuroraBackground } from '@/components/radiant/ConditionalAur
 import { ConditionalGradientBackground } from '@/components/dynamic/ConditionalGradientBackground'
 import { ConditionalSpectrumBackground } from '@/components/spectrum/ConditionalSpectrumBackground'
 import { ConditionalBackgroundImage } from '@/components/default/ConditionalBackgroundImage'
-import { Analytics } from '@vercel/analytics/react'
+import { ThemeInitializer } from '@/components/theme/ThemeInitializer'
+import { getServerTheme } from '@/lib/get-server-theme'
 
 
 const vazirmatn = Vazirmatn({ 
@@ -60,11 +62,14 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  // Load theme from Supabase in server-side to prevent flash
+  const serverTheme = await getServerTheme()
+  
   return (
     <html lang="fa" dir="rtl">
       <head>
@@ -77,6 +82,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className={`${vazirmatn.variable} font-body antialiased`}>
+        <ThemeInitializer serverTheme={serverTheme} />
         <IOSNavbarScript />
         <IOSDebugConsole />
         <ThemeProvider>

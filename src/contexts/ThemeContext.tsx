@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react'
 import { ThemeConfig, defaultTheme, ThemePreset, themePresets } from '@/types/theme'
 
 interface ThemeContextType {
@@ -20,52 +20,81 @@ interface ThemeProviderProps {
   children: ReactNode
 }
 
-export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(defaultTheme)
-  const [savedTheme, setSavedTheme] = useState<ThemeConfig>(defaultTheme)
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+// Helper function to get initial theme from localStorage (synchronously)
+// This runs on client-side only, so we can safely access localStorage
+function getInitialTheme(): ThemeConfig {
+  if (typeof window === 'undefined') {
+    return defaultTheme
+  }
+  
+  try {
+    const saved = localStorage.getItem('retro-theme')
+    if (saved) {
+      const parsedTheme = JSON.parse(saved)
+      // Validate that parsed theme has required structure
+      if (parsedTheme && parsedTheme.colors) {
+        return parsedTheme
+      }
+    }
+  } catch (error) {
+    console.error('Failed to parse saved theme on init:', error)
+  }
+  
+  return defaultTheme
+}
 
-  // Load saved theme from Supabase (if available) or localStorage on mount
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  // Initialize state with localStorage value (synchronously) to prevent flash
+  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(getInitialTheme)
+  const [savedTheme, setSavedTheme] = useState<ThemeConfig>(getInitialTheme)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  
+  // Use ref to track current theme for comparison in async sync
+  const currentThemeRef = useRef<ThemeConfig>(currentTheme)
+  
+  // Update ref whenever theme changes
+  useEffect(() => {
+    currentThemeRef.current = currentTheme
+  }, [currentTheme])
+
+  // Sync theme from Supabase in background (theme already loaded from localStorage in useState init)
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const loadTheme = async () => {
-        // First try Supabase
+      // Sync from Supabase in background (async, updates if different)
+      const syncFromSupabase = async () => {
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-        if (supabaseUrl) {
-          try {
-            const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
-            const result = await supabaseThemeService.loadTheme()
+        if (!supabaseUrl) return
+        
+        try {
+          const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
+          const result = await supabaseThemeService.loadTheme()
+          
+          if (result.success && result.theme) {
+            // Only update if theme is different from current (use ref for latest value)
+            const currentThemeStr = JSON.stringify(currentThemeRef.current)
+            const newThemeStr = JSON.stringify(result.theme)
             
-            if (result.success && result.theme) {
-              console.log('✅ Theme loaded from Supabase')
+            if (currentThemeStr !== newThemeStr) {
+              console.log('✅ Theme synced from Supabase (updated)')
               setCurrentTheme(result.theme)
               setSavedTheme(result.theme)
-              // Also sync to localStorage for fallback
+              // Sync to localStorage for next time
               localStorage.setItem('retro-theme', JSON.stringify(result.theme))
-              return
+            } else {
+              console.log('✅ Theme already synced with Supabase')
             }
-          } catch (error) {
-            console.warn('⚠️ Failed to load theme from Supabase, trying localStorage:', error)
           }
-        }
-        
-        // Fallback to localStorage
-        const saved = localStorage.getItem('retro-theme')
-        if (saved) {
-          try {
-            const parsedTheme = JSON.parse(saved)
-            setCurrentTheme(parsedTheme)
-            setSavedTheme(parsedTheme)
-            console.log('✅ Theme loaded from localStorage')
-          } catch (error) {
-            console.error('Failed to parse saved theme:', error)
-          }
+        } catch (error) {
+          console.warn('⚠️ Failed to sync theme from Supabase:', error)
         }
       }
       
-      loadTheme()
+      // Run sync in background (non-blocking, delayed to avoid blocking initial render)
+      setTimeout(() => {
+        syncFromSupabase()
+      }, 100)
     }
-  }, [])
+  }, []) // Only run once on mount
 
   // Apply theme to CSS variables whenever theme changes
   useEffect(() => {

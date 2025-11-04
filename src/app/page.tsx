@@ -1,5 +1,9 @@
 'use client'
 
+// Disable static generation for this page
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import CategoryNav from '@/components/menu/category-nav'
 import { MenuCard } from '@/components/menu/menu-card'
@@ -28,26 +32,26 @@ export default function HomePage() {
       // Use a unique ID based on font name to avoid conflicts
       const fontId = `custom-header-font-${currentTheme.header.customFontName.replace(/\s+/g, '-')}`
       let existingStyle = document.getElementById(fontId) as HTMLStyleElement
-      
-      // Determine font format from URL
-      const url = currentTheme.header.customFontUrl
-      let format = 'truetype'
-      if (url.includes('.woff2')) format = 'woff2'
-      else if (url.includes('.woff')) format = 'woff'
-      else if (url.includes('.otf')) format = 'opentype'
-      
-      // Use exact font name (no escaping needed if we use quotes)
-      const fontFamilyName = currentTheme.header.customFontName
+        
+        // Determine font format from URL
+        const url = currentTheme.header.customFontUrl
+        let format = 'truetype'
+        if (url.includes('.woff2')) format = 'woff2'
+        else if (url.includes('.woff')) format = 'woff'
+        else if (url.includes('.otf')) format = 'opentype'
+        
+      // Escape font name for CSS (in case it has special characters)
+      const escapedFontName = currentTheme.header.customFontName.replace(/'/g, "\\'")
       
       const fontFaceRule = `
-        @font-face {
-          font-family: '${fontFamilyName}';
-          src: url('${url}') format('${format}');
-          font-weight: normal;
-          font-style: normal;
-          font-display: swap;
-        }
-      `
+          @font-face {
+          font-family: '${escapedFontName}';
+            src: url('${url}') format('${format}');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+          }
+        `
       
       if (existingStyle) {
         // Update existing style tag with new URL
@@ -61,11 +65,13 @@ export default function HomePage() {
       }
       
       // Force font reload using FontFace API
+      const fontFamilyName = currentTheme.header.customFontName
+      
       // Remove old font if exists
       try {
         const existingFonts = Array.from(document.fonts.values())
         existingFonts.forEach(font => {
-          if (font.family === fontFamilyName || font.family === `'${fontFamilyName}'`) {
+          if (font.family === fontFamilyName) {
             document.fonts.delete(font)
           }
         })
@@ -78,17 +84,13 @@ export default function HomePage() {
       font.load().then((loadedFont) => {
         document.fonts.add(loadedFont)
         console.log('✅ Font loaded successfully:', fontFamilyName)
-        console.log('   Font family in FontFace:', loadedFont.family)
         setFontLoaded(true)
         
         // Force a re-render by updating DOM directly as fallback
-        // Use exact font name matching
-        const headerElements = document.querySelectorAll('h1.md-display-small, h1.mobile-headline')
+        const headerElements = document.querySelectorAll('.md-display-small, .mobile-headline')
         headerElements.forEach((el) => {
           if (el instanceof HTMLElement && currentTheme.header.customFontName) {
-            const fontFamilyValue = `'${fontFamilyName}', ${currentTheme.typography.headerTitleFontFamily}`
-            el.style.setProperty('font-family', fontFamilyValue, 'important')
-            console.log('   Applied font to element:', fontFamilyValue)
+            el.style.fontFamily = `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
           }
         })
       }).catch((error) => {
@@ -288,7 +290,7 @@ export default function HomePage() {
                   style={{ 
                     fontFamily: currentTheme.header.customFontName
                       ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                      : currentTheme.typography.headerTitleFontFamily,
+                        : currentTheme.typography.headerTitleFontFamily,
                     fontFeatureSettings: '"liga" 1, "calt" 1',
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
@@ -321,7 +323,7 @@ export default function HomePage() {
                     style={{ 
                       fontFamily: currentTheme.header.customFontName
                         ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                        : currentTheme.typography.headerTitleFontFamily,
+                          : currentTheme.typography.headerTitleFontFamily,
                       color: currentTheme.header.titleColor 
                         ? `hsl(${currentTheme.header.titleColor})`
                         : undefined

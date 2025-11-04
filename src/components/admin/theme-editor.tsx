@@ -1814,7 +1814,7 @@ export function ThemeEditor({
                     {!currentTheme.spectrumBackground ? (
                       <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
                         <p className="text-sm">اول بک‌گراند طیفی را انتخاب کنید</p>
-                      </div>
+                    </div>
                     ) : (
                       <div className="space-y-4 pt-2">
                         {/* Colors Selection */}
@@ -1824,41 +1824,41 @@ export function ThemeEditor({
                             {currentTheme.spectrumConfig?.colors?.map((color, index) => {
                               const hslValue = hexToHsl(color) || '0 0% 50%'
                               return (
-                                <div key={index} className="flex items-center gap-2">
+                              <div key={index} className="flex items-center gap-2">
                                   <div className="flex-1">
                                     <PopupColorPicker
                                       label={`رنگ ${index + 1}`}
                                       value={hslValue}
                                       onChange={(hsl) => {
                                         const hex = hslToHex(hsl)
-                                        const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
+                                    const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
                                         newColors[index] = hex
-                                        updateTheme({
-                                          spectrumConfig: {
-                                            ...currentTheme.spectrumConfig,
-                                            colors: newColors
-                                          }
-                                        })
-                                      }}
-                                    />
+                                    updateTheme({
+                                      spectrumConfig: {
+                                        ...currentTheme.spectrumConfig,
+                                        colors: newColors
+                                      }
+                                    })
+                                  }}
+                                />
                                   </div>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
-                                      newColors.splice(index, 1)
-                                      updateTheme({
-                                        spectrumConfig: {
-                                          ...currentTheme.spectrumConfig,
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
+                                    newColors.splice(index, 1)
+                                    updateTheme({
+                                      spectrumConfig: {
+                                        ...currentTheme.spectrumConfig,
                                           colors: newColors.length > 0 ? newColors : ['#ff6b9d', '#c084fc', '#60a5fa', '#34d399']
-                                        }
-                                      })
-                                    }}
-                                  >
-                                    <Trash2 size={14} />
-                                  </Button>
-                                </div>
+                                      }
+                                    })
+                                  }}
+                                >
+                                  <Trash2 size={14} />
+                                </Button>
+                              </div>
                               )
                             })}
                             <Button

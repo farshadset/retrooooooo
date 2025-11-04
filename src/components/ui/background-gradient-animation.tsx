@@ -146,74 +146,74 @@ export const BackgroundGradientAnimation = ({
         )}
       >
         {numberOfCircles >= 1 && (
-          <div
-            className={cn(
+        <div
+          className={cn(
               `absolute [background:radial-gradient(circle_at_center,_rgba(var(--first-color),_0.9)_0,_rgba(var(--first-color),_0)_50%)_no-repeat]`,
-              `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
-              `[transform-origin:center_center]`,
-              `opacity-100`
-            )}
+            `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
+            `[transform-origin:center_center]`,
+            `opacity-100`
+          )}
             style={{
               animation: `first ${18 / speed}s ease-in-out infinite`,
               WebkitAnimation: `first ${18 / speed}s ease-in-out infinite`
             }}
-          ></div>
+        ></div>
         )}
         {numberOfCircles >= 2 && (
-          <div
-            className={cn(
-              `absolute [background:radial-gradient(circle_at_center,_rgba(var(--second-color),_0.8)_0,_rgba(var(--second-color),_0)_50%)_no-repeat]`,
-              `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
-              `[transform-origin:calc(50%-400px)]`,
-              `opacity-100`
-            )}
+        <div
+          className={cn(
+            `absolute [background:radial-gradient(circle_at_center,_rgba(var(--second-color),_0.8)_0,_rgba(var(--second-color),_0)_50%)_no-repeat]`,
+            `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
+            `[transform-origin:calc(50%-400px)]`,
+            `opacity-100`
+          )}
             style={{
               animation: `second ${22 / speed}s ease-in-out infinite`,
               WebkitAnimation: `second ${22 / speed}s ease-in-out infinite`
             }}
-          ></div>
+        ></div>
         )}
         {numberOfCircles >= 3 && (
-          <div
-            className={cn(
-              `absolute [background:radial-gradient(circle_at_center,_rgba(var(--third-color),_0.8)_0,_rgba(var(--third-color),_0)_50%)_no-repeat]`,
-              `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
-              `[transform-origin:calc(50%+400px)]`,
-              `opacity-100`
-            )}
+        <div
+          className={cn(
+            `absolute [background:radial-gradient(circle_at_center,_rgba(var(--third-color),_0.8)_0,_rgba(var(--third-color),_0)_50%)_no-repeat]`,
+            `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
+            `[transform-origin:calc(50%+400px)]`,
+            `opacity-100`
+          )}
             style={{
               animation: `third ${20 / speed}s ease-in-out infinite`,
               WebkitAnimation: `third ${20 / speed}s ease-in-out infinite`
             }}
-          ></div>
+        ></div>
         )}
         {numberOfCircles >= 4 && (
-          <div
-            className={cn(
-              `absolute [background:radial-gradient(circle_at_center,_rgba(var(--fourth-color),_0.8)_0,_rgba(var(--fourth-color),_0)_50%)_no-repeat]`,
-              `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
-              `[transform-origin:calc(50%-200px)]`,
-              `opacity-70`
-            )}
+        <div
+          className={cn(
+            `absolute [background:radial-gradient(circle_at_center,_rgba(var(--fourth-color),_0.8)_0,_rgba(var(--fourth-color),_0)_50%)_no-repeat]`,
+            `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
+            `[transform-origin:calc(50%-200px)]`,
+            `opacity-70`
+          )}
             style={{
               animation: `fourth ${16 / speed}s ease-in-out infinite`,
               WebkitAnimation: `fourth ${16 / speed}s ease-in-out infinite`
             }}
-          ></div>
+        ></div>
         )}
         {numberOfCircles >= 5 && (
-          <div
-            className={cn(
-              `absolute [background:radial-gradient(circle_at_center,_rgba(var(--fifth-color),_0.8)_0,_rgba(var(--fifth-color),_0)_50%)_no-repeat]`,
-              `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
-              `[transform-origin:calc(50%-800px)_calc(50%+800px)]`,
-              `opacity-100`
-            )}
+        <div
+          className={cn(
+            `absolute [background:radial-gradient(circle_at_center,_rgba(var(--fifth-color),_0.8)_0,_rgba(var(--fifth-color),_0)_50%)_no-repeat]`,
+            `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
+            `[transform-origin:calc(50%-800px)_calc(50%+800px)]`,
+            `opacity-100`
+          )}
             style={{
               animation: `fifth ${24 / speed}s ease-in-out infinite`,
               WebkitAnimation: `fifth ${24 / speed}s ease-in-out infinite`
             }}
-          ></div>
+        ></div>
         )}
 
         {interactive && (

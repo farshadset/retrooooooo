@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useRef, useCallback } from 'react'
 import { Category, MenuItem, NavbarStyle, DessertsSectionConfig, DessertsDiscountConfig, TemplateType } from '@/types/menu'
-import { supabase } from '@/lib/supabase-client'
+// Dynamic import to avoid build-time errors
+// import { supabase } from '@/lib/supabase-client'
 
 interface CategoryDiscount {
   isActive: boolean
@@ -201,61 +202,72 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
     console.log('🔄 Setting up real-time subscription for menu data...')
     
-    let channel: ReturnType<typeof supabase.channel> | null = null
+    // Dynamic import to avoid build-time errors
+    let channel: any = null
     let errorLogged = false // Track if we've already logged an error
     let subscriptionStatus: string | null = null
     
-    // Subscribe to changes in the settings table for menu_data
-    channel = supabase
-      .channel('menu-data-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'settings',
-          filter: 'key=eq.menu_data'
-        },
-        (payload) => {
-          console.log('🔄 Real-time update received for menu_data:', payload)
-          // Only reload if this change wasn't made by us (to avoid infinite loops)
-          // We check if we're currently saving
-          if (!isSavingRef.current) {
-            console.log('📥 Reloading menu data due to external change...')
-            loadFromStorageRef.current()
-          } else {
-            console.log('⏭️ Skipping reload - change was made by us')
-          }
-        }
-      )
-      .subscribe((status) => {
-        // Only log status changes, not repeated errors
-        if (status !== subscriptionStatus) {
-          subscriptionStatus = status
-          
-          if (status === 'SUBSCRIBED') {
-            console.log('✅ Real-time subscription active for menu data')
-            errorLogged = false // Reset error flag on successful subscription
-          } else if (status === 'CHANNEL_ERROR') {
-            if (!errorLogged) {
-              console.warn('⚠️ Real-time subscription error - WebSocket connection failed (this is normal if offline or Supabase is unreachable)')
-              errorLogged = true
+    // Subscribe to changes in the settings table for menu_data (async)
+    ;(async () => {
+      try {
+        const { supabase: supabaseClient } = await import('@/lib/supabase-client')
+        
+        channel = supabaseClient
+          .channel('menu-data-changes')
+          .on(
+            'postgres_changes',
+            {
+              event: 'UPDATE',
+              schema: 'public',
+              table: 'settings',
+              filter: 'key=eq.menu_data'
+            },
+            (payload) => {
+              console.log('🔄 Real-time update received for menu_data:', payload)
+              // Only reload if this change wasn't made by us (to avoid infinite loops)
+              // We check if we're currently saving
+              if (!isSavingRef.current) {
+                console.log('📥 Reloading menu data due to external change...')
+                loadFromStorageRef.current()
+              } else {
+                console.log('⏭️ Skipping reload - change was made by us')
+              }
             }
-          } else if (status === 'TIMED_OUT') {
-            if (!errorLogged) {
-              console.warn('⚠️ Real-time subscription timed out - will retry automatically')
-              errorLogged = true
+          )
+          .subscribe((status) => {
+            // Only log status changes, not repeated errors
+            if (status !== subscriptionStatus) {
+              subscriptionStatus = status
+              
+              if (status === 'SUBSCRIBED') {
+                console.log('✅ Real-time subscription active for menu data')
+                errorLogged = false // Reset error flag on successful subscription
+              } else if (status === 'CHANNEL_ERROR') {
+                if (!errorLogged) {
+                  console.warn('⚠️ Real-time subscription error - WebSocket connection failed (this is normal if offline or Supabase is unreachable)')
+                  errorLogged = true
+                }
+              } else if (status === 'TIMED_OUT') {
+                if (!errorLogged) {
+                  console.warn('⚠️ Real-time subscription timed out - will retry automatically')
+                  errorLogged = true
+                }
+              }
+              // Don't log CLOSED status during normal operation
             }
-          }
-          // Don't log CLOSED status during normal operation
-        }
-      })
+          })
+      } catch (error) {
+        console.warn('⚠️ Failed to setup real-time subscription:', error)
+      }
+    })()
 
     // Cleanup subscription on unmount
     return () => {
       console.log('🔌 Cleaning up real-time subscription')
       if (channel) {
-        supabase.removeChannel(channel)
+        import('@/lib/supabase-client').then(({ supabase }) => {
+          supabase.removeChannel(channel)
+        }).catch(() => {})
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

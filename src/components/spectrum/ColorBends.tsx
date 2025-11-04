@@ -213,8 +213,7 @@ export default function ColorBends({
 
     rendererRef.current = renderer
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    const win = typeof window !== 'undefined' ? window : null
-    renderer.setPixelRatio(Math.min(win?.devicePixelRatio || 1, 2))
+    renderer.setPixelRatio(typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1)
     renderer.setClearColor(0x000000, transparent ? 0 : 1)
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
@@ -233,13 +232,14 @@ export default function ColorBends({
 
     handleResize()
 
-    if (win && 'ResizeObserver' in win) {
-      const ro = new ResizeObserver(handleResize)
-      ro.observe(container)
-      resizeObserverRef.current = ro
-    } else if (win) {
-      const winObj = win as Window
-      winObj.addEventListener('resize', handleResize)
+    if (typeof window !== 'undefined') {
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(handleResize)
+        ro.observe(container)
+        resizeObserverRef.current = ro
+      } else {
+        (window as Window).addEventListener('resize', handleResize)
+      }
     }
 
     const loop = () => {
@@ -268,10 +268,7 @@ export default function ColorBends({
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       if (resizeObserverRef.current) resizeObserverRef.current.disconnect()
-      else if (win) {
-        const winObj = win as Window
-        winObj.removeEventListener('resize', handleResize)
-      }
+      else if (typeof window !== 'undefined') window.removeEventListener('resize', handleResize)
       geometry.dispose()
       material.dispose()
       renderer.dispose()
