@@ -590,10 +590,7 @@
   
   /* Override font-family for header when custom font is uploaded */
   /* This ensures custom font works in aurora and spectrum backgrounds */
-  .halloween-header-transparent .md-display-small,
-  .halloween-header-transparent .mobile-headline {
-    font-family: inherit !important;
-  }
+  /* Remove this rule to allow inline styles to work */
   
   .md-headline-large {
     font-size: var(--md-headline-large-size);

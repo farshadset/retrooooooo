@@ -18,10 +18,13 @@ import { Category, MenuItem, TemplateType, NavbarStyle, DessertsSectionConfig } 
 
 export default function HomePage() {
   const { currentTheme } = useTheme()
+  const [fontLoaded, setFontLoaded] = useState(false)
 
   // Load custom font if available
   useEffect(() => {
     if (currentTheme.header.customFontUrl && currentTheme.header.customFontName) {
+      setFontLoaded(false)
+      
       // Use a unique ID based on font name to avoid conflicts
       const fontId = `custom-header-font-${currentTheme.header.customFontName.replace(/\s+/g, '-')}`
       let existingStyle = document.getElementById(fontId) as HTMLStyleElement
@@ -33,9 +36,12 @@ export default function HomePage() {
       else if (url.includes('.woff')) format = 'woff'
       else if (url.includes('.otf')) format = 'opentype'
       
+      // Escape font name for CSS (in case it has special characters)
+      const escapedFontName = currentTheme.header.customFontName.replace(/'/g, "\\'")
+      
       const fontFaceRule = `
         @font-face {
-          font-family: '${currentTheme.header.customFontName}';
+          font-family: '${escapedFontName}';
           src: url('${url}') format('${format}');
           font-weight: normal;
           font-style: normal;
@@ -54,15 +60,38 @@ export default function HomePage() {
         document.head.appendChild(style)
       }
       
-      // Force font reload by removing and re-adding if URL changed
+      // Force font reload using FontFace API
       const fontFamilyName = currentTheme.header.customFontName
+      
+      // Remove old font if exists
+      try {
+        const existingFonts = Array.from(document.fonts.values())
+        existingFonts.forEach(font => {
+          if (font.family === fontFamilyName) {
+            document.fonts.delete(font)
+          }
+        })
+      } catch (e) {
+        // Ignore errors
+      }
+      
       const font = new FontFace(fontFamilyName, `url(${url})`)
       
       font.load().then((loadedFont) => {
         document.fonts.add(loadedFont)
         console.log('✅ Font loaded successfully:', fontFamilyName)
+        setFontLoaded(true)
+        
+        // Force a re-render by updating DOM directly as fallback
+        const headerElements = document.querySelectorAll('.md-display-small, .mobile-headline')
+        headerElements.forEach((el) => {
+          if (el instanceof HTMLElement && currentTheme.header.customFontName) {
+            el.style.fontFamily = `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
+          }
+        })
       }).catch((error) => {
         console.error('❌ Font loading error:', error, fontFamilyName, url)
+        setFontLoaded(false)
       })
       
       // Cleanup function
@@ -70,11 +99,12 @@ export default function HomePage() {
         // Don't remove on cleanup, keep font loaded for performance
       }
     } else {
+      setFontLoaded(false)
       // Remove all custom header fonts if no custom font is set
       const existingFonts = document.querySelectorAll('style[id^="custom-header-font-"]')
       // Keep fonts loaded for performance, only remove if explicitly needed
     }
-  }, [currentTheme.header.customFontUrl, currentTheme.header.customFontName])
+  }, [currentTheme.header.customFontUrl, currentTheme.header.customFontName, currentTheme.typography.headerTitleFontFamily])
 
   // Menu data management
   const {
@@ -255,13 +285,13 @@ export default function HomePage() {
                   className="md-display-small mobile-headline" 
                   style={{ 
                     fontFamily: currentTheme.header.customFontName
-                      ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
-                      : `${currentTheme.typography.headerTitleFontFamily} !important`,
+                      ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
+                      : currentTheme.typography.headerTitleFontFamily,
                     fontFeatureSettings: '"liga" 1, "calt" 1',
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
                       : undefined
-                  }}
+                  } as React.CSSProperties}
                 >
                   {currentTheme.header.title}
                 </h1>
@@ -288,12 +318,12 @@ export default function HomePage() {
                     className="md-display-small mobile-headline text-sm sm:text-base" 
                     style={{ 
                       fontFamily: currentTheme.header.customFontName
-                        ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
-                        : `${currentTheme.typography.headerTitleFontFamily} !important`,
+                        ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
+                        : currentTheme.typography.headerTitleFontFamily,
                       color: currentTheme.header.titleColor 
                         ? `hsl(${currentTheme.header.titleColor})`
                         : undefined
-                    }}
+                    } as React.CSSProperties}
                   >
                     {currentTheme.header.title}
                   </h1>
