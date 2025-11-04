@@ -10,6 +10,7 @@ import { ConditionalAuroraBackground } from '@/components/radiant/ConditionalAur
 import { ConditionalGradientBackground } from '@/components/dynamic/ConditionalGradientBackground'
 import { ConditionalSpectrumBackground } from '@/components/spectrum/ConditionalSpectrumBackground'
 import { ConditionalBackgroundImage } from '@/components/default/ConditionalBackgroundImage'
+import { Analytics } from '@vercel/analytics/react'
 
 
 const vazirmatn = Vazirmatn({ 
@@ -86,6 +87,7 @@ export default function RootLayout({
               <ConditionalGradientBackground />
               <ConditionalSpectrumBackground />
               {children}
+              <Analytics />
             </SelectedCardProvider>
           </MenuDataProvider>
         </ThemeProvider>

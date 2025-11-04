@@ -36,12 +36,12 @@ export default function HomePage() {
       else if (url.includes('.woff')) format = 'woff'
       else if (url.includes('.otf')) format = 'opentype'
       
-      // Escape font name for CSS (in case it has special characters)
-      const escapedFontName = currentTheme.header.customFontName.replace(/'/g, "\\'")
+      // Use exact font name (no escaping needed if we use quotes)
+      const fontFamilyName = currentTheme.header.customFontName
       
       const fontFaceRule = `
         @font-face {
-          font-family: '${escapedFontName}';
+          font-family: '${fontFamilyName}';
           src: url('${url}') format('${format}');
           font-weight: normal;
           font-style: normal;
@@ -61,13 +61,11 @@ export default function HomePage() {
       }
       
       // Force font reload using FontFace API
-      const fontFamilyName = currentTheme.header.customFontName
-      
       // Remove old font if exists
       try {
         const existingFonts = Array.from(document.fonts.values())
         existingFonts.forEach(font => {
-          if (font.family === fontFamilyName) {
+          if (font.family === fontFamilyName || font.family === `'${fontFamilyName}'`) {
             document.fonts.delete(font)
           }
         })
@@ -80,13 +78,17 @@ export default function HomePage() {
       font.load().then((loadedFont) => {
         document.fonts.add(loadedFont)
         console.log('✅ Font loaded successfully:', fontFamilyName)
+        console.log('   Font family in FontFace:', loadedFont.family)
         setFontLoaded(true)
         
         // Force a re-render by updating DOM directly as fallback
-        const headerElements = document.querySelectorAll('.md-display-small, .mobile-headline')
+        // Use exact font name matching
+        const headerElements = document.querySelectorAll('h1.md-display-small, h1.mobile-headline')
         headerElements.forEach((el) => {
           if (el instanceof HTMLElement && currentTheme.header.customFontName) {
-            el.style.fontFamily = `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
+            const fontFamilyValue = `'${fontFamilyName}', ${currentTheme.typography.headerTitleFontFamily}`
+            el.style.setProperty('font-family', fontFamilyValue, 'important')
+            console.log('   Applied font to element:', fontFamilyValue)
           }
         })
       }).catch((error) => {
