@@ -22,39 +22,57 @@ export default function HomePage() {
   // Load custom font if available
   useEffect(() => {
     if (currentTheme.header.customFontUrl && currentTheme.header.customFontName) {
-      // Check if font is already loaded
-      const fontId = `custom-header-font-${currentTheme.header.customFontName}`
-      let existingStyle = document.getElementById(fontId)
+      // Use a unique ID based on font name to avoid conflicts
+      const fontId = `custom-header-font-${currentTheme.header.customFontName.replace(/\s+/g, '-')}`
+      let existingStyle = document.getElementById(fontId) as HTMLStyleElement
       
-      if (!existingStyle) {
+      // Determine font format from URL
+      const url = currentTheme.header.customFontUrl
+      let format = 'truetype'
+      if (url.includes('.woff2')) format = 'woff2'
+      else if (url.includes('.woff')) format = 'woff'
+      else if (url.includes('.otf')) format = 'opentype'
+      
+      const fontFaceRule = `
+        @font-face {
+          font-family: '${currentTheme.header.customFontName}';
+          src: url('${url}') format('${format}');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+        }
+      `
+      
+      if (existingStyle) {
+        // Update existing style tag with new URL
+        existingStyle.textContent = fontFaceRule
+      } else {
         // Create and inject @font-face rule
         const style = document.createElement('style')
         style.id = fontId
-        
-        // Determine font format from URL
-        const url = currentTheme.header.customFontUrl
-        let format = 'truetype'
-        if (url.includes('.woff2')) format = 'woff2'
-        else if (url.includes('.woff')) format = 'woff'
-        else if (url.includes('.otf')) format = 'opentype'
-        
-        style.textContent = `
-          @font-face {
-            font-family: '${currentTheme.header.customFontName}';
-            src: url('${url}') format('${format}');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-          }
-        `
+        style.textContent = fontFaceRule
         document.head.appendChild(style)
       }
+      
+      // Force font reload by removing and re-adding if URL changed
+      const fontFamilyName = currentTheme.header.customFontName
+      const font = new FontFace(fontFamilyName, `url(${url})`)
+      
+      font.load().then((loadedFont) => {
+        document.fonts.add(loadedFont)
+        console.log('✅ Font loaded successfully:', fontFamilyName)
+      }).catch((error) => {
+        console.error('❌ Font loading error:', error, fontFamilyName, url)
+      })
       
       // Cleanup function
       return () => {
         // Don't remove on cleanup, keep font loaded for performance
-        // The style tag will be reused if the same font is loaded again
       }
+    } else {
+      // Remove all custom header fonts if no custom font is set
+      const existingFonts = document.querySelectorAll('style[id^="custom-header-font-"]')
+      // Keep fonts loaded for performance, only remove if explicitly needed
     }
   }, [currentTheme.header.customFontUrl, currentTheme.header.customFontName])
 
@@ -210,9 +228,9 @@ export default function HomePage() {
   }
 
   return (
-    <div className={`min-h-screen mobile-portrait ${(currentTheme.halloweenBackground || currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.darkVeilBackground) ? '' : 'bg-md-background'}`}>
+    <div className={`min-h-screen mobile-portrait ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? '' : 'bg-md-background'}`}>
       {/* Header - Material Design 3 optimized */}
-      <header className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.halloweenBackground || currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.darkVeilBackground) ? 'relative z-10 halloween-header-transparent' : ''}`}>
+      <header className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}>
         <div className="mobile-container py-md-lg">
           <div className="flex justify-between items-center relative">
             {/* Admin Login - Top Left */}
@@ -237,10 +255,8 @@ export default function HomePage() {
                   className="md-display-small mobile-headline" 
                   style={{ 
                     fontFamily: currentTheme.header.customFontName
-                      ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                      : currentTheme.halloweenBackground 
-                        ? "'Shlop', Montserrat, Arial, sans-serif"
-                        : currentTheme.typography.headerTitleFontFamily,
+                      ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
+                      : `${currentTheme.typography.headerTitleFontFamily} !important`,
                     fontFeatureSettings: '"liga" 1, "calt" 1',
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
@@ -272,10 +288,8 @@ export default function HomePage() {
                     className="md-display-small mobile-headline text-sm sm:text-base" 
                     style={{ 
                       fontFamily: currentTheme.header.customFontName
-                        ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                        : currentTheme.halloweenBackground 
-                          ? "'Shlop', Montserrat, Arial, sans-serif"
-                          : currentTheme.typography.headerTitleFontFamily,
+                        ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
+                        : `${currentTheme.typography.headerTitleFontFamily} !important`,
                       color: currentTheme.header.titleColor 
                         ? `hsl(${currentTheme.header.titleColor})`
                         : undefined
@@ -287,20 +301,7 @@ export default function HomePage() {
               )}
             </div>
             
-            {/* Halloween Haunted House - Right Side (only for Halloween theme) */}
-            {currentTheme.halloweenBackground ? (
-              <div className="flex-shrink-0 flex items-center justify-end">
-                <div className="halloween-haunted-house">
-                  <img 
-                    src="/images/haunted-house.png" 
-                    alt="Haunted House" 
-                    className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 object-contain"
-                  />
-                </div>
-              </div>
-            ) : (
             <div className="flex-shrink-0 w-12 sm:w-16 md:w-24"></div>
-            )}
           </div>
         </div>
       </header>
@@ -330,8 +331,8 @@ export default function HomePage() {
 
 
       {/* Menu Content - Material Design 3 optimized for mobile */}
-      <main className={`content-section mobile-scroll-container relative z-10 ${(currentTheme.halloweenBackground || currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.darkVeilBackground) ? '' : 'bg-md-background'}`}>
-        <div className={`mobile-container relative ${currentTheme.halloweenBackground ? 'z-10' : ''}`}>
+      <main className={`content-section mobile-scroll-container relative z-10 ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? '' : 'bg-md-background'}`}>
+        <div className="mobile-container relative">
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-col space-y-md-2xl">
               {groupedItems.map(({ category, items }) => (
@@ -410,7 +411,7 @@ export default function HomePage() {
       </main>
 
       {/* Footer - Material Design 3 optimized */}
-      <footer className={`md-surface-container safe-area-bottom ${(currentTheme.halloweenBackground || currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.darkVeilBackground) ? 'relative z-10' : ''}`}>
+      <footer className={`md-surface-container safe-area-bottom ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10' : ''}`}>
         <div className="mobile-container py-md-lg text-center">
           <p className="md-title-medium mobile-title text-md-on-surface mb-md-sm">کافه RETRO</p>
           <p className="md-body-medium mobile-body text-md-on-surface-variant">

@@ -141,7 +141,7 @@ module.exports = {
         "scale-in": "scaleIn 0.3s ease-out",
         
         // Aurora background animation
-        "aurora": "aurora 60s linear infinite",
+        "aurora": "aurora 80s linear infinite",
         
         // Gradient animation for dynamic theme - random independent movements
         "first": "first 18s cubic-bezier(0.4, 0, 0.2, 1) infinite",
@@ -195,16 +195,16 @@ module.exports = {
           "0%": { opacity: "0", transform: "scale(0.9)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
-        // Aurora animation for radiant theme
+        // Aurora animation for radiant theme - optimized for performance
         aurora: {
           "0%": {
             backgroundPosition: "50% 50%, 50% 50%",
           },
           "50%": {
-            backgroundPosition: "250% 50%, 350% 50%",
+            backgroundPosition: "200% 50%, 280% 50%",
           },
           "100%": {
-            backgroundPosition: "350% 50%, 200% 50%",
+            backgroundPosition: "280% 50%, 180% 50%",
           },
         },
         // Gradient animations for dynamic theme - random independent movements

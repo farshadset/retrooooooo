@@ -2,7 +2,7 @@
 
 
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 
 import { createPortal } from 'react-dom'
 
@@ -114,7 +114,9 @@ import {
 
   Percent,
 
-  Menu
+  Menu,
+
+  Image as ImageIcon
 
 } from 'lucide-react'
 
@@ -373,6 +375,18 @@ const getDynamicTextColor = (hslColor: string): string => {
   }
 }
 
+// Function to get dynamic border color based on text color
+// If text is black, border should be white, and vice versa
+const getDynamicBorderColor = (textColor: string): string => {
+  // If text is black (#080702 or similar dark color), return white
+  // If text is white (#EFEFEF or similar light color), return black
+  if (textColor === '#080702' || textColor.toLowerCase().includes('080702')) {
+    return 'rgba(255, 255, 255, 0.5)'
+  } else {
+    return 'rgba(8, 7, 2, 0.5)'
+  }
+}
+
 
 
 interface ThemeEditorProps {
@@ -392,6 +406,154 @@ interface ThemeEditorProps {
 }
 
 
+
+// Helper functions to convert between HEX and HSL
+function hexToHsl(hex: string): string | null {
+  hex = hex.replace('#', '')
+  
+  if (hex.length === 3) {
+    hex = hex.split('').map(char => char + char).join('')
+  }
+  
+  if (hex.length !== 6) return null
+  
+  const r = parseInt(hex.substr(0, 2), 16) / 255
+  const g = parseInt(hex.substr(2, 2), 16) / 255
+  const b = parseInt(hex.substr(4, 2), 16) / 255
+  
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  let h = 0
+  let s = 0
+  const l = (max + min) / 2
+  
+  if (max !== min) {
+    const d = max - min
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+        break
+      case g:
+        h = ((b - r) / d + 2) / 6
+        break
+      case b:
+        h = ((r - g) / d + 4) / 6
+        break
+    }
+  }
+  
+  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
+}
+
+function hslToHex(hsl: string): string {
+  const match = hsl.match(/(\d+(?:\.\d+)?)\s*[ ,]\s*(\d+(?:\.\d+)?)%\s*[ ,]\s*(\d+(?:\.\d+)?)%/)
+  if (!match) return '#000000'
+  
+  const h = parseFloat(match[1]) / 360
+  const s = parseFloat(match[2]) / 100
+  const l = parseFloat(match[3]) / 100
+  
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h * 12) % 12
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+    return Math.round(255 * color).toString(16).padStart(2, '0')
+  }
+  
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+}
+
+// Helper functions to convert between RGB and HSL
+function rgbToHsl(rgb: string): string | null {
+  const match = rgb.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/)
+  if (!match) {
+    // Try format like "18, 113, 255"
+    const parts = rgb.split(',').map(v => parseInt(v.trim()))
+    if (parts.length === 3) {
+      return rgbStringToHsl(parts[0], parts[1], parts[2])
+    }
+    return null
+  }
+  
+  const r = parseInt(match[1]) / 255
+  const g = parseInt(match[2]) / 255
+  const b = parseInt(match[3]) / 255
+  
+  return rgbStringToHsl(
+    parseInt(match[1]),
+    parseInt(match[2]),
+    parseInt(match[3])
+  )
+}
+
+function rgbStringToHsl(r: number, g: number, b: number): string {
+  r = r / 255
+  g = g / 255
+  b = b / 255
+  
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  let h = 0
+  let s = 0
+  const l = (max + min) / 2
+  
+  if (max !== min) {
+    const d = max - min
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+        break
+      case g:
+        h = ((b - r) / d + 2) / 6
+        break
+      case b:
+        h = ((r - g) / d + 4) / 6
+        break
+    }
+  }
+  
+  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
+}
+
+function hslToRgb(hsl: string): string {
+  const match = hsl.match(/(\d+(?:\.\d+)?)\s*[ ,]\s*(\d+(?:\.\d+)?)%\s*[ ,]\s*(\d+(?:\.\d+)?)%/)
+  if (!match) return 'rgb(0, 0, 0)'
+  
+  const h = parseFloat(match[1]) / 360
+  const s = parseFloat(match[2]) / 100
+  const l = parseFloat(match[3]) / 100
+  
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h * 12) % 12
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+    return Math.round(255 * color)
+  }
+  
+  return `rgb(${f(0)}, ${f(8)}, ${f(4)})`
+}
+
+function hslToRgbString(hsl: string): string {
+  const match = hsl.match(/(\d+(?:\.\d+)?)\s*[ ,]\s*(\d+(?:\.\d+)?)%\s*[ ,]\s*(\d+(?:\.\d+)?)%/)
+  if (!match) return '0, 0, 0'
+  
+  const h = parseFloat(match[1]) / 360
+  const s = parseFloat(match[2]) / 100
+  const l = parseFloat(match[3]) / 100
+  
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h * 12) % 12
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+    return Math.round(255 * color)
+  }
+  
+  return `${f(0)}, ${f(8)}, ${f(4)}`
+}
 
 // Color input component
 
@@ -667,11 +829,14 @@ function CollapsibleSection({
 
 }) {
 
+  const { currentTheme } = useTheme()
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen)
 
   const isCurrentlyOpen = isOpen !== undefined ? isOpen : internalIsOpen
 
-  
+  // Get dynamic text color and border color based on background
+  const textColor = getDynamicTextColor(currentTheme.colors.background)
+  const borderColor = getDynamicBorderColor(textColor)
   
   const handleToggle = () => {
 
@@ -693,7 +858,10 @@ function CollapsibleSection({
   
   return (
 
-    <div className="border border-border rounded-lg">
+    <div 
+      className="border rounded-lg"
+      style={{ borderColor: borderColor }}
+    >
 
       <button
 
@@ -721,7 +889,10 @@ function CollapsibleSection({
       
       {isCurrentlyOpen && (
 
-        <div className="p-4 pt-0 border-t border-border">
+        <div 
+          className="p-4 pt-0 border-t"
+          style={{ borderColor: borderColor }}
+        >
 
           {children}
 
@@ -791,7 +962,26 @@ export function ThemeEditor({
 
 
 
-  const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | null>(null)
+  const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | 'spectrum' | 'gradient' | 'background-image' | null>(null)
+  
+  // Check if current theme is default theme
+  const isDefaultTheme = useMemo(() => {
+    const defaultPreset = presets.find(p => p.id === 'default')
+    if (!defaultPreset) return false
+    
+    // Compare key colors to determine if it's default theme
+    return (
+      currentTheme.colors.background === defaultPreset.config.colors.background &&
+      currentTheme.colors.primary === defaultPreset.config.colors.primary &&
+      currentTheme.colors.accent === defaultPreset.config.colors.accent &&
+      !currentTheme.auroraBackground &&
+      !currentTheme.gradientBackground &&
+      !currentTheme.spectrumBackground
+    )
+  }, [currentTheme, presets])
+  
+  const [backgroundImageUploading, setBackgroundImageUploading] = useState(false)
+  const [backgroundImageError, setBackgroundImageError] = useState('')
 
   const [isEditingInProgress, setIsEditingInProgress] = useState(false)
 
@@ -1152,7 +1342,141 @@ export function ThemeEditor({
 
                 </CollapsibleSection>
 
+                {/* Background Image Section */}
+                <CollapsibleSection 
+                  title="تصویر بک‌گراند" 
+                  icon={ImageIcon} 
+                  helpText="آپلود تصویر برای بک‌گراند (فقط در تم پیش‌فرض)"
+                  onOpen={() => setActiveSection('background-image')}
+                  isOpen={openSection === 'background-image'}
+                  onToggle={() => setOpenSection(openSection === 'background-image' ? null : 'background-image')}
+                >
+                  <div className="space-y-4 pt-4">
+                    {!isDefaultTheme ? (
+                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                        <p className="text-sm mb-2">این بخش فقط در تم پیش‌فرض فعال است</p>
+                        <p className="text-xs">لطفاً ابتدا تم پیش‌فرض را انتخاب کنید</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 pt-2">
+                        {/* Info Box */}
+                        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
+                          <div className="flex items-start gap-2">
+                            <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1 space-y-1 text-sm">
+                              <p className="font-medium text-blue-900 dark:text-blue-100">راهنمای آپلود تصویر بک‌گراند:</p>
+                              <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-200 text-xs">
+                                <li>اندازه پیشنهادی: حداقل <strong>1920x1080</strong> پیکسل (Full HD)</li>
+                                <li>برای کیفیت بهتر: <strong>3840x2160</strong> پیکسل (4K)</li>
+                                <li>فرمت‌های مجاز: JPG, PNG, WebP</li>
+                                <li>حداکثر حجم: <strong>10 مگابایت</strong> (قبل از بهینه‌سازی)</li>
+                                <li>تصویر به صورت خودکار بهینه و فشرده می‌شود</li>
+                                <li>نسبت تصویر: <strong>16:9</strong> یا <strong>21:9</strong> توصیه می‌شود</li>
+                                <li>برای بهترین نتیجه، از تصاویر با کیفیت بالا استفاده کنید</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
 
+                        {/* Current Image Preview */}
+                        {currentTheme.backgroundImageUrl && (
+                          <div className="space-y-2">
+                            <label className="block text-sm font-medium">تصویر فعلی:</label>
+                            <div className="relative rounded-lg overflow-hidden border border-border">
+                              <img 
+                                src={currentTheme.backgroundImageUrl} 
+                                alt="Background preview" 
+                                className="w-full h-48 object-cover"
+                              />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={async () => {
+                                  // Delete image if it's from Supabase Storage
+                                  if (currentTheme.backgroundImageUrl?.includes('/storage/v1/object/public/')) {
+                                    try {
+                                      const path = currentTheme.backgroundImageUrl.split('/menu-images/')[1]
+                                      if (path) {
+                                        const response = await fetch(`/api/upload-image?path=${encodeURIComponent(path)}`, {
+                                          method: 'DELETE',
+                                        })
+                                        await response.json()
+                                      }
+                                    } catch (error) {
+                                      console.error('Error deleting image:', error)
+                                    }
+                                  }
+                                  updateTheme({ backgroundImageUrl: undefined })
+                                }}
+                                className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white"
+                              >
+                                <Trash2 size={16} />
+                                <span className="mr-1">حذف</span>
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Upload Section */}
+                        <div className="space-y-2">
+                          <label className="block text-sm font-medium">آپلود تصویر جدید:</label>
+                          <UploadButton
+                            accept="image/jpeg,image/jpg,image/png,image/webp"
+                            onChange={async (file) => {
+                              if (!file) return
+                              
+                              setBackgroundImageError('')
+                              setBackgroundImageUploading(true)
+                              
+                              try {
+                                // Validate file size (max 10MB)
+                                const maxSize = 10 * 1024 * 1024
+                                if (file.size > maxSize) {
+                                  setBackgroundImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد')
+                                  setBackgroundImageUploading(false)
+                                  return
+                                }
+                                
+                                // Validate file type
+                                if (!file.type.startsWith('image/')) {
+                                  setBackgroundImageError('فقط فایل‌های تصویری مجاز هستند')
+                                  setBackgroundImageUploading(false)
+                                  return
+                                }
+                                
+                                // Upload image
+                                const result = await uploadImage(file, 'menu')
+                                
+                                if (result.success && result.url) {
+                                  updateTheme({ backgroundImageUrl: result.url })
+                                  setBackgroundImageError('')
+                                } else {
+                                  setBackgroundImageError(result.error || 'خطا در آپلود تصویر')
+                                }
+                              } catch (error: any) {
+                                setBackgroundImageError(error?.message || 'خطای ناشناخته در آپلود')
+                              } finally {
+                                setBackgroundImageUploading(false)
+                              }
+                            }}
+                            disabled={backgroundImageUploading}
+                            className="w-full"
+                          >
+                            {backgroundImageUploading ? 'در حال آپلود...' : 'انتخاب و آپلود تصویر'}
+                          </UploadButton>
+                          
+                          {backgroundImageError && (
+                            <p className="text-sm text-red-600 dark:text-red-400">{backgroundImageError}</p>
+                          )}
+                          
+                          {backgroundImageUploading && (
+                            <p className="text-sm text-muted-foreground">در حال بهینه‌سازی و آپلود تصویر...</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CollapsibleSection>
 
                 {/* Header Section */}
 
@@ -1181,7 +1505,10 @@ export function ThemeEditor({
                         <label className="block text-lg font-semibold mb-3 text-center">نوع سربرگ</label>
 
                         <div className="flex justify-center">
-                          <div className="glass-radio-group">
+                          <div 
+                            className="glass-radio-group"
+                            data-gradient-theme={currentTheme.gradientBackground ? "true" : "false"}
+                          >
                             <input 
                               type="radio" 
                               id="glass-silver" 
@@ -1190,7 +1517,12 @@ export function ThemeEditor({
                               checked={currentTheme.header.type === 'text'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
                             />
-                            <label htmlFor="glass-silver">
+                            <label 
+                              htmlFor="glass-silver"
+                              style={currentTheme.gradientBackground ? { 
+                                color: currentTheme.header.type === 'text' ? '#34C759' : '#080702'
+                              } : undefined}
+                            >
                               فقط متن
                             </label>
                             
@@ -1202,7 +1534,12 @@ export function ThemeEditor({
                               checked={currentTheme.header.type === 'logo'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
                             />
-                            <label htmlFor="glass-gold">
+                            <label 
+                              htmlFor="glass-gold"
+                              style={currentTheme.gradientBackground ? { 
+                                color: currentTheme.header.type === 'logo' ? '#34C759' : '#080702'
+                              } : undefined}
+                            >
                               فقط لوگو
                             </label>
                             
@@ -1214,7 +1551,12 @@ export function ThemeEditor({
                               checked={currentTheme.header.type === 'textAndLogo'}
                               onChange={(e) => updateHeader({ type: e.target.value as 'text' | 'logo' | 'textAndLogo' })}
                             />
-                            <label htmlFor="glass-platinum">
+                            <label 
+                              htmlFor="glass-platinum"
+                              style={currentTheme.gradientBackground ? { 
+                                color: currentTheme.header.type === 'textAndLogo' ? '#34C759' : '#080702'
+                              } : undefined}
+                            >
                               متن و لوگو
                             </label>
                           </div>
@@ -1459,6 +1801,510 @@ export function ThemeEditor({
 
 
 
+                {/* Spectrum Background Section */}
+                <CollapsibleSection 
+                  title="بک‌گراند طیفی (Spectrum)" 
+                  icon={Sparkles} 
+                  helpText="تنظیمات بک‌گراند طیفی با کنترل‌های پیشرفته"
+                  onOpen={() => setActiveSection('spectrum')}
+                  isOpen={openSection === 'spectrum'}
+                  onToggle={() => setOpenSection(openSection === 'spectrum' ? null : 'spectrum')}
+                >
+                  <div className="space-y-4 pt-4">
+                    {!currentTheme.spectrumBackground ? (
+                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                        <p className="text-sm">اول بک‌گراند طیفی را انتخاب کنید</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 pt-2">
+                        {/* Colors Selection */}
+                        <div>
+                          <label className="block text-sm font-medium mb-2">رنگ‌ها</label>
+                          <div className="space-y-3">
+                            {currentTheme.spectrumConfig?.colors?.map((color, index) => {
+                              const hslValue = hexToHsl(color) || '0 0% 50%'
+                              return (
+                                <div key={index} className="flex items-center gap-2">
+                                  <div className="flex-1">
+                                    <PopupColorPicker
+                                      label={`رنگ ${index + 1}`}
+                                      value={hslValue}
+                                      onChange={(hsl) => {
+                                        const hex = hslToHex(hsl)
+                                        const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
+                                        newColors[index] = hex
+                                        updateTheme({
+                                          spectrumConfig: {
+                                            ...currentTheme.spectrumConfig,
+                                            colors: newColors
+                                          }
+                                        })
+                                      }}
+                                    />
+                                  </div>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const newColors = [...(currentTheme.spectrumConfig?.colors || [])]
+                                      newColors.splice(index, 1)
+                                      updateTheme({
+                                        spectrumConfig: {
+                                          ...currentTheme.spectrumConfig,
+                                          colors: newColors.length > 0 ? newColors : ['#ff6b9d', '#c084fc', '#60a5fa', '#34d399']
+                                        }
+                                      })
+                                    }}
+                                  >
+                                    <Trash2 size={14} />
+                                  </Button>
+                                </div>
+                              )
+                            })}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const newColors = [...(currentTheme.spectrumConfig?.colors || ['#ff6b9d', '#c084fc', '#60a5fa', '#34d399']), '#ff0000']
+                                updateTheme({
+                                  spectrumConfig: {
+                                    ...currentTheme.spectrumConfig,
+                                    colors: newColors.slice(0, 8) // Max 8 colors
+                                  }
+                                })
+                              }}
+                              disabled={(currentTheme.spectrumConfig?.colors?.length || 3) >= 8}
+                            >
+                              <Plus size={14} className="ml-1" />
+                              افزودن رنگ
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Slider Controls */}
+                        <div className="space-y-3">
+                          {/* Rotation */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">چرخش (درجه)</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={360}
+                                step={1}
+                                value={currentTheme.spectrumConfig?.rotation ?? 0}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      rotation: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{currentTheme.spectrumConfig?.rotation ?? 0}</span>
+                          </div>
+
+                          {/* Auto Rotate */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">چرخش خودکار (درجه/ثانیه)</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={360}
+                                step={1}
+                                value={currentTheme.spectrumConfig?.autoRotate ?? 0}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      autoRotate: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{currentTheme.spectrumConfig?.autoRotate ?? 0}</span>
+                          </div>
+
+                          {/* Speed */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">سرعت</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={2}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.speed ?? 0.2}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      speed: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.speed ?? 0.2).toFixed(2)}</span>
+                          </div>
+
+                          {/* Scale */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">مقیاس</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={2}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.scale ?? 1}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      scale: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.scale ?? 1).toFixed(2)}</span>
+                          </div>
+
+                          {/* Frequency */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">فرکانس</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={3}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.frequency ?? 1}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      frequency: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.frequency ?? 1).toFixed(2)}</span>
+                          </div>
+
+                          {/* Warp Strength */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">قدرت اعوجاج</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={2}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.warpStrength ?? 1}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      warpStrength: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.warpStrength ?? 1).toFixed(2)}</span>
+                          </div>
+
+                          {/* Parallax */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">پارالاکس</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.parallax ?? 0.5}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      parallax: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.parallax ?? 0.5).toFixed(2)}</span>
+                          </div>
+
+                          {/* Noise */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">نویز</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0}
+                                max={0.5}
+                                step={0.01}
+                                value={currentTheme.spectrumConfig?.noise ?? 0.1}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    spectrumConfig: {
+                                      ...currentTheme.spectrumConfig,
+                                      noise: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.spectrumConfig?.noise ?? 0.1).toFixed(2)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CollapsibleSection>
+
+                {/* Gradient Background Section */}
+                <CollapsibleSection 
+                  title="بک‌گراند پویا (Gradient)" 
+                  icon={Sparkles} 
+                  helpText="تنظیمات بک‌گراند گرادیان پویا با رنگ‌های قابل تنظیم"
+                  onOpen={() => setActiveSection('gradient')}
+                  isOpen={openSection === 'gradient'}
+                  onToggle={() => setOpenSection(openSection === 'gradient' ? null : 'gradient')}
+                >
+                  <div className="space-y-4 pt-4">
+                    {!currentTheme.gradientBackground ? (
+                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                        <p className="text-sm">اول بک‌گراند پویا را انتخاب کنید</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 pt-2">
+                        {/* Background Gradient Colors */}
+                        <div>
+                          <label className="block text-sm font-medium mb-2">رنگ‌های گرادیان پس‌زمینه</label>
+                          <div className="space-y-3">
+                            <PopupColorPicker
+                              label="شروع"
+                              value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundStart || 'rgb(108, 0, 162)') || '270 100% 32%'}
+                              onChange={(hsl) => {
+                                const rgb = hslToRgb(hsl)
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    gradientBackgroundStart: rgb
+                                  }
+                                })
+                              }}
+                            />
+                            <PopupColorPicker
+                              label="پایان"
+                              value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundEnd || 'rgb(0, 17, 82)') || '230 100% 16%'}
+                              onChange={(hsl) => {
+                                const rgb = hslToRgb(hsl)
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    gradientBackgroundEnd: rgb
+                                  }
+                                })
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Number of Circles Slider */}
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-xs w-28 text-right">تعداد دایره‌ها</span>
+                          <div className="flex-1 relative">
+                            <input
+                              type="range"
+                              min={1}
+                              max={5}
+                              step={1}
+                              value={Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)}
+                              onChange={(e) => {
+                                const value = parseInt(e.target.value)
+                                if (value > 5) {
+                                  return // جلوگیری از مقادیر بیشتر از 5
+                                }
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    numberOfCircles: value
+                                  }
+                                })
+                              }}
+                              className="spectrum-slider"
+                            />
+                          </div>
+                          <span className="text-xs w-16 text-left">
+                            {Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)} / 5
+                          </span>
+                        </div>
+                        {currentTheme.gradientConfig?.numberOfCircles && currentTheme.gradientConfig.numberOfCircles > 5 && (
+                          <div className="text-xs mt-1" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                            حداکثر می‌توان 5 دایره انتخاب کرد
+                          </div>
+                        )}
+
+                        {/* Gradient Circle Colors */}
+                        <div>
+                          <label className="block text-sm font-medium mb-2">رنگ دایره‌ها</label>
+                          <div className="space-y-3">
+                            {(() => {
+                              const numberOfCircles = Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5);
+                              const colorKeys = ['firstColor', 'secondColor', 'thirdColor', 'fourthColor', 'fifthColor'].slice(0, numberOfCircles);
+                              const labels = ['رنگ اول', 'رنگ دوم', 'رنگ سوم', 'رنگ چهارم', 'رنگ پنجم'].slice(0, numberOfCircles);
+                              const defaultColors = ['18, 113, 255', '221, 74, 255', '100, 220, 255', '200, 50, 50', '180, 180, 50'].slice(0, numberOfCircles);
+                              
+                              return colorKeys.map((colorKey, index) => {
+                                const currentValue = currentTheme.gradientConfig?.[colorKey as keyof typeof currentTheme.gradientConfig] as string || defaultColors[index];
+                                const hslValue = rgbToHsl(currentValue) || '0 0% 50%'
+                                
+                                return (
+                                  <PopupColorPicker
+                                    key={colorKey}
+                                    label={labels[index]}
+                                    value={hslValue}
+                                    onChange={(hsl) => {
+                                      const rgbString = hslToRgbString(hsl)
+                                      updateTheme({
+                                        gradientConfig: {
+                                          ...currentTheme.gradientConfig,
+                                          [colorKey]: rgbString
+                                        }
+                                      })
+                                    }}
+                                  />
+                                );
+                              });
+                            })()}
+                          </div>
+                        </div>
+
+                        {/* Max Distance Slider */}
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-xs w-28 text-right">حداکثر فاصله</span>
+                          <div className="flex-1 relative">
+                            <input
+                              type="range"
+                              min={200}
+                              max={800}
+                              step={10}
+                              value={currentTheme.gradientConfig?.maxDistance ?? 400}
+                              onChange={(e) => {
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    maxDistance: parseInt(e.target.value)
+                                  }
+                                })
+                              }}
+                              className="spectrum-slider"
+                            />
+                          </div>
+                          <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.maxDistance ?? 400}px</span>
+                        </div>
+
+                        {/* Size Slider */}
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-xs w-28 text-right">اندازه دایره‌ها</span>
+                          <div className="flex-1 relative">
+                            <input
+                              type="range"
+                              min={50}
+                              max={150}
+                              step={5}
+                              value={parseInt(currentTheme.gradientConfig?.size?.replace('%', '') || '80')}
+                              onChange={(e) => {
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    size: `${e.target.value}%`
+                                  }
+                                })
+                              }}
+                              className="spectrum-slider"
+                            />
+                          </div>
+                          <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.size || '80%'}</span>
+                        </div>
+
+                        {/* Speed Slider */}
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-xs w-28 text-right">سرعت دایره‌ها</span>
+                          <div className="flex-1 relative">
+                            <input
+                              type="range"
+                              min={0.5}
+                              max={2.0}
+                              step={0.1}
+                              value={currentTheme.gradientConfig?.speed ?? 1.0}
+                              onChange={(e) => {
+                                updateTheme({
+                                  gradientConfig: {
+                                    ...currentTheme.gradientConfig,
+                                    speed: parseFloat(e.target.value)
+                                  }
+                                })
+                              }}
+                              className="spectrum-slider"
+                            />
+                          </div>
+                          <span className="text-xs w-16 text-left">{(currentTheme.gradientConfig?.speed ?? 1.0).toFixed(1)}</span>
+                        </div>
+
+                        {/* Blending Mode */}
+                        <div>
+                          <label className="block text-sm font-medium mb-2">حالت ترکیب</label>
+                          <select
+                            value={currentTheme.gradientConfig?.blendingValue || 'hard-light'}
+                            onChange={(e) => {
+                              updateTheme({
+                                gradientConfig: {
+                                  ...currentTheme.gradientConfig,
+                                  blendingValue: e.target.value
+                                }
+                              })
+                            }}
+                            className="w-full p-2 rounded-md border border-border bg-background text-foreground text-sm"
+                          >
+                            <option value="normal">Normal</option>
+                            <option value="multiply">Multiply</option>
+                            <option value="screen">Screen</option>
+                            <option value="overlay">Overlay</option>
+                            <option value="hard-light">Hard Light</option>
+                            <option value="soft-light">Soft Light</option>
+                            <option value="color-dodge">Color Dodge</option>
+                            <option value="color-burn">Color Burn</option>
+                            <option value="darken">Darken</option>
+                            <option value="lighten">Lighten</option>
+                            <option value="difference">Difference</option>
+                            <option value="exclusion">Exclusion</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CollapsibleSection>
+
                 {/* Item & Navbar Management Section */}
 
                 <CollapsibleSection 
@@ -1482,7 +2328,10 @@ export function ThemeEditor({
                     <div>
                       <label className="block text-lg font-semibold mb-3 text-center">انتخاب سبک نمایش نوبار</label>
                       <div className="flex justify-center">
-                        <div className="glass-radio-group">
+                        <div 
+                          className="glass-radio-group"
+                          data-gradient-theme={currentTheme.gradientBackground ? "true" : "false"}
+                        >
                           <input 
                             type="radio" 
                             id="glass-navbar-text" 
@@ -1491,7 +2340,12 @@ export function ThemeEditor({
                             checked={navbarStyle === 'text-only'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
                           />
-                          <label htmlFor="glass-navbar-text">
+                          <label 
+                            htmlFor="glass-navbar-text"
+                            style={currentTheme.gradientBackground ? { 
+                              color: navbarStyle === 'text-only' ? '#34C759' : '#080702'
+                            } : undefined}
+                          >
                             فقط متن
                           </label>
                           
@@ -1503,7 +2357,12 @@ export function ThemeEditor({
                             checked={navbarStyle === 'icon-only'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
                           />
-                          <label htmlFor="glass-navbar-icon">
+                          <label 
+                            htmlFor="glass-navbar-icon"
+                            style={currentTheme.gradientBackground ? { 
+                              color: navbarStyle === 'icon-only' ? '#34C759' : '#080702'
+                            } : undefined}
+                          >
                             فقط آیکن
                           </label>
                           
@@ -1515,7 +2374,12 @@ export function ThemeEditor({
                             checked={navbarStyle === 'icon-with-text'}
                             onChange={(e) => onNavbarStyleChange?.(e.target.value as 'text-only' | 'icon-only' | 'icon-with-text')}
                           />
-                          <label htmlFor="glass-navbar-icon-text">
+                          <label 
+                            htmlFor="glass-navbar-icon-text"
+                            style={currentTheme.gradientBackground ? { 
+                              color: navbarStyle === 'icon-with-text' ? '#34C759' : '#080702'
+                            } : undefined}
+                          >
                             متن و آیکن
                           </label>
                         </div>

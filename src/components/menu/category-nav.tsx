@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Category, NavbarStyle } from '@/types/menu'
 import { cn } from '@/lib/utils'
 import { useIOSDetection } from '@/hooks/useIOSDetection'
+import { useTheme } from '@/contexts/ThemeContext'
 import { 
   Coffee,
   Pizza,
@@ -54,6 +55,7 @@ interface CategoryNavProps {
 }
 
 export default function CategoryNav({ categories, selectedCategory, onCategoryChange, navbarStyle = 'icon-with-text', onDisableScrollSpy }: CategoryNavProps) {
+  const { currentTheme } = useTheme()
   const navRef = useRef<HTMLDivElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
@@ -62,6 +64,33 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   // Touch interaction states for mobile
   const [touchedButton, setTouchedButton] = useState<string | null>(null)
   const [touchStartTime, setTouchStartTime] = useState(0)
+  
+  // For gradient background, use dynamic text color like spectrum (based on primary color lightness)
+  // Calculate primary color lightness (same logic as spectrum)
+  const primaryParts = currentTheme.colors.primary.split(' ')
+  const primaryLightnessRaw = primaryParts[2] || '50%'
+  const primaryLightnessValue = parseFloat(String(primaryLightnessRaw).replace('%', ''))
+  const isPrimaryLight = primaryLightnessValue > 50
+  
+  // Calculate background lightness for non-active items
+  const bgParts = currentTheme.colors.background.split(' ')
+  const lightnessRaw = bgParts[2] || '50%'
+  const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
+  const isDarkBackground = lightnessValue < 50
+  
+  // For spectrum background: always white text
+  // For gradient background: use dynamic color (based on background/primary lightness)
+  // Otherwise: use default
+  const textColorClass = currentTheme.spectrumBackground
+    ? 'text-white'
+    : (currentTheme.gradientBackground 
+      ? (isDarkBackground ? 'text-white' : 'text-[#080702]')
+      : 'text-foreground')
+  const textColorActiveClass = currentTheme.spectrumBackground
+    ? 'text-white'
+    : (currentTheme.gradientBackground
+      ? (isPrimaryLight ? 'text-[#080702]' : 'text-white')
+      : 'text-primary-foreground')
   
   // iOS detection and configuration
   const iosConfig = useIOSDetection()
@@ -410,7 +439,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
     switch (navbarStyle) {
       case 'text-only':
         return (
-          <span className={`text-xs sm:text-sm md:text-base font-sans font-medium ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
+          <span className={`text-xs sm:text-sm md:text-base font-sans font-medium ${isActive ? textColorActiveClass : textColorClass}`}>
             {category.name}
           </span>
         )
@@ -429,7 +458,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
             <div className="flex items-center justify-center">
               {getCategoryIcon(category.icon)}
             </div>
-            <span className={`text-xs sm:text-sm md:text-sm font-sans font-medium text-center leading-tight ${isActive ? 'text-primary-foreground' : 'text-foreground'}`}>
+            <span className={`text-xs sm:text-sm md:text-sm font-sans font-medium text-center leading-tight ${isActive ? textColorActiveClass : textColorClass}`}>
               {category.name}
             </span>
           </div>
@@ -484,9 +513,19 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
                   "rounded-lg sm:rounded-xl border-2 transition-all duration-300 ease-in-out",
                   "bg-transparent backdrop-blur-md border-transparent",
                   // Default text color
-                  !isActive && "text-auto-text font-medium font-body",
+                  !isActive && (currentTheme.spectrumBackground
+                    ? "text-white font-medium font-body"
+                    : (currentTheme.gradientBackground 
+                      ? (isDarkBackground ? "text-white font-medium font-body" : "text-[#080702] font-medium font-body")
+                      : "text-auto-text font-medium font-body")),
                   // Active state text color - must come after default
-                  isActive && "text-primary-foreground font-semibold",
+                  // For spectrum background: always white
+                  // For gradient background: use primary lightness
+                  isActive && (currentTheme.spectrumBackground
+                    ? "text-white font-semibold"
+                    : (currentTheme.gradientBackground
+                      ? (isPrimaryLight ? "text-[#080702] font-semibold" : "text-white font-semibold")
+                      : "text-primary-foreground font-semibold")),
                   "hover:bg-secondary/70 hover:border-secondary/50 hover:scale-105",
                   "active:scale-95",
                   // Touch feedback styles
@@ -495,10 +534,22 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
                     "shadow-[0_0_12px_2px_hsl(var(--primary)/0.2)]"
                   ],
                   // Active state styles - better contrast
+                  // For spectrum background: always white text
+                  // For gradient background: use primary lightness
                   isActive && [
-                    "bg-primary text-primary-foreground",
+                    currentTheme.spectrumBackground
+                      ? "bg-primary text-white"
+                      : (currentTheme.gradientBackground 
+                        ? (isPrimaryLight ? "bg-primary text-[#080702]" : "bg-primary text-white")
+                        : "bg-primary text-primary-foreground"),
                     "border-primary/20 shadow-[0_0_12px_2px_hsl(var(--primary)/0.4)]",
-                    "hover:bg-primary hover:text-primary-foreground hover:border-primary/20 hover:scale-100",
+                    currentTheme.spectrumBackground
+                      ? "hover:bg-primary hover:text-white hover:border-primary/20 hover:scale-100"
+                      : (currentTheme.gradientBackground
+                        ? (isPrimaryLight 
+                            ? "hover:bg-primary hover:text-[#080702] hover:border-primary/20 hover:scale-100"
+                            : "hover:bg-primary hover:text-white hover:border-primary/20 hover:scale-100")
+                        : "hover:bg-primary hover:text-primary-foreground hover:border-primary/20 hover:scale-100"),
                     "font-semibold" // اضافه کردن font weight برای contrast بهتر
                   ]
                 )}

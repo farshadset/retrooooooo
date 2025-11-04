@@ -2,14 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shlop Font for Halloween Theme */
-@font-face {
-  font-family: 'Shlop';
-  src: url('/fonts/shlop.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
 
 @layer base {
   /* Scroll padding for better mobile navigation */
@@ -596,6 +588,13 @@
     font-family: var(--md-font-headline);
   }
   
+  /* Override font-family for header when custom font is uploaded */
+  /* This ensures custom font works in aurora and spectrum backgrounds */
+  .halloween-header-transparent .md-display-small,
+  .halloween-header-transparent .mobile-headline {
+    font-family: inherit !important;
+  }
+  
   .md-headline-large {
     font-size: var(--md-headline-large-size);
     line-height: var(--md-headline-large-line-height);
@@ -707,75 +706,6 @@
     backdrop-filter: blur(12px); /* backdrop-blur-md - same as navigation bar */
   }
   
-  /* Halloween haunted house in header */
-  .halloween-haunted-house {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
-    height: 100%;
-  }
-  
-  .halloween-haunted-house svg,
-  .halloween-haunted-house img {
-    display: block;
-    align-self: center;
-  }
-
-  /* Apply Shlop font to header when Halloween theme is active */
-  .halloween-header-transparent h1 {
-    font-family: 'Shlop', Montserrat, Arial, sans-serif !important;
-    font-size: 2.5rem !important; /* بزرگ‌تر از حالت پیش‌فرض */
-    line-height: 1.2 !important; /* کاهش line-height برای کاهش ارتفاع */
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  
-  /* برای حالت textAndLogo، فونت کوچک‌تر */
-  .halloween-header-transparent h1.text-sm {
-    font-size: 1.75rem !important;
-    line-height: 1.2 !important;
-  }
-  
-  /* کاهش padding header برای تم هالووین */
-  .halloween-header-transparent .mobile-container {
-    padding-top: 0.75rem !important;
-    padding-bottom: 0.75rem !important;
-  }
-  
-  @media (min-width: 640px) {
-    .halloween-header-transparent h1 {
-      font-size: 3rem !important;
-      line-height: 1.2 !important;
-    }
-    
-    .halloween-header-transparent h1.text-sm {
-      font-size: 2rem !important;
-      line-height: 1.2 !important;
-    }
-    
-    .halloween-header-transparent .mobile-container {
-      padding-top: 1rem !important;
-      padding-bottom: 1rem !important;
-    }
-  }
-  
-  @media (min-width: 768px) {
-    .halloween-header-transparent h1 {
-      font-size: 3.5rem !important;
-      line-height: 1.2 !important;
-    }
-    
-    .halloween-header-transparent h1.text-sm {
-      font-size: 2.25rem !important;
-      line-height: 1.2 !important;
-    }
-    
-    .halloween-header-transparent .mobile-container {
-      padding-top: 1.25rem !important;
-      padding-bottom: 1.25rem !important;
-    }
-  }
   
   .md-primary-container {
     background-color: hsl(var(--md-primary-container));
@@ -856,11 +786,11 @@
   
   /* Menu card selection styles */
   .menu-card-selected .menu-item-title {
-    color: #B42222 !important;
+    color: hsl(var(--primary)) !important;
   }
   
   .menu-card-selected .menu-item-title:hover {
-    color: #B42222 !important;
+    color: hsl(var(--primary)) !important;
   }
   
   /* Interactive elements - animations removed */
@@ -1603,6 +1533,15 @@
     color: #34C759;
   }
 
+  /* For gradient background theme: checked item is green, unchecked items are black */
+  [data-gradient-theme="true"] .glass-radio-group input:checked + label {
+    color: #34C759 !important;
+  }
+  
+  [data-gradient-theme="true"] .glass-radio-group label:not(:has(+ input:checked)) {
+    color: #080702 !important;
+  }
+
   /* Navbar style selection - same styling as header type selection */
   #glass-navbar-text:checked + label {
     color: #34C759;
@@ -1615,4 +1554,175 @@
   #glass-navbar-icon-text:checked + label {
     color: #34C759;
   }
+
+  /* For gradient background theme: navbar checked items are green, unchecked items are black */
+  [data-gradient-theme="true"] #glass-navbar-text:checked + label {
+    color: #34C759 !important;
+  }
+
+  [data-gradient-theme="true"] #glass-navbar-icon:checked + label {
+    color: #34C759 !important;
+  }
+
+  [data-gradient-theme="true"] #glass-navbar-icon-text:checked + label {
+    color: #34C759 !important;
+  }
+
+  /* Spectrum Customization Sliders */
+  .spectrum-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #2a2a3a;
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .spectrum-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .spectrum-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .spectrum-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .spectrum-slider::-moz-range-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .spectrum-slider::-moz-range-track {
+    height: 6px;
+    background: #2a2a3a;
+    border-radius: 3px;
+  }
+
+/* Gradient animations for dynamic theme - keyframes - smooth, mesmerizing, and spread out */
+/* Using CSS variables for max-distance to allow dynamic control */
+@keyframes first {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  20% {
+    transform: translate(calc(var(--max-distance) * 0.95), calc(var(--max-distance) * -0.7)) scale(1.08);
+  }
+  40% {
+    transform: translate(calc(var(--max-distance) * -0.8), calc(var(--max-distance) * 0.9)) scale(0.92);
+  }
+  60% {
+    transform: translate(calc(var(--max-distance) * 1.05), calc(var(--max-distance) * 0.7)) scale(1.05);
+  }
+  80% {
+    transform: translate(calc(var(--max-distance) * -0.6), calc(var(--max-distance) * -0.85)) scale(0.96);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes second {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  18% {
+    transform: translate(calc(var(--max-distance) * -1.15), calc(var(--max-distance) * 0.85)) scale(1.06);
+  }
+  36% {
+    transform: translate(calc(var(--max-distance) * 0.85), calc(var(--max-distance) * -1.05)) scale(0.94);
+  }
+  54% {
+    transform: translate(calc(var(--max-distance) * 0.75), calc(var(--max-distance) * 0.95)) scale(1.04);
+  }
+  72% {
+    transform: translate(calc(var(--max-distance) * -0.7), calc(var(--max-distance) * -0.75)) scale(0.97);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes third {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  22% {
+    transform: translate(calc(var(--max-distance) * 1.1), calc(var(--max-distance) * 1.0)) scale(1.09);
+  }
+  44% {
+    transform: translate(calc(var(--max-distance) * -0.9), calc(var(--max-distance) * -1.1)) scale(0.91);
+  }
+  66% {
+    transform: translate(calc(var(--max-distance) * -0.7), calc(var(--max-distance) * 0.9)) scale(1.03);
+  }
+  88% {
+    transform: translate(calc(var(--max-distance) * 0.8), calc(var(--max-distance) * -0.85)) scale(0.98);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes fourth {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  16% {
+    transform: translate(calc(var(--max-distance) * -1.0), calc(var(--max-distance) * -1.05)) scale(1.07);
+  }
+  32% {
+    transform: translate(calc(var(--max-distance) * 0.9), calc(var(--max-distance) * 0.8)) scale(0.93);
+  }
+  48% {
+    transform: translate(calc(var(--max-distance) * -0.65), calc(var(--max-distance) * 0.75)) scale(1.02);
+  }
+  64% {
+    transform: translate(calc(var(--max-distance) * 0.75), calc(var(--max-distance) * -0.9)) scale(0.96);
+  }
+  80% {
+    transform: translate(calc(var(--max-distance) * -0.45), calc(var(--max-distance) * 0.6)) scale(1.01);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes fifth {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  24% {
+    transform: translate(calc(var(--max-distance) * 1.2), calc(var(--max-distance) * -1.15)) scale(1.12);
+  }
+  48% {
+    transform: translate(calc(var(--max-distance) * -0.95), calc(var(--max-distance) * 1.2)) scale(0.88);
+  }
+  72% {
+    transform: translate(calc(var(--max-distance) * 0.9), calc(var(--max-distance) * 1.0)) scale(1.05);
+  }
+  96% {
+    transform: translate(calc(var(--max-distance) * -0.8), calc(var(--max-distance) * -0.95)) scale(0.95);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
 

@@ -38,10 +38,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             
             if (result.success && result.theme) {
               console.log('✅ Theme loaded from Supabase')
-              // اطمینان از وجود فیلد halloweenBackground
-              if (result.theme.halloweenBackground === undefined) {
-                result.theme.halloweenBackground = false
-              }
               setCurrentTheme(result.theme)
               setSavedTheme(result.theme)
               // Also sync to localStorage for fallback
@@ -58,10 +54,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         if (saved) {
           try {
             const parsedTheme = JSON.parse(saved)
-            // اطمینان از وجود فیلد halloweenBackground
-            if (parsedTheme.halloweenBackground === undefined) {
-              parsedTheme.halloweenBackground = false
-            }
             setCurrentTheme(parsedTheme)
             setSavedTheme(parsedTheme)
             console.log('✅ Theme loaded from localStorage')
@@ -115,30 +107,63 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
         
         // Determine if background is dark
+        // For gradient background, use dynamic color like spectrum (based on background lightness)
+        const isGradientBackground = currentTheme.gradientBackground === true
+        const isSpectrumBackground = currentTheme.spectrumBackground === true
         const isDarkBackground = lightnessValue < 50
         
-        const autoForeground = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+        // For spectrum background: always white
+        // For gradient background: use dynamic colors based on lightness
+        const autoForeground = isSpectrumBackground
+          ? '0 0% 100%'
+          : (isGradientBackground 
+            ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+            : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
         try {
           root.style.setProperty('--auto-foreground', autoForeground)
 
           // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
-          const autoMutedForeground = isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground
+          // For spectrum background: always white
+          // For gradient background: use dynamic colors
+          const autoMutedForeground = isSpectrumBackground
+            ? '0 0% 100%'
+            : (isGradientBackground
+              ? (isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground)
+              : (isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground))
           root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
 
           // Auto title color: pure white when dark background, dark when light background
-          const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          // For spectrum background: always white
+          // For gradient background: use dynamic colors
+          const autoTitleColor = isSpectrumBackground
+            ? '0 0% 100%'
+            : (isGradientBackground
+              ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+              : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
           root.style.setProperty('--auto-title-color', autoTitleColor)
 
           // Auto description color: dimmed white when dark background, muted when light background
-          const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground
+          // For spectrum background: always white
+          const autoDescriptionColor = isSpectrumBackground
+            ? '0 0% 100%'
+            : (isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground)
           root.style.setProperty('--auto-description-color', autoDescriptionColor)
 
           // Auto text color: white when dark background, dark when light background
-          const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          // For spectrum background: always white
+          // For gradient background: use dynamic colors
+          const autoTextColor = isSpectrumBackground
+            ? '0 0% 100%'
+            : (isGradientBackground
+              ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+              : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
           root.style.setProperty('--auto-text-color', autoTextColor)
 
           // Auto price color: white when dark background, dark when light background
-          const autoPriceColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
+          // For spectrum background: always white
+          const autoPriceColor = isSpectrumBackground
+            ? '0 0% 100%'
+            : (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
           root.style.setProperty('--auto-price-color', autoPriceColor)
 
           // Also update standard foreground colors when background is dark
@@ -261,17 +286,29 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const applyPreset = (presetId: string) => {
     const preset = themePresets.find(p => p.id === presetId)
     if (preset) {
-      // اطمینان از اینکه تمام فیلدها شامل halloweenBackground، auroraBackground و gradientBackground کپی می‌شوند
+      // حفظ تنظیمات header کاربر (فونت، رنگ، نوع) هنگام اعمال preset
+      const preservedHeader = {
+        type: currentTheme.header.type,
+        title: currentTheme.header.title,
+        logoUrl: currentTheme.header.logoUrl,
+        showBackground: currentTheme.header.showBackground,
+        backgroundHeight: currentTheme.header.backgroundHeight,
+        titleColor: currentTheme.header.titleColor,
+        customFontName: currentTheme.header.customFontName,
+        customFontUrl: currentTheme.header.customFontUrl,
+      }
+      
+      // اطمینان از اینکه تمام فیلدها شامل auroraBackground و gradientBackground کپی می‌شوند
       const newTheme = {
         ...preset.config,
-        halloweenBackground: preset.config.halloweenBackground ?? false,
+        header: preservedHeader, // حفظ تنظیمات header
         auroraBackground: preset.config.auroraBackground ?? false,
         gradientBackground: preset.config.gradientBackground ?? false
       }
       console.log('🎨 Applying preset:', presetId, {
-        halloweenBackground: newTheme.halloweenBackground,
         auroraBackground: newTheme.auroraBackground,
-        gradientBackground: newTheme.gradientBackground
+        gradientBackground: newTheme.gradientBackground,
+        preservedHeader: preservedHeader
       })
       setCurrentTheme(newTheme)
     }

@@ -41,21 +41,33 @@ export const AuroraBackground = ({
               ? '[background-image:var(--white-gradient),var(--aurora)]' 
               : '[background-image:var(--dark-gradient),var(--aurora-dark)]'
             }
-            [background-size:300%,_200%]
+            [background-size:250%,_180%]
             [background-position:50%_50%,50%_50%]
-            filter blur-[10px]
+            [filter:blur(6px)]
             after:content-[""] after:absolute after:inset-0 
             ${isLight 
               ? 'after:[background-image:var(--white-gradient),var(--aurora)]' 
               : 'after:[background-image:var(--dark-gradient),var(--aurora-dark)]'
             }
-            after:[background-size:200%,_100%] 
-            after:animate-aurora after:[background-attachment:fixed] after:mix-blend-screen
+            after:[background-size:180%,_90%] 
+            after:animate-aurora after:mix-blend-screen
             pointer-events-none
-            absolute -inset-[10px] ${isLight ? 'opacity-50' : 'opacity-70'} will-change-transform`,
+            absolute -inset-[10px] ${isLight ? 'opacity-50' : 'opacity-70'} 
+            will-change-[background-position]
+            [contain:layout_style_paint]
+            [transform:translateZ(0)]
+            [isolation:isolate]`,
             showRadialGradient &&
               `[mask-image:radial-gradient(ellipse_at_100%_0%,black_10%,var(--transparent)_70%)]`
           )}
+          style={{
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            isolation: 'isolate',
+            willChange: 'background-position',
+            WebkitTransform: 'translateZ(0)'
+          }}
         ></div>
       </div>
       {children}

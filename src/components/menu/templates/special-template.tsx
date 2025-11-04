@@ -291,10 +291,10 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
 
         {/* Content Section */}
         <div className="p-8 sm:p-10">
-          <h5 className="mb-4 block font-sans text-2xl sm:text-3xl font-semibold leading-snug tracking-normal text-gray-800 antialiased text-right">
+          <h5 className="menu-item-title mb-4 block font-headline text-2xl sm:text-3xl font-semibold leading-snug tracking-normal text-auto-title antialiased text-right">
             {item.title}
           </h5>
-          <p className="block font-sans text-lg sm:text-xl font-light leading-relaxed text-gray-600 antialiased text-right">
+          <p className="block font-body text-lg sm:text-xl font-light leading-relaxed text-auto-description antialiased text-right">
             {item.description}
           </p>
         </div>
@@ -308,7 +308,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                 <div className="flex flex-col items-center space-y-2 sm:space-y-3">
                   {/* Supplementary Text */}
                   {item.supplementaryText && (
-                    <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
+                    <div className="text-lg sm:text-xl font-bold text-auto-text mb-4 text-right w-full font-headline">
                       {item.supplementaryText}
                     </div>
                   )}
@@ -366,7 +366,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                     <div className="flex flex-col items-center space-y-2 sm:space-y-3">
                       {/* Supplementary Text */}
                       {item.supplementaryText && (
-                        <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
+                        <div className="text-lg sm:text-xl font-bold text-auto-text mb-4 text-right w-full font-headline">
                           {item.supplementaryText}
                         </div>
                       )}
@@ -402,7 +402,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
               <div className="text-center">
                 {/* Supplementary Text */}
                 {item.supplementaryText && (
-                <div className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right w-full font-headline">
+                <div className="text-lg sm:text-xl font-bold text-auto-text mb-4 text-right w-full font-headline">
                   {item.supplementaryText}
                 </div>
               )}
