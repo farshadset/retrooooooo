@@ -75,6 +75,7 @@
     /* Material Design 3 Typography Tokens */
     --md-font-family: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
     --md-font-headline: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+    --font-montserrat: var(--font-montserrat, 'Montserrat', 'Arial', sans-serif);
     
     /* Display Styles */
     --md-display-large-size: 3.5rem; /* 56px */
@@ -588,9 +589,8 @@
     font-family: var(--md-font-headline);
   }
   
-  /* Override font-family for header when custom font is uploaded */
-  /* This ensures custom font works in aurora and spectrum backgrounds */
-  /* Remove this rule to allow inline styles to work */
+  /* Allow inline styles to override font-family for header */
+  /* Custom font will be applied via inline styles in page.tsx */
   
   .md-headline-large {
     font-size: var(--md-headline-large-size);
@@ -1721,5 +1721,193 @@
   100% {
     transform: translate(0px, 0px) scale(1);
   }
+}
+
+/* Custom Radio Group for Theme Presets */
+.custom-radio-group {
+  --transDur: 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1em;
+}
+
+.custom-radio-group form.theme-preset-form {
+  display: flex;
+  gap: 0.1em;
+  max-width: 100%;
+  margin: auto;
+  padding: 0 1em;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.custom-radio-group .radio-label {
+  flex: 1;
+  min-width: 80px;
+  position: relative;
+  display: block;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.custom-radio-group .radio-input {
+  background-image: linear-gradient(
+    #ffffff 33%,
+    #414751 58%,
+    #837b52,
+    #c5baa1,
+    #c3adaa
+  );
+  border-radius: 0;
+  box-shadow:
+    0.1em 0 0 #2726267f inset,
+    -0.1em 0 0 #27262600 inset,
+    0 0.1em 0 #afa490 inset,
+    0 -0.1em 0 #ffffff3f,
+    0 0.2em 0.5em #0000007f,
+    0 -0.1em 0 #926086 inset,
+    -0.1em -0.2em 0 #ffffff7f inset;
+  cursor: pointer;
+  display: block;
+  margin-bottom: 0.5em;
+  width: 100%;
+  height: 0.8em;
+  transition: box-shadow var(--transDur) ease-in-out;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.custom-radio-group .radio-input:checked {
+  background-image: linear-gradient(
+    #ffffff 33%,
+    #414751 58%,
+    #827a7b,
+    #c0b6ac,
+    #c3adaa
+  );
+  box-shadow:
+    0.1em 0 0 #272626af inset,
+    -0.1em 0 0 #272626 inset,
+    0 0.1em 0 #847a62 inset,
+    0 -0.1em 0 #ffffff3f,
+    0 0.1em 0 #ffffff7f,
+    0 -0.1em 0 #722257 inset,
+    -0.1em -0.2em 0 #ffffff7f inset;
+}
+
+.custom-radio-group .radio-input:checked + span {
+  opacity: 1;
+}
+
+.custom-radio-group .radio-input:focus {
+  outline: transparent;
+}
+
+.custom-radio-group .radio-input + span {
+  opacity: 0.65;
+  transition: opacity var(--transDur) ease-in-out;
+  font-size: 0.875rem;
+  display: block;
+}
+
+/* First and last input specific styles - RTL aware */
+[dir="rtl"] .custom-radio-group .radio-label:first-child .radio-input {
+  border-radius: 0 0.4em 0.4em 0;
+}
+
+[dir="rtl"] .custom-radio-group .radio-label:last-child .radio-input {
+  border-radius: 0.4em 0 0 0.4em;
+}
+
+[dir="ltr"] .custom-radio-group .radio-label:first-child .radio-input {
+  border-radius: 0.4em 0 0 0.4em;
+}
+
+[dir="ltr"] .custom-radio-group .radio-label:last-child .radio-input {
+  border-radius: 0 0.4em 0.4em 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .custom-radio-group .radio-input {
+    background-image: linear-gradient(
+      #ffffff 33%,
+      #414751 58%,
+      #837b52,
+      #c5baa1,
+      #c3adaa
+    );
+    box-shadow:
+      0.1em 0 0 #2726267f inset,
+      -0.1em 0 0 #27262600 inset,
+      0 0.1em 0 #afa490 inset,
+      0 -0.1em 0 #0000001f,
+      0 0.2em 0.5em #0000007f,
+      0 -0.1em 0 #926086 inset,
+      -0.1em -0.2em 0 #ffffff7f inset;
   }
+
+  .custom-radio-group .radio-input:checked {
+    background-image: linear-gradient(
+      #ffffff 33%,
+      #414751 58%,
+      #827a7b,
+      #c0b6ac,
+      #c3adaa
+    );
+  }
+}
+
+/* Menu Item Font Color Mode Switch */
+.switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: 2em;
+}
+
+/* Hide default HTML checkbox */
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The slider */
+.switch .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  box-shadow: inset 2px 5px 10px rgba(0,0,0,0.3);
+  transition: .4s;
+  border-radius: 5px;
+}
+
+.switch .slider:before {
+  position: absolute;
+  content: "";
+  height: 1.4em;
+  width: 0.1em;
+  border-radius: 0px;
+  left: 0.3em;
+  bottom: 0.3em;
+  background-color: white;
+  transition: .4s;
+}
+
+.switch input:checked + .slider {
+  background-color: #171717;
+  box-shadow: inset 2px 5px 10px rgb(0, 0, 0);
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(2.8em) rotate(360deg);
+}
 

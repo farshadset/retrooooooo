@@ -442,7 +442,7 @@ export function AdminLogin({
                   </button>
                   
                   {/* Divider */}
-                  <div className="h-px bg-border my-2"></div>
+                  <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
                   
                   {/* Action Buttons - Only show when there are unsaved changes */}
                   {hasUnsavedChanges && (
@@ -472,7 +472,7 @@ export function AdminLogin({
                       </button>
                       
                       {/* Divider */}
-                      <div className="h-px bg-border my-2"></div>
+                      <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
                     </>
                   )}
                   
@@ -489,7 +489,7 @@ export function AdminLogin({
               )}
               
               {/* Divider */}
-              <div className="h-px bg-border my-2"></div>
+              <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
               
               {/* Templates Section - Only show for admin users */}
               {isLoggedIn && (
@@ -516,7 +516,7 @@ export function AdminLogin({
               </button>
               
               {/* Divider */}
-              <div className="h-px bg-border my-2"></div>
+              <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
               
               {/* Forget Admin Info Button - Last Item */}
               <button

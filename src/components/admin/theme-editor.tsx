@@ -2,7 +2,7 @@
 
 
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 
 import { createPortal } from 'react-dom'
 
@@ -380,7 +380,13 @@ const getDynamicTextColor = (hslColor: string): string => {
 const getDynamicBorderColor = (textColor: string): string => {
   // If text is black (#080702 or similar dark color), return white
   // If text is white (#EFEFEF or similar light color), return black
-  if (textColor === '#080702' || textColor.toLowerCase().includes('080702')) {
+  // Check if text color is dark (contains 080702 or is a dark hex)
+  const isDarkText = textColor === '#080702' || 
+                     textColor.toLowerCase().includes('080702') ||
+                     textColor.toLowerCase().includes('#000') ||
+                     (textColor.startsWith('#') && parseInt(textColor.slice(1, 3), 16) < 128)
+  
+  if (isDarkText) {
     return 'rgba(255, 255, 255, 0.5)'
   } else {
     return 'rgba(8, 7, 2, 0.5)'
@@ -926,6 +932,10 @@ export function ThemeEditor({
 
   const { currentTheme, setTheme, applyPreset, resetToDefault, revertChanges, saveTheme, hasUnsavedChanges, presets } = useTheme()
 
+  // Get dynamic text color and border color based on background
+  const textColor = getDynamicTextColor(currentTheme.colors.background)
+  const borderColor = getDynamicBorderColor(textColor)
+
   const { 
 
     hasUnsavedChanges: hasMenuChanges, 
@@ -979,6 +989,28 @@ export function ThemeEditor({
       !currentTheme.spectrumBackground
     )
   }, [currentTheme, presets])
+
+  // Determine which preset is currently active
+  const activePresetId = useMemo(() => {
+    for (const preset of presets) {
+      const config = preset.config
+      // Compare key properties to determine if current theme matches this preset
+      const matchesColors = 
+        currentTheme.colors.background === config.colors.background &&
+        currentTheme.colors.primary === config.colors.primary &&
+        currentTheme.colors.accent === config.colors.accent
+      
+      const matchesBackground = 
+        (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
+        (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
+        (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
+      
+      if (matchesColors && matchesBackground) {
+        return preset.id
+      }
+    }
+    return null // No preset matches exactly
+  }, [currentTheme, presets])
   
   const [backgroundImageUploading, setBackgroundImageUploading] = useState(false)
   const [backgroundImageError, setBackgroundImageError] = useState('')
@@ -986,6 +1018,65 @@ export function ThemeEditor({
   const [isEditingInProgress, setIsEditingInProgress] = useState(false)
 
   const [openSection, setOpenSection] = useState<string | null>(null)
+  
+  // Menu item font color mode (dark/light)
+  // Dark mode colors
+  const darkModeColors = useMemo(() => ({
+    itemTitleColor: hexToHsl('#0A0A0A') || '0 0% 4%',
+    itemDescriptionColor: hexToHsl('#383838') || '0 0% 22%',
+    itemSupplementaryTextColor: hexToHsl('#383838') || '0 0% 22%',
+  }), [])
+  
+  // Light mode colors
+  const lightModeColors = useMemo(() => ({
+    itemTitleColor: hexToHsl('#FBF8F8') || '0 3% 99%',
+    itemDescriptionColor: hexToHsl('#E8E8E8') || '0 0% 91%',
+    itemSupplementaryTextColor: hexToHsl('#E8E8E8') || '0 0% 91%',
+  }), [])
+  
+  // Check if current colors match dark or light mode
+  const checkCurrentMode = useMemo(() => {
+    const currentTitle = currentTheme.colors.itemTitleColor || '0 0% 9%'
+    const currentDesc = currentTheme.colors.itemDescriptionColor || '0 0% 40%'
+    const currentSupp = currentTheme.colors.itemSupplementaryTextColor || '0 0% 20%'
+    
+    // Check if matches dark mode
+    const matchesDark = 
+      currentTitle === darkModeColors.itemTitleColor &&
+      currentDesc === darkModeColors.itemDescriptionColor &&
+      currentSupp === darkModeColors.itemSupplementaryTextColor
+    
+    // Check if matches light mode
+    const matchesLight = 
+      currentTitle === lightModeColors.itemTitleColor &&
+      currentDesc === lightModeColors.itemDescriptionColor &&
+      currentSupp === lightModeColors.itemSupplementaryTextColor
+    
+    return matchesDark ? 'dark' : matchesLight ? 'light' : null
+  }, [currentTheme.colors.itemTitleColor, currentTheme.colors.itemDescriptionColor, currentTheme.colors.itemSupplementaryTextColor, darkModeColors, lightModeColors])
+  
+  const [isDarkMode, setIsDarkMode] = useState(checkCurrentMode === 'dark')
+  
+  // Update isDarkMode when checkCurrentMode changes
+  useEffect(() => {
+    if (checkCurrentMode === 'dark') {
+      setIsDarkMode(true)
+    } else if (checkCurrentMode === 'light') {
+      setIsDarkMode(false)
+    }
+  }, [checkCurrentMode])
+  
+  // Toggle between dark and light mode
+  const handleModeToggle = (checked: boolean) => {
+    setIsDarkMode(checked)
+    if (checked) {
+      // Apply dark mode colors
+      updateColors(darkModeColors)
+    } else {
+      // Apply light mode colors
+      updateColors(lightModeColors)
+    }
+  }
 
 
 
@@ -1165,7 +1256,10 @@ export function ThemeEditor({
 
           {/* Header */}
 
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border px-4 sm:px-6">
+          <CardHeader 
+            className="flex flex-row items-center justify-between space-y-0 pb-4 border-b px-4 sm:px-6"
+            style={{ borderColor: borderColor }}
+          >
 
             <div className="flex items-center space-x-4 flex-1 min-w-0">
 
@@ -1276,30 +1370,22 @@ export function ThemeEditor({
 
                   </h3>
 
-                  <div className="grid grid-cols-2 gap-2">
-
-                    {presets.map((preset) => (
-
-                      <Button
-
-                        key={preset.id}
-
-                        variant="outline"
-
-                        size="sm"
-
-                        onClick={() => applyPreset(preset.id)}
-
-                        className="text-xs"
-
-                      >
-
-                        {preset.name}
-
-                      </Button>
-
-                    ))}
-
+                  <div className="custom-radio-group">
+                    <form className="theme-preset-form">
+                      {presets.map((preset) => (
+                        <label key={preset.id} className="radio-label">
+                          <input
+                            type="radio"
+                            name="theme-preset"
+                            value={preset.id}
+                            checked={activePresetId === preset.id}
+                            onChange={() => applyPreset(preset.id)}
+                            className="radio-input"
+                          />
+                          <span>{preset.name}</span>
+                        </label>
+                      ))}
+                    </form>
                   </div>
 
                 </div>
@@ -1324,7 +1410,7 @@ export function ThemeEditor({
 
                 >
 
-                  <div className="pt-4">
+                  <div className="pt-4 space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <PopupColorPicker
                         label="پس‌زمینه"
@@ -1337,6 +1423,62 @@ export function ThemeEditor({
                         value={currentTheme.colors.primary}
                         onChange={(value) => updateColors({ primary: value })}
                       />
+                    </div>
+
+                    {/* Menu Item Font Colors */}
+                    <div 
+                      className="space-y-3 pt-2 border-t"
+                      style={{ borderColor: borderColor }}
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 
+                          className="text-sm font-semibold" 
+                          style={{ color: textColor }}
+                        >
+                          رنگ فونت آیتم‌های منو
+                        </h4>
+                        <div className="flex items-center gap-2">
+                          <span 
+                            className="text-xs" 
+                            style={{ color: textColor }}
+                          >
+                            روشن
+                          </span>
+                          <label className="switch">
+                            <input 
+                              type="checkbox" 
+                              checked={isDarkMode}
+                              onChange={(e) => handleModeToggle(e.target.checked)}
+                            />
+                            <span className="slider"></span>
+                          </label>
+                          <span 
+                            className="text-xs" 
+                            style={{ color: textColor }}
+                          >
+                            تیره
+                          </span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <PopupColorPicker
+                          label="رنگ نام آیتم"
+                          value={currentTheme.colors.itemTitleColor || '0 0% 9%'}
+                          onChange={(value) => updateColors({ itemTitleColor: value })}
+                        />
+
+                        <PopupColorPicker
+                          label="رنگ توضیحات"
+                          value={currentTheme.colors.itemDescriptionColor || '0 0% 40%'}
+                          onChange={(value) => updateColors({ itemDescriptionColor: value })}
+                        />
+
+                        <PopupColorPicker
+                          label="رنگ توضیحات اضافی"
+                          value={currentTheme.colors.itemSupplementaryTextColor || '0 0% 20%'}
+                          onChange={(value) => updateColors({ itemSupplementaryTextColor: value })}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -3389,7 +3531,10 @@ export function ThemeEditor({
                         
                         {/* Category Navigation */}
 
-                        <nav className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
+                        <nav 
+                          className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b shadow-sm"
+                          style={{ borderColor: borderColor }}
+                        >
 
                           <div className="container mx-auto px-3 sm:px-4">
 
@@ -3655,7 +3800,10 @@ export function ThemeEditor({
                         
                         {/* Category Navigation */}
 
-                        <nav className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
+                        <nav 
+                          className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b shadow-sm"
+                          style={{ borderColor: borderColor }}
+                        >
 
                           <div className="container mx-auto px-3 sm:px-4">
 
@@ -3855,7 +4003,10 @@ export function ThemeEditor({
                         
                         {/* Navbar Preview */}
 
-                        <div className="bg-background/90 backdrop-blur-md border-b border-border p-4">
+                        <div 
+                          className="bg-background/90 backdrop-blur-md border-b p-4"
+                          style={{ borderColor: borderColor }}
+                        >
 
                           <div className="flex gap-3 overflow-x-auto">
 
@@ -3942,7 +4093,10 @@ export function ThemeEditor({
                         
                         {/* Category Navigation */}
 
-                        <nav className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
+                        <nav 
+                          className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b shadow-sm"
+                          style={{ borderColor: borderColor }}
+                        >
 
                           <div className="container mx-auto px-3 sm:px-4">
 
@@ -4511,7 +4665,10 @@ export function ThemeEditor({
 
                 {/* Fixed Footer with Buttons */}
 
-                <div className="flex-shrink-0 border-t border-border p-6">
+                <div 
+                  className="flex-shrink-0 border-t p-6"
+                  style={{ borderColor: borderColor }}
+                >
 
                   <div className="flex space-x-2">
 
@@ -4621,7 +4778,10 @@ export function ThemeEditor({
 
           {/* Footer Actions */}
 
-          <div className="border-t border-border p-4 flex items-center justify-between bg-background/50">
+          <div 
+            className="border-t p-4 flex items-center justify-between bg-background/50"
+            style={{ borderColor: borderColor }}
+          >
 
             <div className="flex items-center space-x-2">
 

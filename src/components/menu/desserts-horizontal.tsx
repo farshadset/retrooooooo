@@ -190,11 +190,11 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         )}
-                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold text-auto-title relative z-10" style={{ color: 'hsl(var(--auto-title-color))' }}>
+                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold relative z-10" style={{ color: 'hsl(var(--item-title-color))' }}>
                           {config.title}
                         </h2>
                       </div>
-                      <p className="text-sm sm:text-base text-auto-muted-foreground mt-4 sm:mt-2 relative z-10" style={{ color: 'hsl(var(--auto-muted-foreground))' }}>
+                      <p className="text-sm sm:text-base mt-4 sm:mt-2 relative z-10" style={{ color: 'hsl(var(--item-description-color))' }}>
                         {dessertsItems.length} {config.description}
                       </p>
                     </div>
@@ -272,12 +272,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                     {/* Content Section - Mobile responsive */}
                     <div className="p-3 sm:p-4 md:p-5 flex flex-col relative z-20">
                       {/* Title - Mobile responsive */}
-                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold text-auto-title mb-2 sm:mb-3 leading-tight font-headline">
+                      <h3 className="menu-item-title text-lg sm:text-xl md:text-2xl font-bold mb-2 sm:mb-3 leading-tight font-headline" style={{ color: 'hsl(var(--item-title-color))' }}>
                         {item.title}
                       </h3>
                       
                       {/* Description - Mobile responsive */}
-                      <p className="text-sm sm:text-base text-auto-description leading-relaxed font-body group-hover:text-auto-text/80 mb-3 sm:mb-4 line-clamp-2">
+                      <p className="text-sm sm:text-base leading-relaxed font-body mb-3 sm:mb-4 line-clamp-2" style={{ color: 'hsl(var(--item-description-color))' }}>
                         {item.description}
                       </p>
                       

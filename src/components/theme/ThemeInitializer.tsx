@@ -48,6 +48,42 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                     // Ignore errors
                   }
                 });
+                
+                // Apply menu item font colors with fallback to auto colors
+                try {
+                  const bgParts = (theme.colors.background || '').split(' ');
+                  const lightnessRaw = bgParts[2] || '50%';
+                  const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''));
+                  const isDarkBackground = lightnessValue < 50;
+                  const isSpectrumBackground = theme.spectrumBackground === true;
+                  const isGradientBackground = theme.gradientBackground === true;
+                  
+                  // Auto colors for fallback
+                  const autoTitleColor = isSpectrumBackground 
+                    ? '0 0% 100%'
+                    : (isGradientBackground 
+                      ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+                      : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
+                  
+                  const autoDescriptionColor = isSpectrumBackground
+                    ? '0 0% 85%'
+                    : (isGradientBackground
+                      ? (isDarkBackground ? '0 0% 85%' : '0 0% 40%')
+                      : (isDarkBackground ? '0 0% 85%' : '0 0% 40%'));
+                  
+                  const autoTextColor = isSpectrumBackground
+                    ? '0 0% 100%'
+                    : (isGradientBackground
+                      ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+                      : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
+                  
+                  // Apply menu item colors with fallback
+                  root.style.setProperty('--item-title-color', theme.colors.itemTitleColor || autoTitleColor);
+                  root.style.setProperty('--item-description-color', theme.colors.itemDescriptionColor || autoDescriptionColor);
+                  root.style.setProperty('--item-supplementary-text-color', theme.colors.itemSupplementaryTextColor || autoTextColor);
+                } catch (e) {
+                  // Ignore errors
+                }
               }
               
               // Apply Material Design CSS variables

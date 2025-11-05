@@ -12,6 +12,9 @@ export interface ThemeColors {
   secondary: string
   muted: string
   mutedForeground: string
+  itemTitleColor?: string // رنگ نام آیتم منو
+  itemDescriptionColor?: string // رنگ توضیحات آیتم منو
+  itemSupplementaryTextColor?: string // رنگ توضیحات اضافی آیتم منو
 }
 
 export interface ThemeTypography {
@@ -155,6 +158,9 @@ export const defaultTheme: ThemeConfig = {
     secondary: '45 30% 90%', // Lighter Beige
     muted: '0 0% 60%', // Muted Gray
     mutedForeground: '0 0% 40%', // Darker Muted Gray
+    itemTitleColor: '0 0% 9%', // رنگ پیش‌فرض نام آیتم (مشکی)
+    itemDescriptionColor: '0 0% 40%', // رنگ پیش‌فرض توضیحات (خاکستری تیره)
+    itemSupplementaryTextColor: '0 0% 20%', // رنگ پیش‌فرض توضیحات اضافی (خاکستری)
   },
   typography: {
     fontFamily: 'Vazirmatn, Tahoma, Arial, sans-serif',

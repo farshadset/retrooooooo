@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Vazirmatn } from 'next/font/google'
+import { Vazirmatn, Montserrat } from 'next/font/google'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/contexts/ThemeContext'
@@ -13,12 +13,20 @@ import { ConditionalSpectrumBackground } from '@/components/spectrum/Conditional
 import { ConditionalBackgroundImage } from '@/components/default/ConditionalBackgroundImage'
 import { ThemeInitializer } from '@/components/theme/ThemeInitializer'
 import { getServerTheme } from '@/lib/get-server-theme'
+import { defaultTheme } from '@/types/theme'
 
 
 const vazirmatn = Vazirmatn({ 
   subsets: ['arabic'],
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
   variable: '--font-vazirmatn',
+  display: 'swap',
+})
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-montserrat',
   display: 'swap',
 })
 
@@ -68,10 +76,16 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   // Load theme from Supabase in server-side to prevent flash
-  const serverTheme = await getServerTheme()
+  let serverTheme
+  try {
+    serverTheme = await getServerTheme()
+  } catch (error) {
+    // Fallback to default theme if server theme fails to load
+    serverTheme = defaultTheme
+  }
   
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no, maximum-scale=1" />
         <meta name="theme-color" content="#DC2626" />
@@ -81,7 +95,7 @@ export default async function RootLayout({
         <meta name="apple-touch-fullscreen" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${vazirmatn.variable} font-body antialiased`}>
+      <body className={`${vazirmatn.variable} ${montserrat.variable} font-body antialiased`}>
         <ThemeInitializer serverTheme={serverTheme} />
         <IOSNavbarScript />
         <IOSDebugConsole />

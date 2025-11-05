@@ -174,7 +174,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
           </div>
           
           {/* Title - Mobile responsive */}
-          <h3 className="menu-item-title text-sm sm:text-base md:text-lg font-bold text-auto-title mb-2 leading-tight font-headline line-clamp-2 text-center">
+          <h3 className="menu-item-title text-sm sm:text-base md:text-lg font-bold mb-2 leading-tight font-headline line-clamp-2 text-center" style={{ color: 'hsl(var(--item-title-color))' }}>
             {item.title}
           </h3>
           
@@ -187,7 +187,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                   <div className="flex flex-col items-center gap-1">
                       {/* Supplementary Text */}
                       {item.supplementaryText && (
-                        <div className="text-sm font-bold text-auto-text mb-1 text-center font-headline">
+                        <div className="text-sm font-bold mb-1 text-center font-headline" style={{ color: 'hsl(var(--item-supplementary-text-color))' }}>
                           {item.supplementaryText}
                         </div>
                       )}
@@ -277,7 +277,7 @@ export function SquareTemplate({ item, className, isAdmin = false, onEditItem, c
                 <div className="flex flex-col items-center gap-1">
                   {/* Supplementary Text */}
                   {item.supplementaryText && (
-                    <div className="text-xs text-auto-description mb-1">
+                    <div className="text-xs mb-1" style={{ color: 'hsl(var(--item-supplementary-text-color))' }}>
                       {item.supplementaryText}
                     </div>
                   )}

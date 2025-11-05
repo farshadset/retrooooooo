@@ -9,6 +9,11 @@ const KEY_NAME = 'theme_data'
  * این برای جلوگیری از Flash of Default Theme استفاده می‌شود
  */
 export async function getServerTheme(): Promise<ThemeConfig> {
+  // Only run on server
+  if (typeof window !== 'undefined') {
+    return defaultTheme
+  }
+
   try {
     const { data, error } = await supabaseServer
       .from(TABLE_NAME)

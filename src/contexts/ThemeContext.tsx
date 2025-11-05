@@ -195,6 +195,15 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             : (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
           root.style.setProperty('--auto-price-color', autoPriceColor)
 
+          // Apply menu item font colors (use theme colors if set, otherwise fallback to auto colors)
+          const itemTitleColor = currentTheme.colors.itemTitleColor || autoTitleColor
+          const itemDescriptionColor = currentTheme.colors.itemDescriptionColor || autoDescriptionColor
+          const itemSupplementaryTextColor = currentTheme.colors.itemSupplementaryTextColor || autoTextColor
+          
+          root.style.setProperty('--item-title-color', itemTitleColor)
+          root.style.setProperty('--item-description-color', itemDescriptionColor)
+          root.style.setProperty('--item-supplementary-text-color', itemSupplementaryTextColor)
+
           // Also update standard foreground colors when background is dark
           if (isDarkBackground) {
             root.style.setProperty('--foreground', '0 0% 100%')
@@ -327,17 +336,29 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         customFontUrl: currentTheme.header.customFontUrl,
       }
       
+      // حفظ رنگ‌های فونت منو (نام آیتم، توضیحات، توضیحات اضافی)
+      const preservedMenuColors = {
+        itemTitleColor: currentTheme.colors.itemTitleColor,
+        itemDescriptionColor: currentTheme.colors.itemDescriptionColor,
+        itemSupplementaryTextColor: currentTheme.colors.itemSupplementaryTextColor,
+      }
+      
       // اطمینان از اینکه تمام فیلدها شامل auroraBackground و gradientBackground کپی می‌شوند
       const newTheme = {
         ...preset.config,
         header: preservedHeader, // حفظ تنظیمات header
+        colors: {
+          ...preset.config.colors,
+          ...preservedMenuColors, // حفظ رنگ‌های فونت منو
+        },
         auroraBackground: preset.config.auroraBackground ?? false,
         gradientBackground: preset.config.gradientBackground ?? false
       }
       console.log('🎨 Applying preset:', presetId, {
         auroraBackground: newTheme.auroraBackground,
         gradientBackground: newTheme.gradientBackground,
-        preservedHeader: preservedHeader
+        preservedHeader: preservedHeader,
+        preservedMenuColors: preservedMenuColors
       })
       setCurrentTheme(newTheme)
     }

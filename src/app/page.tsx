@@ -87,11 +87,23 @@ export default function HomePage() {
         setFontLoaded(true)
         
         // Force a re-render by updating DOM directly as fallback
-        const headerElements = document.querySelectorAll('.md-display-small, .mobile-headline')
-        headerElements.forEach((el) => {
-          if (el instanceof HTMLElement && currentTheme.header.customFontName) {
-            el.style.fontFamily = `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily} !important`
-          }
+        // Use requestAnimationFrame to ensure DOM is ready
+        requestAnimationFrame(() => {
+          // Wait for next frame to ensure font is fully loaded
+          requestAnimationFrame(() => {
+            const headerElements = document.querySelectorAll('h1.md-display-small.mobile-headline, h1.md-display-small')
+            headerElements.forEach((el) => {
+              if (el instanceof HTMLElement && currentTheme.header.customFontName) {
+                const fontFamily = `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
+                // Remove existing font-family style first
+                el.style.removeProperty('font-family')
+                // Then set new font-family with important flag
+                el.style.setProperty('font-family', fontFamily, 'important')
+                // Force browser to recognize the font change
+                el.style.fontFamily = fontFamily
+              }
+            })
+          })
         })
       }).catch((error) => {
         console.error('❌ Font loading error:', error, fontFamilyName, url)
@@ -287,6 +299,7 @@ export default function HomePage() {
               {currentTheme.header.type === 'text' && (
                 <h1 
                   className="md-display-small mobile-headline" 
+                  suppressHydrationWarning
                   style={{ 
                     fontFamily: currentTheme.header.customFontName
                       ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
@@ -295,7 +308,7 @@ export default function HomePage() {
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
                       : undefined
-                  } as React.CSSProperties}
+                  } as React.CSSProperties & Record<string, string>}
                 >
                   {currentTheme.header.title}
                 </h1>
@@ -320,6 +333,7 @@ export default function HomePage() {
                   </div>
                   <h1 
                     className="md-display-small mobile-headline text-sm sm:text-base" 
+                    suppressHydrationWarning
                     style={{ 
                       fontFamily: currentTheme.header.customFontName
                         ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
@@ -373,7 +387,7 @@ export default function HomePage() {
                 <div key={category.id} id={`category-${category.id}`} data-category={category.id} className="category-section">
                   {/* Category Header - Material Design 3 Typography */}
                   <div className="mb-8 sm:mb-12 text-center">
-                    <h2 className="md-headline-medium mobile-headline text-auto-title font-headline">
+                    <h2 className="md-headline-medium mobile-headline font-headline" style={{ color: 'hsl(var(--item-title-color))' }}>
                       {category.name}
                     </h2>
                   </div>
