@@ -1,0 +1,92 @@
+# متن‌ فایل‌ها همیشه با LF ذخیره شود (برای سازگاری با Linux و سرورها)
+* text=auto eol=lf
+
+# فایل‌های TypeScript و JavaScript
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# فایل‌های استایل
+*.css text eol=lf
+*.scss text eol=lf
+*.sass text eol=lf
+*.less text eol=lf
+
+# فایل‌های HTML و Markdown
+*.html text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+# فایل‌های کانفیگ
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.conf text eol=lf
+*.config text eol=lf
+
+# فایل‌های SQL
+*.sql text eol=lf
+
+# فایل‌های Shell Script
+*.sh text eol=lf
+*.bash text eol=lf
+
+# فایل‌های PowerShell (اگر نیاز باشد)
+*.ps1 text eol=lf
+
+# فایل‌های Batch (اگر نیاز باشد)
+*.bat text eol=lf
+*.cmd text eol=lf
+
+# فایل‌های باینری که نباید تغییر داده شوند
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.svg binary
+*.avif binary
+
+# فایل‌های ویدیو و صدا
+*.mp4 binary
+*.mov binary
+*.avi binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+
+# فونت‌ها
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# فایل‌های فشرده
+*.zip binary
+*.tar binary
+*.gz binary
+*.rar binary
+*.7z binary
+
+# فایل‌های اجرایی
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# فایل‌های تولید شده (بهتر است ignore شوند)
+*.min.js binary
+*.min.css binary
+
+# فایل‌های خاص Git
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+

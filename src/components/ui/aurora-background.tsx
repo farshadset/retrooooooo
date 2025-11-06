@@ -21,12 +21,19 @@ export const AuroraBackground = ({
   return (
     <div
       className={cn(
-        "relative flex flex-col h-[100vh] items-center justify-center transition-bg",
+        "relative flex flex-col items-center justify-center transition-bg",
         isLight 
           ? "bg-[hsl(45,20%,92%)] dark:bg-[hsl(45,20%,94%)] text-slate-950" 
           : "bg-[hsl(240,20%,8%)] text-white",
         className
       )}
+      style={{
+        width: '100vw',
+        height: '100vh',
+        minHeight: '100%',
+        minWidth: '100%',
+        ...props.style,
+      }}
       {...props}
     >
       <div className="absolute inset-0 overflow-hidden">

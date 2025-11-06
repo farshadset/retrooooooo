@@ -53,9 +53,21 @@ export function ConditionalAuroraBackground() {
   
   return (
     <AuroraBackground 
-      className="fixed inset-0 z-0 pointer-events-none w-full h-full" 
+      className="fixed inset-0 z-0 pointer-events-none" 
       showRadialGradient={true}
       variant={variant}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        minHeight: '100vh',
+        minWidth: '100vw',
+        zIndex: 0,
+      }}
     />
   )
 }

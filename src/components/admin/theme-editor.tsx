@@ -1018,7 +1018,7 @@ export function ThemeEditor({
   const [isEditingInProgress, setIsEditingInProgress] = useState(false)
 
   const [openSection, setOpenSection] = useState<string | null>(null)
-  
+
   // Menu item font color mode (dark/light)
   // Dark mode colors
   const darkModeColors = useMemo(() => ({
@@ -1372,7 +1372,7 @@ export function ThemeEditor({
 
                   <div className="custom-radio-group">
                     <form className="theme-preset-form">
-                      {presets.map((preset) => (
+                    {presets.map((preset) => (
                         <label key={preset.id} className="radio-label">
                           <input
                             type="radio"

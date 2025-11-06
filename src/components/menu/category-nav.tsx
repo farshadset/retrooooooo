@@ -78,16 +78,16 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
   const isDarkBackground = lightnessValue < 50
   
-  // For spectrum background: always white text
+  // For spectrum background: use background lightness (white if dark, dark if light)
   // For gradient background: use dynamic color (based on background/primary lightness)
   // Otherwise: use default
   const textColorClass = currentTheme.spectrumBackground
-    ? 'text-white'
+    ? (isDarkBackground ? 'text-white' : 'text-[#080702]')
     : (currentTheme.gradientBackground 
       ? (isDarkBackground ? 'text-white' : 'text-[#080702]')
       : 'text-foreground')
   const textColorActiveClass = currentTheme.spectrumBackground
-    ? 'text-white'
+    ? (isDarkBackground ? 'text-white' : 'text-[#080702]')
     : (currentTheme.gradientBackground
       ? (isPrimaryLight ? 'text-[#080702]' : 'text-white')
       : 'text-primary-foreground')
@@ -512,17 +512,19 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
                   getButtonClasses(),
                   "rounded-lg sm:rounded-xl border-2 transition-all duration-300 ease-in-out",
                   "bg-transparent backdrop-blur-md border-transparent",
-                  // Default text color
+                  // Default text color (non-active items)
+                  // For spectrum background: use background lightness (white if dark, dark if light)
+                  // For gradient background: use background lightness
                   !isActive && (currentTheme.spectrumBackground
-                    ? "text-white font-medium font-body"
+                    ? (isDarkBackground ? "text-white font-medium font-body" : "text-[#080702] font-medium font-body")
                     : (currentTheme.gradientBackground 
                       ? (isDarkBackground ? "text-white font-medium font-body" : "text-[#080702] font-medium font-body")
                       : "text-auto-text font-medium font-body")),
                   // Active state text color - must come after default
-                  // For spectrum background: always white
+                  // For spectrum background: use background lightness (white if dark, dark if light)
                   // For gradient background: use primary lightness
                   isActive && (currentTheme.spectrumBackground
-                    ? "text-white font-semibold"
+                    ? (isDarkBackground ? "text-white font-semibold" : "text-[#080702] font-semibold")
                     : (currentTheme.gradientBackground
                       ? (isPrimaryLight ? "text-[#080702] font-semibold" : "text-white font-semibold")
                       : "text-primary-foreground font-semibold")),
@@ -534,17 +536,19 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
                     "shadow-[0_0_12px_2px_hsl(var(--primary)/0.2)]"
                   ],
                   // Active state styles - better contrast
-                  // For spectrum background: always white text
+                  // For spectrum background: use background lightness (white if dark, dark if light)
                   // For gradient background: use primary lightness
                   isActive && [
                     currentTheme.spectrumBackground
-                      ? "bg-primary text-white"
+                      ? (isDarkBackground ? "bg-primary text-white" : "bg-primary text-[#080702]")
                       : (currentTheme.gradientBackground 
                         ? (isPrimaryLight ? "bg-primary text-[#080702]" : "bg-primary text-white")
                         : "bg-primary text-primary-foreground"),
                     "border-primary/20 shadow-[0_0_12px_2px_hsl(var(--primary)/0.4)]",
                     currentTheme.spectrumBackground
-                      ? "hover:bg-primary hover:text-white hover:border-primary/20 hover:scale-100"
+                      ? (isDarkBackground 
+                          ? "hover:bg-primary hover:text-white hover:border-primary/20 hover:scale-100"
+                          : "hover:bg-primary hover:text-[#080702] hover:border-primary/20 hover:scale-100")
                       : (currentTheme.gradientBackground
                         ? (isPrimaryLight 
                             ? "hover:bg-primary hover:text-[#080702] hover:border-primary/20 hover:scale-100"

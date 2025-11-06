@@ -94,9 +94,9 @@ export default async function RootLayout({
         <meta name="format-detection" content="telephone=no" />
         <meta name="apple-touch-fullscreen" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-      </head>
-      <body className={`${vazirmatn.variable} ${montserrat.variable} font-body antialiased`}>
         <ThemeInitializer serverTheme={serverTheme} />
+      </head>
+      <body className={`${vazirmatn.variable} ${montserrat.variable} font-body antialiased`} style={{ background: 'transparent' }}>
         <IOSNavbarScript />
         <IOSDebugConsole />
         <ThemeProvider>

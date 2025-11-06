@@ -18,6 +18,156 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
       dangerouslySetInnerHTML={{
         __html: `
           (function() {
+            function applyTheme(theme) {
+              try {
+                const root = document.documentElement;
+                if (!root || !root.style) return;
+                
+                // Apply theme colors to CSS variables immediately
+                if (theme.colors) {
+                  Object.entries(theme.colors).forEach(([key, value]) => {
+                    const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                    try {
+                      root.style.setProperty('--' + cssVar, value, 'important');
+                    } catch (e) {
+                      // Ignore errors
+                    }
+                  });
+                  
+                  // Apply menu item font colors with fallback to auto colors
+                  try {
+                    const bgParts = (theme.colors.background || '').split(' ');
+                    const lightnessRaw = bgParts[2] || '50%';
+                    const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''));
+                    const isDarkBackground = lightnessValue < 50;
+                    const isSpectrumBackground = theme.spectrumBackground === true;
+                    const isGradientBackground = theme.gradientBackground === true;
+                    
+                    // Auto colors for fallback
+                    const autoTitleColor = isSpectrumBackground 
+                      ? '0 0% 100%'
+                      : (isGradientBackground 
+                        ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+                        : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
+                    
+                    const autoDescriptionColor = isSpectrumBackground
+                      ? '0 0% 85%'
+                      : (isGradientBackground
+                        ? (isDarkBackground ? '0 0% 85%' : '0 0% 40%')
+                        : (isDarkBackground ? '0 0% 85%' : '0 0% 40%'));
+                    
+                    const autoTextColor = isSpectrumBackground
+                      ? '0 0% 100%'
+                      : (isGradientBackground
+                        ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+                        : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
+                    
+                    // Apply menu item colors with fallback
+                    root.style.setProperty('--item-title-color', theme.colors.itemTitleColor || autoTitleColor, 'important');
+                    root.style.setProperty('--item-description-color', theme.colors.itemDescriptionColor || autoDescriptionColor, 'important');
+                    root.style.setProperty('--item-supplementary-text-color', theme.colors.itemSupplementaryTextColor || autoTextColor, 'important');
+                  } catch (e) {
+                    // Ignore errors
+                  }
+                }
+                
+                // Apply Material Design CSS variables with important flag
+                if (theme.colors) {
+                  try {
+                    root.style.setProperty('--md-background', theme.colors.background || '', 'important');
+                    root.style.setProperty('--md-primary', theme.colors.primary || '', 'important');
+                    root.style.setProperty('--md-on-primary', theme.colors.primaryForeground || '', 'important');
+                    root.style.setProperty('--md-secondary', theme.colors.accent || '', 'important');
+                    root.style.setProperty('--md-on-secondary', theme.colors.accentForeground || '', 'important');
+                    root.style.setProperty('--md-surface', theme.colors.card || '', 'important');
+                    root.style.setProperty('--md-on-surface', theme.colors.cardForeground || '', 'important');
+                    root.style.setProperty('--md-outline', theme.colors.border || '', 'important');
+                  } catch (e) {
+                    // Ignore errors
+                  }
+                }
+                
+                // Apply background settings
+                // Remove existing background classes first
+                root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
+                
+                if (theme.auroraBackground === true) {
+                  root.classList.add('aurora-background-active');
+                }
+                if (theme.gradientBackground === true) {
+                  root.classList.add('gradient-background-active');
+                }
+                if (theme.spectrumBackground === true) {
+                  root.classList.add('spectrum-background-active');
+                }
+                
+                // Remove background from body and html when dynamic backgrounds are active
+                const body = document.body;
+                const html = document.documentElement;
+                
+                if (theme.auroraBackground === true || theme.gradientBackground === true || theme.spectrumBackground === true || theme.backgroundImageUrl) {
+                  if (body) {
+                    body.style.setProperty('background', 'transparent', 'important');
+                    body.style.setProperty('background-color', 'transparent', 'important');
+                  }
+                  if (html) {
+                    html.style.setProperty('background', 'transparent', 'important');
+                    html.style.setProperty('background-color', 'transparent', 'important');
+                  }
+                } else {
+                  // Restore default background if no dynamic background
+                  if (body) {
+                    body.style.removeProperty('background');
+                    body.style.removeProperty('background-color');
+                  }
+                  if (html) {
+                    html.style.removeProperty('background');
+                    html.style.removeProperty('background-color');
+                  }
+                }
+              } catch (error) {
+                // Silently fail - theme will load normally via React
+              }
+            }
+            
+            function waitForBody(callback) {
+              if (document.body) {
+                callback();
+                return;
+              }
+              
+              // Wait for body to be available using MutationObserver
+              const observer = new MutationObserver(function(mutations, obs) {
+                if (document.body) {
+                  obs.disconnect();
+                  callback();
+                }
+              });
+              
+              observer.observe(document.documentElement, {
+                childList: true,
+                subtree: true
+              });
+              
+              // Fallback: also try on DOMContentLoaded
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                  if (document.body) {
+                    observer.disconnect();
+                    callback();
+                  }
+                });
+              }
+              
+              // Fallback: timeout after 1 second
+              setTimeout(function() {
+                observer.disconnect();
+                if (document.body) {
+                  callback();
+                }
+              }, 1000);
+            }
+            
             try {
               // Theme loaded from Supabase in server-side
               const serverTheme = ${themeJson};
@@ -35,83 +185,50 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                 // Use server theme if localStorage parse fails
               }
               
-              const root = document.documentElement;
-              if (!root || !root.style) return;
-              
-              // Apply theme colors to CSS variables
-              if (theme.colors) {
-                Object.entries(theme.colors).forEach(([key, value]) => {
-                  const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
-                  try {
-                    root.style.setProperty('--' + cssVar, value);
-                  } catch (e) {
-                    // Ignore errors
+              // Apply theme to root immediately if available
+              if (document.documentElement) {
+                // Apply CSS variables to root immediately (body not needed for this)
+                try {
+                  const root = document.documentElement;
+                  if (theme.colors) {
+                    Object.entries(theme.colors).forEach(([key, value]) => {
+                      const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                      try {
+                        root.style.setProperty('--' + cssVar, value, 'important');
+                      } catch (e) {}
+                    });
+                    
+                    root.style.setProperty('--md-background', theme.colors.background || '', 'important');
+                    root.style.setProperty('--md-primary', theme.colors.primary || '', 'important');
+                    root.style.setProperty('--md-surface', theme.colors.card || '', 'important');
+                    root.style.setProperty('--md-on-primary', theme.colors.primaryForeground || '', 'important');
+                    root.style.setProperty('--md-on-surface', theme.colors.cardForeground || '', 'important');
                   }
+                  
+                  // Apply background classes
+                  root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
+                  if (theme.auroraBackground === true) root.classList.add('aurora-background-active');
+                  if (theme.gradientBackground === true) root.classList.add('gradient-background-active');
+                  if (theme.spectrumBackground === true) root.classList.add('spectrum-background-active');
+                } catch (e) {}
+              }
+              
+              // Wait for body to be available before applying full theme
+              waitForBody(function() {
+                applyTheme(theme);
+              });
+              
+              // Also apply on DOMContentLoaded
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                  applyTheme(theme);
                 });
-                
-                // Apply menu item font colors with fallback to auto colors
-                try {
-                  const bgParts = (theme.colors.background || '').split(' ');
-                  const lightnessRaw = bgParts[2] || '50%';
-                  const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''));
-                  const isDarkBackground = lightnessValue < 50;
-                  const isSpectrumBackground = theme.spectrumBackground === true;
-                  const isGradientBackground = theme.gradientBackground === true;
-                  
-                  // Auto colors for fallback
-                  const autoTitleColor = isSpectrumBackground 
-                    ? '0 0% 100%'
-                    : (isGradientBackground 
-                      ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-                      : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
-                  
-                  const autoDescriptionColor = isSpectrumBackground
-                    ? '0 0% 85%'
-                    : (isGradientBackground
-                      ? (isDarkBackground ? '0 0% 85%' : '0 0% 40%')
-                      : (isDarkBackground ? '0 0% 85%' : '0 0% 40%'));
-                  
-                  const autoTextColor = isSpectrumBackground
-                    ? '0 0% 100%'
-                    : (isGradientBackground
-                      ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-                      : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
-                  
-                  // Apply menu item colors with fallback
-                  root.style.setProperty('--item-title-color', theme.colors.itemTitleColor || autoTitleColor);
-                  root.style.setProperty('--item-description-color', theme.colors.itemDescriptionColor || autoDescriptionColor);
-                  root.style.setProperty('--item-supplementary-text-color', theme.colors.itemSupplementaryTextColor || autoTextColor);
-                } catch (e) {
-                  // Ignore errors
-                }
               }
               
-              // Apply Material Design CSS variables
-              if (theme.colors) {
-                try {
-                  root.style.setProperty('--md-background', theme.colors.background || '');
-                  root.style.setProperty('--md-primary', theme.colors.primary || '');
-                  root.style.setProperty('--md-on-primary', theme.colors.primaryForeground || '');
-                  root.style.setProperty('--md-secondary', theme.colors.accent || '');
-                  root.style.setProperty('--md-on-secondary', theme.colors.accentForeground || '');
-                  root.style.setProperty('--md-surface', theme.colors.card || '');
-                  root.style.setProperty('--md-on-surface', theme.colors.cardForeground || '');
-                  root.style.setProperty('--md-outline', theme.colors.border || '');
-                } catch (e) {
-                  // Ignore errors
-                }
-              }
-              
-              // Apply background settings
-              if (theme.auroraBackground) {
-                root.classList.add('aurora-background-active');
-              }
-              if (theme.gradientBackground) {
-                root.classList.add('gradient-background-active');
-              }
-              if (theme.spectrumBackground) {
-                root.classList.add('spectrum-background-active');
-              }
+              // Apply again on load event to ensure everything is set
+              window.addEventListener('load', function() {
+                applyTheme(theme);
+              });
               
               // Sync server theme to localStorage if not exists
               if (!localStorage.getItem('retro-theme')) {

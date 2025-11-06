@@ -7,6 +7,68 @@
   /* Scroll padding for better mobile navigation */
   html {
     scroll-padding-top: 120px; /* Offset for sticky navbar */
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+  }
+  
+  body {
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+  }
+  
+  /* Ensure fixed backgrounds cover entire viewport */
+  [style*="position: fixed"][style*="inset-0"],
+  .fixed.inset-0 {
+    width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    min-width: 100vw !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 0 !important;
+  }
+  
+  /* Remove background from body/html when dynamic backgrounds are active */
+  html.aurora-background-active,
+  html.gradient-background-active,
+  html.spectrum-background-active {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  
+  body.aurora-background-active,
+  body.gradient-background-active,
+  body.spectrum-background-active {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  
+  /* Apply classes to body when dynamic backgrounds are active */
+  html.aurora-background-active body,
+  html.gradient-background-active body,
+  html.spectrum-background-active body {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  
+  /* Remove background from main content containers when dynamic backgrounds are active */
+  html.aurora-background-active .mobile-portrait,
+  html.gradient-background-active .mobile-portrait,
+  html.spectrum-background-active .mobile-portrait {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  
+  html.aurora-background-active .content-section,
+  html.gradient-background-active .content-section,
+  html.spectrum-background-active .content-section {
+    background: transparent !important;
+    background-color: transparent !important;
   }
   
   :root {
@@ -233,6 +295,8 @@
     /* تنظیم scroll padding برای نوبار sticky */
     scroll-padding-top: 100px;
     scroll-behavior: smooth;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
   }
   
   body {
@@ -240,6 +304,8 @@
     -webkit-text-size-adjust: 100%;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
   }
   
   body::-webkit-scrollbar {
@@ -1570,13 +1636,23 @@
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 6px;
+    height: 6px !important;
+    min-height: 6px !important;
+    max-height: 6px !important;
     background: #2a2a3a;
     border-radius: 3px;
     outline: none;
     cursor: pointer;
+    flex-shrink: 1;
+    flex-grow: 1;
+    align-self: center;
   }
 
+  /* Ensure thumb is centered vertically on the track */
+  .spectrum-slider::-webkit-slider-runnable-track {
+    height: 6px;
+  }
+  
   .spectrum-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -1587,6 +1663,8 @@
     border-radius: 50%;
     cursor: pointer;
     transition: transform 0.1s ease;
+    /* Center thumb: (track height - thumb height) / 2 = (6px - 16px) / 2 = -5px */
+    margin-top: -5px;
   }
 
   .spectrum-slider::-webkit-slider-thumb:hover {
@@ -1601,6 +1679,7 @@
     border-radius: 50%;
     cursor: pointer;
     transition: transform 0.1s ease;
+    box-sizing: border-box;
   }
 
   .spectrum-slider::-moz-range-thumb:hover {
@@ -1608,9 +1687,74 @@
   }
 
   .spectrum-slider::-moz-range-track {
-    height: 6px;
+    height: 6px !important;
+    min-height: 6px !important;
+    max-height: 6px !important;
     background: #2a2a3a;
     border-radius: 3px;
+  }
+  
+  /* Ensure slider height remains constant on all screen sizes - only width should change */
+  @media (max-width: 768px) {
+    .spectrum-slider {
+      height: 6px !important;
+      min-height: 6px !important;
+      max-height: 6px !important;
+      width: 100%;
+      flex-shrink: 1;
+      flex-grow: 1;
+    }
+    
+    .spectrum-slider::-webkit-slider-thumb {
+      width: 16px !important;
+      height: 16px !important;
+      /* Center thumb: (track height - thumb height) / 2 = (6px - 16px) / 2 = -5px */
+      margin-top: -5px !important;
+      flex-shrink: 0;
+    }
+    
+    .spectrum-slider::-moz-range-thumb {
+      width: 16px !important;
+      height: 16px !important;
+      flex-shrink: 0;
+    }
+    
+    .spectrum-slider::-moz-range-track {
+      height: 6px !important;
+      min-height: 6px !important;
+      max-height: 6px !important;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .spectrum-slider {
+      height: 6px !important;
+      min-height: 6px !important;
+      max-height: 6px !important;
+      width: 100%;
+      flex-shrink: 1;
+      flex-grow: 1;
+    }
+    
+    .spectrum-slider::-webkit-slider-thumb {
+      width: 16px !important;
+      height: 16px !important;
+      /* Center thumb: (track height - thumb height) / 2 = (6px - 16px) / 2 = -5px */
+      margin-top: -5px !important;
+      flex-shrink: 0;
+    }
+    
+    .spectrum-slider::-moz-range-thumb {
+      width: 16px !important;
+      height: 16px !important;
+      flex-shrink: 0;
+    }
+    
+    .spectrum-slider::-moz-range-track {
+      height: 6px !important;
+      min-height: 6px !important;
+      max-height: 6px !important;
+    }
   }
 
 /* Gradient animations for dynamic theme - keyframes - smooth, mesmerizing, and spread out */
@@ -1773,11 +1917,16 @@
   display: block;
   margin-bottom: 0.5em;
   width: 100%;
-  height: 0.8em;
+  height: 0.8em !important;
+  min-height: 0.8em !important;
+  max-height: 0.8em !important;
   transition: box-shadow var(--transDur) ease-in-out;
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
+  flex-shrink: 1;
+  flex-grow: 1;
+  align-self: center;
 }
 
 .custom-radio-group .radio-input:checked {
@@ -1828,6 +1977,39 @@
 
 [dir="ltr"] .custom-radio-group .radio-label:last-child .radio-input {
   border-radius: 0 0.4em 0.4em 0;
+}
+
+/* Ensure radio button height remains constant on all screen sizes - only width should change */
+@media (max-width: 768px) {
+  .custom-radio-group .radio-input {
+    height: 0.8em !important;
+    min-height: 0.8em !important;
+    max-height: 0.8em !important;
+    width: 100%;
+    flex-shrink: 1;
+    flex-grow: 1;
+  }
+  
+  .custom-radio-group .radio-label {
+    flex: 1;
+    min-width: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-radio-group .radio-input {
+    height: 0.8em !important;
+    min-height: 0.8em !important;
+    max-height: 0.8em !important;
+    width: 100%;
+    flex-shrink: 1;
+    flex-grow: 1;
+  }
+  
+  .custom-radio-group .radio-label {
+    flex: 1;
+    min-width: 50px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

@@ -56,6 +56,45 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     currentThemeRef.current = currentTheme
   }, [currentTheme])
+  
+  // Apply theme immediately on mount (before other effects) - only run once
+  const hasInitializedRef = useRef(false)
+  useEffect(() => {
+    if (hasInitializedRef.current) return
+    hasInitializedRef.current = true
+    
+    if (typeof document !== 'undefined' && document.documentElement && document.body) {
+      const root = document.documentElement
+      const body = document.body
+      const html = document.documentElement
+      
+      // Apply critical CSS variables immediately
+      if (currentTheme.colors) {
+        try {
+          root.style.setProperty('--md-background', currentTheme.colors.background || '', 'important')
+          root.style.setProperty('--md-primary', currentTheme.colors.primary || '', 'important')
+          root.style.setProperty('--md-surface', currentTheme.colors.card || '', 'important')
+          root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground || '', 'important')
+          root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground || '', 'important')
+          
+          // Manage body/html background
+          const hasDynamicBackground = currentTheme.auroraBackground === true || 
+                                      currentTheme.gradientBackground === true || 
+                                      currentTheme.spectrumBackground === true || 
+                                      !!currentTheme.backgroundImageUrl
+          
+          if (hasDynamicBackground) {
+            body.style.setProperty('background', 'transparent', 'important')
+            body.style.setProperty('background-color', 'transparent', 'important')
+            html.style.setProperty('background', 'transparent', 'important')
+            html.style.setProperty('background-color', 'transparent', 'important')
+          }
+        } catch (e) {
+          // Ignore errors
+        }
+      }
+    }
+  }, [currentTheme]) // Run when theme changes (but only once due to ref check)
 
   // Sync theme from Supabase in background (theme already loaded from localStorage in useState init)
   useEffect(() => {
@@ -97,6 +136,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, []) // Only run once on mount
 
   // Apply theme to CSS variables whenever theme changes
+  // Use useLayoutEffect for synchronous updates to prevent flash
   useEffect(() => {
     if (typeof document !== 'undefined' && document.documentElement) {
       const root = document.documentElement
@@ -105,26 +145,30 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         return
       }
       
-      // Apply color variables
+      // Apply color variables with important flag
       Object.entries(currentTheme.colors).forEach(([key, value]) => {
         const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
         try {
-          root.style.setProperty(`--${cssVar}`, value)
+          root.style.setProperty(`--${cssVar}`, value, 'important')
         } catch (e) {
           // Ignore style errors
         }
       })
 
       // Apply theme colors to Material Design CSS variables
+      // Use 'important' flag to ensure these variables are not overridden
       try {
-        root.style.setProperty('--md-background', currentTheme.colors.background)
-        root.style.setProperty('--md-primary', currentTheme.colors.primary)
-        root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground)
-        root.style.setProperty('--md-secondary', currentTheme.colors.accent)
-        root.style.setProperty('--md-on-secondary', currentTheme.colors.accentForeground)
-        root.style.setProperty('--md-surface', currentTheme.colors.card)
-        root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground)
-        root.style.setProperty('--md-outline', currentTheme.colors.border)
+        root.style.setProperty('--md-background', currentTheme.colors.background || '', 'important')
+        root.style.setProperty('--md-primary', currentTheme.colors.primary || '', 'important')
+        root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground || '', 'important')
+        root.style.setProperty('--md-secondary', currentTheme.colors.accent || '', 'important')
+        root.style.setProperty('--md-on-secondary', currentTheme.colors.accentForeground || '', 'important')
+        root.style.setProperty('--md-surface', currentTheme.colors.card || '', 'important')
+        root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground || '', 'important')
+        root.style.setProperty('--md-outline', currentTheme.colors.border || '', 'important')
+        
+        // Force immediate reflow to ensure styles are applied
+        void root.offsetHeight
       } catch (e) {
         // Ignore style errors
       }
@@ -307,6 +351,39 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         })
       } catch (e) {
         // Ignore typography/layout/effects errors
+      }
+      
+      // Manage body and html background based on dynamic backgrounds
+      try {
+        const body = document.body
+        const html = document.documentElement
+        const hasDynamicBackground = currentTheme.auroraBackground === true || 
+                                    currentTheme.gradientBackground === true || 
+                                    currentTheme.spectrumBackground === true || 
+                                    !!currentTheme.backgroundImageUrl
+        
+        if (hasDynamicBackground) {
+          if (body) {
+            body.style.setProperty('background', 'transparent', 'important')
+            body.style.setProperty('background-color', 'transparent', 'important')
+          }
+          if (html) {
+            html.style.setProperty('background', 'transparent', 'important')
+            html.style.setProperty('background-color', 'transparent', 'important')
+          }
+        } else {
+          // Restore default background if no dynamic background
+          if (body) {
+            body.style.removeProperty('background')
+            body.style.removeProperty('background-color')
+          }
+          if (html) {
+            html.style.removeProperty('background')
+            html.style.removeProperty('background-color')
+          }
+        }
+      } catch (e) {
+        // Ignore background errors
       }
     }
   }, [currentTheme])

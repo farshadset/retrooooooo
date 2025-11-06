@@ -23,6 +23,47 @@ import { Category, MenuItem, TemplateType, NavbarStyle, DessertsSectionConfig } 
 export default function HomePage() {
   const { currentTheme } = useTheme()
   const [fontLoaded, setFontLoaded] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  
+  // Apply header background color directly to ensure it's visible
+  useEffect(() => {
+    // Use requestAnimationFrame to ensure CSS variables are set
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (headerRef.current) {
+          const header = headerRef.current
+          const hasDynamicBackground = currentTheme.auroraBackground === true || 
+                                       currentTheme.gradientBackground === true || 
+                                       currentTheme.spectrumBackground === true || 
+                                       !!currentTheme.backgroundImageUrl
+          
+          if (currentTheme.header.showBackground) {
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-primary').trim()
+            if (primaryColor) {
+              header.style.setProperty('background-color', hasDynamicBackground 
+                ? `hsl(${primaryColor} / 0.9)` 
+                : `hsl(${primaryColor})`, 
+                'important')
+            }
+          } else {
+            const surfaceColor = getComputedStyle(document.documentElement).getPropertyValue('--md-surface').trim()
+            if (surfaceColor) {
+              header.style.setProperty('background-color', hasDynamicBackground 
+                ? `hsl(${surfaceColor} / 0.9)` 
+                : `hsl(${surfaceColor})`, 
+                'important')
+            }
+          }
+          
+          if (hasDynamicBackground) {
+            header.style.setProperty('backdrop-filter', 'blur(12px)', 'important')
+          } else {
+            header.style.removeProperty('backdrop-filter')
+          }
+        }
+      })
+    })
+  }, [currentTheme])
 
   // Load custom font if available
   useEffect(() => {
@@ -273,10 +314,87 @@ export default function HomePage() {
     updateDessertsConfig(config)
   }
 
+  const hasDynamicBackground = currentTheme.auroraBackground === true || 
+                               currentTheme.gradientBackground === true || 
+                               currentTheme.spectrumBackground === true || 
+                               !!currentTheme.backgroundImageUrl
+
+  // Ensure all containers are transparent when dynamic backgrounds are active
+  useEffect(() => {
+    if (!hasDynamicBackground) return
+    
+    const applyTransparentBackgrounds = () => {
+      // Force transparent background on all main containers
+      const containers = [
+        document.querySelector('.mobile-portrait'),
+        document.querySelector('.content-section'),
+        document.body,
+        document.documentElement,
+      ]
+      
+      containers.forEach(container => {
+        if (container instanceof HTMLElement) {
+          container.style.setProperty('background', 'transparent', 'important')
+          container.style.setProperty('background-color', 'transparent', 'important')
+        }
+      })
+    }
+    
+    // Apply immediately
+    applyTransparentBackgrounds()
+    
+    // Apply on DOMContentLoaded
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyTransparentBackgrounds)
+    }
+    
+    // Apply on load
+    window.addEventListener('load', applyTransparentBackgrounds)
+    
+    // Use MutationObserver to watch for style changes
+    const observer = new MutationObserver(() => {
+      applyTransparentBackgrounds()
+    })
+    
+    // Observe body and html for style changes
+    if (document.body) {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['style', 'class'],
+        subtree: true,
+      })
+    }
+    
+    if (document.documentElement) {
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'class'],
+      })
+    }
+    
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('DOMContentLoaded', applyTransparentBackgrounds)
+      window.removeEventListener('load', applyTransparentBackgrounds)
+    }
+  }, [hasDynamicBackground])
+
   return (
-    <div className={`min-h-screen mobile-portrait ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? '' : 'bg-md-background'}`}>
+    <div 
+      ref={(el) => {
+        if (el && hasDynamicBackground) {
+          el.style.setProperty('background', 'transparent', 'important')
+          el.style.setProperty('background-color', 'transparent', 'important')
+        }
+      }}
+      className={`min-h-screen mobile-portrait ${hasDynamicBackground ? '' : 'bg-md-background'}`}
+      style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
+    >
       {/* Header - Material Design 3 optimized */}
-      <header className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}>
+      <header 
+        ref={headerRef}
+        className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}
+      >
         <div className="mobile-container py-md-lg">
           <div className="flex justify-between items-center relative">
             {/* Admin Login - Top Left */}
@@ -379,7 +497,16 @@ export default function HomePage() {
 
 
       {/* Menu Content - Material Design 3 optimized for mobile */}
-      <main className={`content-section mobile-scroll-container relative z-10 ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? '' : 'bg-md-background'}`}>
+      <main 
+        ref={(el) => {
+          if (el && hasDynamicBackground) {
+            el.style.setProperty('background', 'transparent', 'important')
+            el.style.setProperty('background-color', 'transparent', 'important')
+          }
+        }}
+        className={`content-section mobile-scroll-container relative z-10 ${hasDynamicBackground ? '' : 'bg-md-background'}`}
+        style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
+      >
         <div className="mobile-container relative">
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-col space-y-md-2xl">
