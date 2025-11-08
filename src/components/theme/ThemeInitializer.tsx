@@ -35,15 +35,18 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                   });
                   
                   // Apply menu item font colors with fallback to auto colors
+                  // همیشه از تم پیش‌فرض برای محاسبه رنگ‌های خودکار استفاده می‌کنیم
                   try {
-                    const bgParts = (theme.colors.background || '').split(' ');
+                    // استفاده از مقدار ثابت تم پیش‌فرض: '45 56% 88%' (light background)
+                    const defaultBackground = '45 56% 88%';
+                    const bgParts = defaultBackground.split(' ');
                     const lightnessRaw = bgParts[2] || '50%';
                     const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''));
-                    const isDarkBackground = lightnessValue < 50;
+                    const isDarkBackground = lightnessValue < 50; // false برای تم پیش‌فرض
                     const isSpectrumBackground = theme.spectrumBackground === true;
                     const isGradientBackground = theme.gradientBackground === true;
                     
-                    // Auto colors for fallback
+                    // Auto colors for fallback - استفاده از منطق تم پیش‌فرض
                     const autoTitleColor = isSpectrumBackground 
                       ? '0 0% 100%'
                       : (isGradientBackground 

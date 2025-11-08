@@ -854,7 +854,11 @@ export function ItemManagement({
 
                 key={category.id}
 
-                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background  transition-colors"
+                className="flex items-center justify-between p-3 sm:p-4 border border-border transition-colors"
+                style={{
+                  borderRadius: '20px',
+                  background: 'rgba(198, 198, 198, 0.867)'
+                }}
 
               >
 
@@ -1320,7 +1324,11 @@ export function ItemManagement({
 
                       key={item.id}
 
-                      className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background  transition-colors"
+                      className="flex items-center justify-between p-3 sm:p-4 border border-border transition-colors"
+                      style={{
+                        borderRadius: '20px',
+                        background: 'rgba(198, 198, 198, 0.867)'
+                      }}
 
                     >
 

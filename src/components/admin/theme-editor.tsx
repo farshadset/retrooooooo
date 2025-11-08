@@ -375,6 +375,29 @@ const getDynamicTextColor = (hslColor: string): string => {
   }
 }
 
+// Function to get text color for theme editor popup based on spectrum theme
+// When spectrum theme is active, text colors should be dynamic based on background lightness
+const getEditorTextColor = (theme: ThemeConfig): string => {
+  // If spectrum background is active, use dynamic colors based on current theme background
+  if (theme.spectrumBackground === true) {
+    try {
+      // Parse background color to get lightness
+      const bgParts = theme.colors.background.split(' ')
+      const lightnessRaw = bgParts[2] || '50%'
+      const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
+      
+      // If lightness < 50%, use white text, otherwise use black text
+      return lightnessValue < 50 ? '#FFFFFF' : '#000000'
+    } catch (error) {
+      console.error('Error calculating editor text color:', error)
+      return '#000000'
+    }
+  }
+  
+  // For non-spectrum themes, use default text color
+  return '#000000'
+}
+
 // Function to get dynamic border color based on text color
 // If text is black, border should be white, and vice versa
 const getDynamicBorderColor = (textColor: string): string => {
@@ -935,6 +958,9 @@ export function ThemeEditor({
   // Get dynamic text color and border color based on background
   const textColor = getDynamicTextColor(currentTheme.colors.background)
   const borderColor = getDynamicBorderColor(textColor)
+  
+  // Get editor text color for popup (dynamic when spectrum theme is active)
+  const editorTextColor = getEditorTextColor(currentTheme)
 
   const { 
 
@@ -974,12 +1000,56 @@ export function ThemeEditor({
 
   const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | 'spectrum' | 'gradient' | 'background-image' | null>(null)
   
+  // Apply dynamic text colors when spectrum theme is active
+  useEffect(() => {
+    if (currentTheme.spectrumBackground && typeof document !== 'undefined') {
+      const styleId = 'spectrum-editor-text-colors'
+      let styleElement = document.getElementById(styleId)
+      
+      if (!styleElement) {
+        styleElement = document.createElement('style')
+        styleElement.id = styleId
+        document.head.appendChild(styleElement)
+      }
+      
+      // Override text colors for theme editor popup
+      styleElement.textContent = `
+        .modal-overlay [class*="text-foreground"],
+        .modal-overlay [class*="text-muted-foreground"],
+        .modal-overlay .text-foreground,
+        .modal-overlay .text-muted-foreground {
+          color: ${editorTextColor} !important;
+        }
+        .modal-overlay [class*="text-muted-foreground"] {
+          color: ${editorTextColor === '#FFFFFF' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)'} !important;
+        }
+      `
+    } else if (typeof document !== 'undefined') {
+      // Remove style when spectrum theme is not active
+      const styleElement = document.getElementById('spectrum-editor-text-colors')
+      if (styleElement) {
+        styleElement.remove()
+      }
+    }
+    
+    return () => {
+      if (typeof document !== 'undefined') {
+        const styleElement = document.getElementById('spectrum-editor-text-colors')
+        if (styleElement) {
+          styleElement.remove()
+        }
+      }
+    }
+  }, [currentTheme.spectrumBackground, editorTextColor])
+  
   // Check if current theme is default theme
+  // چون حالا رنگ‌های تم پیش‌فرض را برای همه تم‌ها استفاده می‌کنیم،
+  // فقط بر اساس تنظیمات پس‌زمینه تشخیص می‌دهیم
   const isDefaultTheme = useMemo(() => {
     const defaultPreset = presets.find(p => p.id === 'default')
     if (!defaultPreset) return false
     
-    // Compare key colors to determine if it's default theme
+    // بررسی اینکه آیا رنگ‌ها از تم پیش‌فرض هستند و هیچ پس‌زمینه دینامیکی فعال نیست
     return (
       currentTheme.colors.background === defaultPreset.config.colors.background &&
       currentTheme.colors.primary === defaultPreset.config.colors.primary &&
@@ -991,22 +1061,37 @@ export function ThemeEditor({
   }, [currentTheme, presets])
 
   // Determine which preset is currently active
+  // چون حالا فقط تنظیمات پس‌زمینه از تم جدید استفاده می‌شود،
+  // فقط بر اساس تنظیمات پس‌زمینه تشخیص می‌دهیم
   const activePresetId = useMemo(() => {
     for (const preset of presets) {
       const config = preset.config
-      // Compare key properties to determine if current theme matches this preset
-      const matchesColors = 
-        currentTheme.colors.background === config.colors.background &&
-        currentTheme.colors.primary === config.colors.primary &&
-        currentTheme.colors.accent === config.colors.accent
       
-      const matchesBackground = 
-        (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
-        (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
-        (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
-      
-      if (matchesColors && matchesBackground) {
-        return preset.id
+      // برای تم پیش‌فرض: بررسی رنگ‌ها و پس‌زمینه
+      if (preset.id === 'default') {
+        const matchesColors = 
+          currentTheme.colors.background === config.colors.background &&
+          currentTheme.colors.primary === config.colors.primary &&
+          currentTheme.colors.accent === config.colors.accent
+        
+        const matchesBackground = 
+          (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
+          (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
+          (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
+        
+        if (matchesColors && matchesBackground) {
+          return preset.id
+        }
+      } else {
+        // برای تم‌های غیر پیش‌فرض: فقط بر اساس تنظیمات پس‌زمینه
+        const matchesBackground = 
+          (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
+          (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
+          (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
+        
+        if (matchesBackground) {
+          return preset.id
+        }
       }
     }
     return null // No preset matches exactly
@@ -1250,8 +1335,10 @@ export function ThemeEditor({
             backgroundImage: 'linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
             WebkitBackdropFilter: 'blur(40px)',
             backdropFilter: 'blur(40px)',
-            border: '1px solid rgba(255,255,255,0.25)'
-          }}
+            border: '1px solid rgba(255,255,255,0.25)',
+            color: currentTheme.spectrumBackground ? editorTextColor : undefined,
+            '--editor-text-color': editorTextColor
+          } as React.CSSProperties}
         >
 
           {/* Header */}
@@ -1348,7 +1435,14 @@ export function ThemeEditor({
 
 
 
-          <CardContent className="p-0 h-full overflow-hidden">
+          <CardContent 
+            className="p-0 h-full overflow-hidden"
+            style={currentTheme.spectrumBackground ? {
+              color: editorTextColor,
+              '--foreground': editorTextColor,
+              '--muted-foreground': editorTextColor === '#FFFFFF' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)'
+            } as React.CSSProperties : undefined}
+          >
 
             <div className="flex flex-col lg:flex-row h-full">
 
@@ -2904,7 +2998,11 @@ export function ThemeEditor({
 
                                 key={item.id}
 
-                                className="flex items-center justify-between p-3 sm:p-4 border border-border rounded-lg bg-background transition-colors"
+                                className="flex items-center justify-between p-3 sm:p-4 border border-border transition-colors"
+                                style={{
+                                  borderRadius: '20px',
+                                  background: '#c6c6c6dd'
+                                }}
 
                               >
 
