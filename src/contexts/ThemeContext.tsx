@@ -140,6 +140,52 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     if (typeof document !== 'undefined' && document.documentElement) {
       const root = document.documentElement
+      const getCssVar = (name: string) => getComputedStyle(root).getPropertyValue(name).trim()
+      const hslToRgb = (hsl: string): string => {
+        try {
+          const parts = hsl.split(' ')
+          if (parts.length < 3) return ''
+          const h = parseFloat(parts[0])
+          const s = parseFloat(parts[1].replace('%', '')) / 100
+          const l = parseFloat(parts[2].replace('%', '')) / 100
+          const c = (1 - Math.abs(2 * l - 1)) * s
+          const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+          const m = l - c / 2
+          let r = 0, g = 0, b = 0
+          if (h >= 0 && h < 60) { r = c; g = x; b = 0 }
+          else if (h >= 60 && h < 120) { r = x; g = c; b = 0 }
+          else if (h >= 120 && h < 180) { r = 0; g = c; b = x }
+          else if (h >= 180 && h < 240) { r = 0; g = x; b = c }
+          else if (h >= 240 && h < 300) { r = x; g = 0; b = c }
+          else { r = c; g = 0; b = x }
+          const R = Math.round((r + m) * 255)
+          const G = Math.round((g + m) * 255)
+          const B = Math.round((b + m) * 255)
+          return `rgb(${R}, ${G}, ${B})`
+        } catch {
+          return ''
+        }
+      }
+      const verifyThemeConsistency = (label: string) => {
+        if (process.env.NODE_ENV !== 'development') return
+        try {
+          const cssBg = getCssVar('--md-background')
+          const themeBg = currentTheme.colors.background
+          const bodyComputed = getComputedStyle(document.body).backgroundColor
+          const themeBgRgb = hslToRgb(themeBg)
+          const matchesCssVar = cssBg === themeBg
+          const matchesBody = themeBgRgb ? bodyComputed.includes(themeBgRgb.replace(/ /g, '')) || bodyComputed === themeBgRgb : false
+          // eslint-disable-next-line no-console
+          console.log(`🧪 Theme consistency (${label})`, {
+            themeBg,
+            cssVarMdBackground: cssBg,
+            matchesCssVar,
+            bodyBg: bodyComputed,
+            expectedRgb: themeBgRgb,
+            matchesBody
+          })
+        } catch {}
+      }
       
       if (!root || !root.style) {
         return
@@ -373,15 +419,29 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           }
         } else {
           // Restore default background if no dynamic background
-          if (body) {
-            body.style.removeProperty('background')
-            body.style.removeProperty('background-color')
-          }
-          if (html) {
-            html.style.removeProperty('background')
-            html.style.removeProperty('background-color')
+          const bg = currentTheme.colors.background
+          const rgb = bg ? hslToRgb(bg) : ''
+          if (rgb) {
+            if (body) {
+              body.style.setProperty('background', rgb, 'important')
+              body.style.setProperty('background-color', rgb, 'important')
+            }
+            if (html) {
+              html.style.setProperty('background', rgb, 'important')
+              html.style.setProperty('background-color', rgb, 'important')
+            }
+          } else {
+            if (body) {
+              body.style.removeProperty('background')
+              body.style.removeProperty('background-color')
+            }
+            if (html) {
+              html.style.removeProperty('background')
+              html.style.removeProperty('background-color')
+            }
           }
         }
+        setTimeout(() => verifyThemeConsistency('after-apply'), 0)
       } catch (e) {
         // Ignore background errors
       }
@@ -467,6 +527,21 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
             setSavedTheme(currentTheme)
             setHasUnsavedChanges(false)
+            if (process.env.NODE_ENV === 'development') {
+              try {
+                const { supabaseThemeService: svc } = await import('@/lib/supabase-theme-service')
+                const verify = await svc.loadTheme()
+                if (verify.success && verify.theme) {
+                  const matches = JSON.stringify(verify.theme.colors) === JSON.stringify(currentTheme.colors)
+                  // eslint-disable-next-line no-console
+                  console.log('🧪 Storage consistency (after-save)', {
+                    savedBackground: currentTheme.colors.background,
+                    loadedBackground: verify.theme.colors.background,
+                    colorsMatch: matches
+                  })
+                }
+              } catch {}
+            }
             return
           } else {
             console.error('❌ Supabase save failed:', result.error)

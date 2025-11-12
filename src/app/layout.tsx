@@ -84,8 +84,41 @@ export default async function RootLayout({
     serverTheme = defaultTheme
   }
   
+  // Inject critical CSS variables server-side to avoid first-paint mismatch
+  const serverCssVars: Record<string, string> = {
+    '--md-background': serverTheme.colors.background || '',
+    '--md-primary': serverTheme.colors.primary || '',
+    '--md-on-primary': serverTheme.colors.primaryForeground || '',
+    '--md-surface': serverTheme.colors.card || '',
+    '--md-on-surface': serverTheme.colors.cardForeground || '',
+    // Common theme variables used by UI library (e.g. shadcn)
+    '--primary': serverTheme.colors.primary || '',
+    '--primary-foreground': serverTheme.colors.primaryForeground || '',
+    '--background': serverTheme.colors.background || '',
+    '--foreground': serverTheme.colors.foreground || '',
+    '--card': serverTheme.colors.card || '',
+    '--card-foreground': serverTheme.colors.cardForeground || '',
+    '--accent': serverTheme.colors.accent || '',
+    '--accent-foreground': serverTheme.colors.accentForeground || '',
+    '--muted-foreground': serverTheme.colors.mutedForeground || '',
+    '--border': serverTheme.colors.border || '',
+  }
+  
+  // Mark dynamic backgrounds on HTML for CSS to react immediately (no JS needed)
+  const htmlDynamicClasses = [
+    serverTheme.auroraBackground ? 'aurora-background-active' : '',
+    serverTheme.gradientBackground ? 'gradient-background-active' : '',
+    serverTheme.spectrumBackground ? 'spectrum-background-active' : '',
+  ].filter(Boolean).join(' ')
+  
   return (
-    <html lang="fa" dir="rtl" suppressHydrationWarning>
+    <html 
+      lang="fa" 
+      dir="rtl" 
+      suppressHydrationWarning
+      className={htmlDynamicClasses}
+      style={{ ...(serverCssVars as any) }}
+    >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no, maximum-scale=1" />
         <meta name="theme-color" content="#DC2626" />
