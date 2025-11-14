@@ -16,6 +16,7 @@ import { IOSSwitch } from '@/components/ui/ios-switch'
 
 import { StyledUploadButton } from '@/components/ui/styled-upload-button'
 import { uploadImage } from '@/lib/image-upload'
+import { Z_INDEX } from '@/constants/z-index'
 
 import { 
 
@@ -1821,7 +1822,8 @@ export function ItemManagement({
       {showAddCategory && typeof document !== 'undefined' && createPortal(
 
         <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999]"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center"
+          style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setShowAddCategory(false)
@@ -2004,7 +2006,9 @@ export function ItemManagement({
 
         <div 
 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999] p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+
+          style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED }}
 
           onClick={(e) => {
 
@@ -2435,7 +2439,9 @@ export function ItemManagement({
 
               <div
 
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999] p-4"
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+
+                style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT }}
 
                 onClick={(e) => {
 
@@ -2653,7 +2659,9 @@ export function ItemManagement({
 
           <div 
 
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[99999999] p-4"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+
+            style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED }}
 
             onClick={(e) => {
 

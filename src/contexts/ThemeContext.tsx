@@ -51,11 +51,15 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   
   // Use ref to track current theme for comparison in async sync
   const currentThemeRef = useRef<ThemeConfig>(currentTheme)
+  const savedThemeRef = useRef<ThemeConfig>(savedTheme)
   
   // Update ref whenever theme changes
   useEffect(() => {
     currentThemeRef.current = currentTheme
   }, [currentTheme])
+  useEffect(() => {
+    savedThemeRef.current = savedTheme
+  }, [savedTheme])
   
   // Apply theme immediately on mount (before other effects) - only run once
   const hasInitializedRef = useRef(false)
@@ -109,16 +113,33 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           const result = await supabaseThemeService.loadTheme()
           
           if (result.success && result.theme) {
-            // Only update if theme is different from current (use ref for latest value)
-            const currentThemeStr = JSON.stringify(currentThemeRef.current)
+            // Compare Supabase theme vs localStorage theme to decide precedence
             const newThemeStr = JSON.stringify(result.theme)
-            
+            const currentThemeStr = JSON.stringify(currentThemeRef.current)
+            const savedThemeStr = JSON.stringify(savedThemeRef.current)
+            let localThemeStr = ''
+            try {
+              const ls = localStorage.getItem('retro-theme')
+              if (ls) localThemeStr = ls
+            } catch {}
+
+            const localDiffersFromServer = !!localThemeStr && localThemeStr !== newThemeStr
+
+            if (localDiffersFromServer) {
+              // Keep local edits and mark as unsaved relative to server
+              console.log('ℹ️ Keeping local theme (differs from server). Marking as unsaved.')
+              try {
+                setSavedTheme(result.theme) // mark unsaved vs server
+              } catch {}
+              return
+            }
+
+            // No conflicting local edits; update from server if different
             if (currentThemeStr !== newThemeStr) {
               console.log('✅ Theme synced from Supabase (updated)')
               setCurrentTheme(result.theme)
               setSavedTheme(result.theme)
-              // Sync to localStorage for next time
-              localStorage.setItem('retro-theme', JSON.stringify(result.theme))
+              localStorage.setItem('retro-theme', newThemeStr)
             } else {
               console.log('✅ Theme already synced with Supabase')
             }
@@ -134,6 +155,17 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       }, 100)
     }
   }, []) // Only run once on mount
+
+  // Persist current (possibly unsaved) edits to localStorage so refresh does not lose them
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [currentTheme])
 
   // Apply theme to CSS variables whenever theme changes
   // Use useLayoutEffect for synchronous updates to prevent flash

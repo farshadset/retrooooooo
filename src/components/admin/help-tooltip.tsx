@@ -61,7 +61,7 @@ export function HelpTooltip({ content, className = '' }: HelpTooltipProps) {
       </span>
       
       {isVisible && (
-        <div className="absolute bottom-full right-0 mb-2 z-50">
+        <div className="absolute bottom-full right-0 mb-2 z-[10000001]">
           <div 
             className="relative bg-card text-foreground text-xs rounded-md px-2.5 py-1 shadow-lg border border-border max-w-sm whitespace-nowrap font-body"
             dir="rtl"

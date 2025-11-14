@@ -212,7 +212,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
             {/* Scroll Left Button - Mobile responsive */}
             <button
               onClick={scrollLeftHandler}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background opacity-0 group-hover:opacity-100"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-transparent backdrop-blur-xl rounded-full flex items-center justify-center text-foreground opacity-0 group-hover:opacity-100"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -220,7 +220,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
             {/* Scroll Right Button - Mobile responsive */}
             <button
               onClick={scrollRightHandler}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-background/80 backdrop-blur-sm border border-border rounded-full shadow-lg flex items-center justify-center text-foreground hover:bg-background opacity-0 group-hover:opacity-100"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 bg-transparent backdrop-blur-xl rounded-full flex items-center justify-center text-foreground opacity-0 group-hover:opacity-100"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>

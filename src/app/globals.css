@@ -1162,14 +1162,22 @@
   }
 
   /* Force modal to be above everything */
-  .modal-overlay * {
+  .modal-overlay *:not(.nested-modal-overlay):not(.nested-modal-overlay *) {
     z-index: inherit !important;
   }
 
   /* Ensure edit modal is above everything */
-  div[class*="modal-overlay"] {
+  div[class*="modal-overlay"]:not(.nested-modal-overlay) {
     z-index: 999999 !important;
     position: fixed !important;
+  }
+
+  /* Nested modals inside theme editor should be above the editor */
+  .nested-modal-overlay {
+    z-index: 10000000 !important;
+    position: fixed !important;
+    isolation: auto !important;
+    contain: none !important;
   }
 
   /* Ensure modal content is above everything */

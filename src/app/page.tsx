@@ -23,7 +23,13 @@ import { Category, MenuItem, TemplateType, NavbarStyle, DessertsSectionConfig } 
 export default function HomePage() {
   const { currentTheme } = useTheme()
   const [fontLoaded, setFontLoaded] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  
+  // Prevent hydration mismatch by only rendering header content after mount
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
   
   // Apply header background color directly to ensure it's visible
   useEffect(() => {
@@ -162,6 +168,30 @@ export default function HomePage() {
       // Keep fonts loaded for performance, only remove if explicitly needed
     }
   }, [currentTheme.header.customFontUrl, currentTheme.header.customFontName, currentTheme.typography.headerTitleFontFamily])
+
+  // Ensure header title color persists (apply with !important to override theme classes)
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      const scope = headerRef.current || document
+      const headerElements = scope.querySelectorAll('h1.md-display-small.mobile-headline, h1.md-display-small')
+      headerElements.forEach((el) => {
+        if (el instanceof HTMLElement) {
+          // Force text content to current theme title to avoid stale SSR text
+          try {
+            if (typeof currentTheme.header.title === 'string') {
+              el.textContent = currentTheme.header.title
+            }
+          } catch {}
+          // Apply color with highest priority
+          if (currentTheme.header.titleColor) {
+            el.style.setProperty('color', `hsl(${currentTheme.header.titleColor})`, 'important')
+          } else {
+            el.style.removeProperty('color')
+          }
+        }
+      })
+    })
+  }, [currentTheme.header.titleColor, currentTheme.header.type])
 
   // Menu data management
   const {
@@ -393,6 +423,7 @@ export default function HomePage() {
       {/* Header - Material Design 3 optimized */}
       <header 
         ref={headerRef}
+        suppressHydrationWarning
         className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}
       >
         <div className="mobile-container py-md-lg">
@@ -414,14 +445,13 @@ export default function HomePage() {
             
             {/* Main Title/Logo - Center - Material Design 3 Typography */}
             <div className="mobile-header-center">
-              {currentTheme.header.type === 'text' && (
+              {!isMounted ? (
+                // Render default during SSR to prevent hydration mismatch
                 <h1 
                   className="md-display-small mobile-headline" 
                   suppressHydrationWarning
                   style={{ 
-                    fontFamily: currentTheme.header.customFontName
-                      ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                        : currentTheme.typography.headerTitleFontFamily,
+                    fontFamily: currentTheme.typography.headerTitleFontFamily,
                     fontFeatureSettings: '"liga" 1, "calt" 1',
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
@@ -430,40 +460,72 @@ export default function HomePage() {
                 >
                   {currentTheme.header.title}
                 </h1>
-              )}
-              {currentTheme.header.type === 'logo' && (
-                <div className="flex justify-center">
-                  <img 
-                    src={currentTheme.header.logoUrl || '/api/placeholder/200/80/cccccc/666666?text=RETRO'} 
-                    alt="لوگو" 
-                    className="h-12 sm:h-16 md:h-20 w-auto"
-                  />
-                </div>
-              )}
-              {currentTheme.header.type === 'textAndLogo' && (
-                <div className="space-y-2 sm:space-y-md-md">
-                  <div className="flex justify-center">
-                    <img 
-                      src={currentTheme.header.logoUrl || '/api/placeholder/200/80/cccccc/666666?text=RETRO'} 
-                      alt="لوگو" 
-                      className="h-10 sm:h-16 md:h-20 w-auto"
-                    />
-                  </div>
-                  <h1 
-                    className="md-display-small mobile-headline text-sm sm:text-base" 
-                    suppressHydrationWarning
-                    style={{ 
-                      fontFamily: currentTheme.header.customFontName
-                        ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
-                          : currentTheme.typography.headerTitleFontFamily,
-                      color: currentTheme.header.titleColor 
-                        ? `hsl(${currentTheme.header.titleColor})`
-                        : undefined
-                    } as React.CSSProperties}
-                  >
-                    {currentTheme.header.title}
-                  </h1>
-                </div>
+              ) : (
+                <>
+                  {currentTheme.header.type === 'text' && (
+                    <h1 
+                      className="md-display-small mobile-headline" 
+                      suppressHydrationWarning
+                      style={{ 
+                        fontFamily: currentTheme.header.customFontName
+                          ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
+                            : currentTheme.typography.headerTitleFontFamily,
+                        fontFeatureSettings: '"liga" 1, "calt" 1',
+                        color: currentTheme.header.titleColor 
+                          ? `hsl(${currentTheme.header.titleColor})`
+                          : undefined
+                      } as React.CSSProperties & Record<string, string>}
+                    >
+                      {currentTheme.header.title}
+                    </h1>
+                  )}
+                  {currentTheme.header.type === 'logo' && (
+                    <div className="flex justify-center">
+                      <img 
+                        src={currentTheme.header.logoUrl || '/api/placeholder/200/80/cccccc/666666?text=RETRO'} 
+                        alt="لوگو" 
+                        className="h-12 sm:h-16 md:h-20 w-auto"
+                      />
+                    </div>
+                  )}
+                  {currentTheme.header.type === 'textAndLogo' && (
+                    <div 
+                      className="space-y-2 sm:space-y-md-md"
+                      style={{
+                        whiteSpace: 'normal',
+                        overflow: 'visible',
+                        textOverflow: 'unset',
+                        textAlign: 'center',
+                        width: '100%'
+                      }}
+                    >
+                      <div className="flex justify-center">
+                        <img 
+                          src={currentTheme.header.logoUrl || '/api/placeholder/200/80/cccccc/666666?text=RETRO'} 
+                          alt="لوگو" 
+                          className="h-10 sm:h-16 md:h-20 w-auto"
+                        />
+                      </div>
+                      <h1 
+                        className="md-display-small mobile-headline text-sm sm:text-base text-center" 
+                        suppressHydrationWarning
+                        style={{ 
+                          fontFamily: currentTheme.header.customFontName
+                            ? `'${currentTheme.header.customFontName}', ${currentTheme.typography.headerTitleFontFamily}`
+                              : currentTheme.typography.headerTitleFontFamily,
+                          color: currentTheme.header.titleColor 
+                            ? `hsl(${currentTheme.header.titleColor})`
+                            : undefined,
+                          whiteSpace: 'normal',
+                          overflow: 'visible',
+                          textOverflow: 'unset'
+                        } as React.CSSProperties}
+                      >
+                        {currentTheme.header.title}
+                      </h1>
+                    </div>
+                  )}
+                </>
               )}
             </div>
             

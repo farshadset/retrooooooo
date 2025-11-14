@@ -495,13 +495,15 @@ export function PopupColorPicker({ label, value, onChange }: PopupColorPickerPro
 
     return createPortal(
       <div
+        className="nested-modal-overlay"
         style={{
           position: 'fixed',
           top: 0,
           left: 0,
           right: 0,
           bottom: 0,
-          zIndex: 999999999,
+          zIndex: 10000000,
+          isolation: 'auto',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

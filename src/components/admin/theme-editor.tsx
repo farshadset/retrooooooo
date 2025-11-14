@@ -35,6 +35,7 @@ import { uploadFont } from '@/lib/font-upload'
 import { StyledInput } from '@/components/ui/styled-input'
 import { PopupColorPicker } from '@/components/ui/color-picker'
 import { formatNumberWithCommas, parseCommaFormattedNumber } from '@/lib/utils'
+import { Z_INDEX } from '@/constants/z-index'
 
 
 
@@ -1301,7 +1302,7 @@ export function ThemeEditor({
 
     <div 
 
-      className="modal-overlay z-[999999] flex items-center justify-center p-4"
+      className="modal-overlay flex items-center justify-center p-4"
 
       style={{ 
 
@@ -1315,7 +1316,7 @@ export function ThemeEditor({
 
         bottom: 0, 
 
-        zIndex: 999999,
+        zIndex: Z_INDEX.THEME_EDITOR,
         background: 'transparent'
 
       }}
@@ -4364,9 +4365,10 @@ export function ThemeEditor({
 
             <div 
 
-              className="fixed inset-0 flex items-center justify-center z-[99999999] p-4"
+              className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
 
               style={{
+                zIndex: Z_INDEX.THEME_EDITOR_NESTED,
                 background: 'rgba(0, 0, 0, 0.5)',
                 WebkitBackdropFilter: 'blur(10px)',
                 backdropFilter: 'blur(10px)'
