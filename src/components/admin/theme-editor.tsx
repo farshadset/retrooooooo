@@ -1579,141 +1579,143 @@ export function ThemeEditor({
 
                 </CollapsibleSection>
 
-                {/* Background Image Section */}
-                <CollapsibleSection 
-                  title="تصویر بک‌گراند" 
-                  icon={ImageIcon} 
-                  helpText="آپلود تصویر برای بک‌گراند (فقط در تم پیش‌فرض)"
-                  onOpen={() => setActiveSection('background-image')}
-                  isOpen={openSection === 'background-image'}
-                  onToggle={() => setOpenSection(openSection === 'background-image' ? null : 'background-image')}
-                >
-                  <div className="space-y-4 pt-4">
-                    {!isDefaultTheme ? (
-                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
-                        <p className="text-sm mb-2">این بخش فقط در تم پیش‌فرض فعال است</p>
-                        <p className="text-xs">لطفاً ابتدا تم پیش‌فرض را انتخاب کنید</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4 pt-2">
-                        {/* Info Box */}
-                        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
-                          <div className="flex items-start gap-2">
-                            <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                            <div className="flex-1 space-y-1 text-sm">
-                              <p className="font-medium text-blue-900 dark:text-blue-100">راهنمای آپلود تصویر بک‌گراند:</p>
-                              <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-200 text-xs">
-                                <li>اندازه پیشنهادی: حداقل <strong>1920x1080</strong> پیکسل (Full HD)</li>
-                                <li>برای کیفیت بهتر: <strong>3840x2160</strong> پیکسل (4K)</li>
-                                <li>فرمت‌های مجاز: JPG, PNG, WebP</li>
-                                <li>حداکثر حجم: <strong>10 مگابایت</strong> (قبل از بهینه‌سازی)</li>
-                                <li>تصویر به صورت خودکار بهینه و فشرده می‌شود</li>
-                                <li>نسبت تصویر: <strong>16:9</strong> یا <strong>21:9</strong> توصیه می‌شود</li>
-                                <li>برای بهترین نتیجه، از تصاویر با کیفیت بالا استفاده کنید</li>
-                              </ul>
+                {/* Background Image Section - Only show when default theme is selected */}
+                {activePresetId === 'default' && (
+                  <CollapsibleSection 
+                    title="تصویر بک‌گراند" 
+                    icon={ImageIcon} 
+                    helpText="آپلود تصویر برای بک‌گراند (فقط در تم پیش‌فرض)"
+                    onOpen={() => setActiveSection('background-image')}
+                    isOpen={openSection === 'background-image'}
+                    onToggle={() => setOpenSection(openSection === 'background-image' ? null : 'background-image')}
+                  >
+                    <div className="space-y-4 pt-4">
+                      {!isDefaultTheme ? (
+                        <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                          <p className="text-sm mb-2">این بخش فقط در تم پیش‌فرض فعال است</p>
+                          <p className="text-xs">لطفاً ابتدا تم پیش‌فرض را انتخاب کنید</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4 pt-2">
+                          {/* Info Box */}
+                          <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
+                            <div className="flex items-start gap-2">
+                              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                              <div className="flex-1 space-y-1 text-sm">
+                                <p className="font-medium text-blue-900 dark:text-blue-100">راهنمای آپلود تصویر بک‌گراند:</p>
+                                <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-200 text-xs">
+                                  <li>اندازه پیشنهادی: حداقل <strong>1920x1080</strong> پیکسل (Full HD)</li>
+                                  <li>برای کیفیت بهتر: <strong>3840x2160</strong> پیکسل (4K)</li>
+                                  <li>فرمت‌های مجاز: JPG, PNG, WebP</li>
+                                  <li>حداکثر حجم: <strong>10 مگابایت</strong> (قبل از بهینه‌سازی)</li>
+                                  <li>تصویر به صورت خودکار بهینه و فشرده می‌شود</li>
+                                  <li>نسبت تصویر: <strong>16:9</strong> یا <strong>21:9</strong> توصیه می‌شود</li>
+                                  <li>برای بهترین نتیجه، از تصاویر با کیفیت بالا استفاده کنید</li>
+                                </ul>
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        {/* Current Image Preview */}
-                        {currentTheme.backgroundImageUrl && (
-                          <div className="space-y-2">
-                            <label className="block text-sm font-medium">تصویر فعلی:</label>
-                            <div className="relative rounded-lg overflow-hidden border border-border">
-                              <img 
-                                src={currentTheme.backgroundImageUrl} 
-                                alt="Background preview" 
-                                className="w-full h-48 object-cover"
-                              />
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={async () => {
-                                  // Delete image if it's from Supabase Storage
-                                  if (currentTheme.backgroundImageUrl?.includes('/storage/v1/object/public/')) {
-                                    try {
-                                      const path = currentTheme.backgroundImageUrl.split('/menu-images/')[1]
-                                      if (path) {
-                                        const response = await fetch(`/api/upload-image?path=${encodeURIComponent(path)}`, {
-                                          method: 'DELETE',
-                                        })
-                                        await response.json()
+                          {/* Current Image Preview */}
+                          {currentTheme.backgroundImageUrl && (
+                            <div className="space-y-2">
+                              <label className="block text-sm font-medium">تصویر فعلی:</label>
+                              <div className="relative rounded-lg overflow-hidden border border-border">
+                                <img 
+                                  src={currentTheme.backgroundImageUrl} 
+                                  alt="Background preview" 
+                                  className="w-full h-48 object-cover"
+                                />
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={async () => {
+                                    // Delete image if it's from Supabase Storage
+                                    if (currentTheme.backgroundImageUrl?.includes('/storage/v1/object/public/')) {
+                                      try {
+                                        const path = currentTheme.backgroundImageUrl.split('/menu-images/')[1]
+                                        if (path) {
+                                          const response = await fetch(`/api/upload-image?path=${encodeURIComponent(path)}`, {
+                                            method: 'DELETE',
+                                          })
+                                          await response.json()
+                                        }
+                                      } catch (error) {
+                                        console.error('Error deleting image:', error)
                                       }
-                                    } catch (error) {
-                                      console.error('Error deleting image:', error)
                                     }
-                                  }
-                                  updateTheme({ backgroundImageUrl: undefined })
-                                }}
-                                className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white"
-                              >
-                                <Trash2 size={16} />
-                                <span className="mr-1">حذف</span>
-                              </Button>
+                                    updateTheme({ backgroundImageUrl: undefined })
+                                  }}
+                                  className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white"
+                                >
+                                  <Trash2 size={16} />
+                                  <span className="mr-1">حذف</span>
+                                </Button>
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
 
-                        {/* Upload Section */}
-                        <div className="space-y-2">
-                          <label className="block text-sm font-medium">آپلود تصویر جدید:</label>
-                          <UploadButton
-                            accept="image/jpeg,image/jpg,image/png,image/webp"
-                            onChange={async (file) => {
-                              if (!file) return
-                              
-                              setBackgroundImageError('')
-                              setBackgroundImageUploading(true)
-                              
-                              try {
-                                // Validate file size (max 10MB)
-                                const maxSize = 10 * 1024 * 1024
-                                if (file.size > maxSize) {
-                                  setBackgroundImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد')
+                          {/* Upload Section */}
+                          <div className="space-y-2">
+                            <label className="block text-sm font-medium">آپلود تصویر جدید:</label>
+                            <UploadButton
+                              accept="image/jpeg,image/jpg,image/png,image/webp"
+                              onChange={async (file) => {
+                                if (!file) return
+                                
+                                setBackgroundImageError('')
+                                setBackgroundImageUploading(true)
+                                
+                                try {
+                                  // Validate file size (max 10MB)
+                                  const maxSize = 10 * 1024 * 1024
+                                  if (file.size > maxSize) {
+                                    setBackgroundImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد')
+                                    setBackgroundImageUploading(false)
+                                    return
+                                  }
+                                  
+                                  // Validate file type
+                                  if (!file.type.startsWith('image/')) {
+                                    setBackgroundImageError('فقط فایل‌های تصویری مجاز هستند')
+                                    setBackgroundImageUploading(false)
+                                    return
+                                  }
+                                  
+                                  // Upload image
+                                  const result = await uploadImage(file, 'menu')
+                                  
+                                  if (result.success && result.url) {
+                                    updateTheme({ backgroundImageUrl: result.url })
+                                    setBackgroundImageError('')
+                                  } else {
+                                    setBackgroundImageError(result.error || 'خطا در آپلود تصویر')
+                                  }
+                                } catch (error: any) {
+                                  setBackgroundImageError(error?.message || 'خطای ناشناخته در آپلود')
+                                } finally {
                                   setBackgroundImageUploading(false)
-                                  return
                                 }
-                                
-                                // Validate file type
-                                if (!file.type.startsWith('image/')) {
-                                  setBackgroundImageError('فقط فایل‌های تصویری مجاز هستند')
-                                  setBackgroundImageUploading(false)
-                                  return
-                                }
-                                
-                                // Upload image
-                                const result = await uploadImage(file, 'menu')
-                                
-                                if (result.success && result.url) {
-                                  updateTheme({ backgroundImageUrl: result.url })
-                                  setBackgroundImageError('')
-                                } else {
-                                  setBackgroundImageError(result.error || 'خطا در آپلود تصویر')
-                                }
-                              } catch (error: any) {
-                                setBackgroundImageError(error?.message || 'خطای ناشناخته در آپلود')
-                              } finally {
-                                setBackgroundImageUploading(false)
-                              }
-                            }}
-                            disabled={backgroundImageUploading}
-                            className="w-full"
-                          >
-                            {backgroundImageUploading ? 'در حال آپلود...' : 'انتخاب و آپلود تصویر'}
-                          </UploadButton>
-                          
-                          {backgroundImageError && (
-                            <p className="text-sm text-red-600 dark:text-red-400">{backgroundImageError}</p>
-                          )}
-                          
-                          {backgroundImageUploading && (
-                            <p className="text-sm text-muted-foreground">در حال بهینه‌سازی و آپلود تصویر...</p>
-                          )}
+                              }}
+                              disabled={backgroundImageUploading}
+                              className="w-full"
+                            >
+                              {backgroundImageUploading ? 'در حال آپلود...' : 'انتخاب و آپلود تصویر'}
+                            </UploadButton>
+                            
+                            {backgroundImageError && (
+                              <p className="text-sm text-red-600 dark:text-red-400">{backgroundImageError}</p>
+                            )}
+                            
+                            {backgroundImageUploading && (
+                              <p className="text-sm text-muted-foreground">در حال بهینه‌سازی و آپلود تصویر...</p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </CollapsibleSection>
+                      )}
+                    </div>
+                  </CollapsibleSection>
+                )}
 
                 {/* Header Section */}
 
@@ -2038,29 +2040,30 @@ export function ThemeEditor({
 
 
 
-                {/* Spectrum Background Section */}
-                <CollapsibleSection 
-                  title="بک‌گراند طیفی (Spectrum)" 
-                  icon={Sparkles} 
-                  helpText="تنظیمات بک‌گراند طیفی با کنترل‌های پیشرفته"
-                  onOpen={() => setActiveSection('spectrum')}
-                  isOpen={openSection === 'spectrum'}
-                  onToggle={() => setOpenSection(openSection === 'spectrum' ? null : 'spectrum')}
-                >
-                  <div className="space-y-4 pt-4">
-                    {!currentTheme.spectrumBackground ? (
-                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
-                        <p className="text-sm">اول بک‌گراند طیفی را انتخاب کنید</p>
+                {/* Spectrum Background Section - Only show when spectrum (طیفی) theme is selected */}
+                {activePresetId === 'spectrum' && (
+                  <CollapsibleSection 
+                    title="بک‌گراند طیفی (Spectrum)" 
+                    icon={Sparkles} 
+                    helpText="تنظیمات بک‌گراند طیفی با کنترل‌های پیشرفته"
+                    onOpen={() => setActiveSection('spectrum')}
+                    isOpen={openSection === 'spectrum'}
+                    onToggle={() => setOpenSection(openSection === 'spectrum' ? null : 'spectrum')}
+                  >
+                    <div className="space-y-4 pt-4">
+                      {!currentTheme.spectrumBackground ? (
+                        <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                          <p className="text-sm">اول بک‌گراند طیفی را انتخاب کنید</p>
                     </div>
-                    ) : (
-                      <div className="space-y-4 pt-2">
-                        {/* Colors Selection */}
-                        <div>
-                          <label className="block text-sm font-medium mb-2">رنگ‌ها</label>
-                          <div className="space-y-3">
-                            {currentTheme.spectrumConfig?.colors?.map((color, index) => {
-                              const hslValue = hexToHsl(color) || '0 0% 50%'
-                              return (
+                      ) : (
+                        <div className="space-y-4 pt-2">
+                          {/* Colors Selection */}
+                          <div>
+                            <label className="block text-sm font-medium mb-2">رنگ‌ها</label>
+                            <div className="space-y-3">
+                              {currentTheme.spectrumConfig?.colors?.map((color, index) => {
+                                const hslValue = hexToHsl(color) || '0 0% 50%'
+                                return (
                               <div key={index} className="flex items-center gap-2">
                                   <div className="flex-1">
                                     <PopupColorPicker
@@ -2316,231 +2319,234 @@ export function ThemeEditor({
                     )}
                   </div>
                 </CollapsibleSection>
+                )}
 
-                {/* Gradient Background Section */}
-                <CollapsibleSection 
-                  title="بک‌گراند پویا (Gradient)" 
-                  icon={Sparkles} 
-                  helpText="تنظیمات بک‌گراند گرادیان پویا با رنگ‌های قابل تنظیم"
-                  onOpen={() => setActiveSection('gradient')}
-                  isOpen={openSection === 'gradient'}
-                  onToggle={() => setOpenSection(openSection === 'gradient' ? null : 'gradient')}
-                >
-                  <div className="space-y-4 pt-4">
-                    {!currentTheme.gradientBackground ? (
-                      <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
-                        <p className="text-sm">اول بک‌گراند پویا را انتخاب کنید</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4 pt-2">
-                        {/* Background Gradient Colors */}
-                        <div>
-                          <label className="block text-sm font-medium mb-2">رنگ‌های گرادیان پس‌زمینه</label>
-                          <div className="space-y-3">
-                            <PopupColorPicker
-                              label="شروع"
-                              value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundStart || 'rgb(108, 0, 162)') || '270 100% 32%'}
-                              onChange={(hsl) => {
-                                const rgb = hslToRgb(hsl)
-                                updateTheme({
-                                  gradientConfig: {
-                                    ...currentTheme.gradientConfig,
-                                    gradientBackgroundStart: rgb
-                                  }
-                                })
-                              }}
-                            />
-                            <PopupColorPicker
-                              label="پایان"
-                              value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundEnd || 'rgb(0, 17, 82)') || '230 100% 16%'}
-                              onChange={(hsl) => {
-                                const rgb = hslToRgb(hsl)
-                                updateTheme({
-                                  gradientConfig: {
-                                    ...currentTheme.gradientConfig,
-                                    gradientBackgroundEnd: rgb
-                                  }
-                                })
-                              }}
-                            />
-                          </div>
+                {/* Gradient Background Section - Only show when dynamic (پویا) theme is selected */}
+                {activePresetId === 'dynamic' && (
+                  <CollapsibleSection 
+                    title="بک‌گراند پویا (Gradient)" 
+                    icon={Sparkles} 
+                    helpText="تنظیمات بک‌گراند گرادیان پویا با رنگ‌های قابل تنظیم"
+                    onOpen={() => setActiveSection('gradient')}
+                    isOpen={openSection === 'gradient'}
+                    onToggle={() => setOpenSection(openSection === 'gradient' ? null : 'gradient')}
+                  >
+                    <div className="space-y-4 pt-4">
+                      {!currentTheme.gradientBackground ? (
+                        <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                          <p className="text-sm">اول بک‌گراند پویا را انتخاب کنید</p>
                         </div>
+                      ) : (
+                        <div className="space-y-4 pt-2">
+                          {/* Background Gradient Colors */}
+                          <div>
+                            <label className="block text-sm font-medium mb-2">رنگ‌های گرادیان پس‌زمینه</label>
+                            <div className="space-y-3">
+                              <PopupColorPicker
+                                label="شروع"
+                                value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundStart || 'rgb(108, 0, 162)') || '270 100% 32%'}
+                                onChange={(hsl) => {
+                                  const rgb = hslToRgb(hsl)
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      gradientBackgroundStart: rgb
+                                    }
+                                  })
+                                }}
+                              />
+                              <PopupColorPicker
+                                label="پایان"
+                                value={rgbToHsl(currentTheme.gradientConfig?.gradientBackgroundEnd || 'rgb(0, 17, 82)') || '230 100% 16%'}
+                                onChange={(hsl) => {
+                                  const rgb = hslToRgb(hsl)
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      gradientBackgroundEnd: rgb
+                                    }
+                                  })
+                                }}
+                              />
+                            </div>
+                          </div>
 
-                        {/* Number of Circles Slider */}
-                        <div className="flex items-center justify-between gap-4">
-                          <span className="text-xs w-28 text-right">تعداد دایره‌ها</span>
-                          <div className="flex-1 relative">
-                            <input
-                              type="range"
-                              min={1}
-                              max={5}
-                              step={1}
-                              value={Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)}
-                              onChange={(e) => {
-                                const value = parseInt(e.target.value)
-                                if (value > 5) {
-                                  return // جلوگیری از مقادیر بیشتر از 5
-                                }
-                                updateTheme({
-                                  gradientConfig: {
-                                    ...currentTheme.gradientConfig,
-                                    numberOfCircles: value
+                          {/* Number of Circles Slider */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">تعداد دایره‌ها</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={1}
+                                max={5}
+                                step={1}
+                                value={Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)}
+                                onChange={(e) => {
+                                  const value = parseInt(e.target.value)
+                                  if (value > 5) {
+                                    return // جلوگیری از مقادیر بیشتر از 5
                                   }
-                                })
-                              }}
-                              className="spectrum-slider"
-                            />
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      numberOfCircles: value
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">
+                              {Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)} / 5
+                            </span>
                           </div>
-                          <span className="text-xs w-16 text-left">
-                            {Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5)} / 5
-                          </span>
-                        </div>
-                        {currentTheme.gradientConfig?.numberOfCircles && currentTheme.gradientConfig.numberOfCircles > 5 && (
-                          <div className="text-xs mt-1" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
-                            حداکثر می‌توان 5 دایره انتخاب کرد
-                          </div>
-                        )}
+                          {currentTheme.gradientConfig?.numberOfCircles && currentTheme.gradientConfig.numberOfCircles > 5 && (
+                            <div className="text-xs mt-1" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
+                              حداکثر می‌توان 5 دایره انتخاب کرد
+                            </div>
+                          )}
 
-                        {/* Gradient Circle Colors */}
-                        <div>
-                          <label className="block text-sm font-medium mb-2">رنگ دایره‌ها</label>
-                          <div className="space-y-3">
-                            {(() => {
-                              const numberOfCircles = Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5);
-                              const colorKeys = ['firstColor', 'secondColor', 'thirdColor', 'fourthColor', 'fifthColor'].slice(0, numberOfCircles);
-                              const labels = ['رنگ اول', 'رنگ دوم', 'رنگ سوم', 'رنگ چهارم', 'رنگ پنجم'].slice(0, numberOfCircles);
-                              const defaultColors = ['18, 113, 255', '221, 74, 255', '100, 220, 255', '200, 50, 50', '180, 180, 50'].slice(0, numberOfCircles);
-                              
-                              return colorKeys.map((colorKey, index) => {
-                                const currentValue = currentTheme.gradientConfig?.[colorKey as keyof typeof currentTheme.gradientConfig] as string || defaultColors[index];
-                                const hslValue = rgbToHsl(currentValue) || '0 0% 50%'
+                          {/* Gradient Circle Colors */}
+                          <div>
+                            <label className="block text-sm font-medium mb-2">رنگ دایره‌ها</label>
+                            <div className="space-y-3">
+                              {(() => {
+                                const numberOfCircles = Math.min(currentTheme.gradientConfig?.numberOfCircles ?? 3, 5);
+                                const colorKeys = ['firstColor', 'secondColor', 'thirdColor', 'fourthColor', 'fifthColor'].slice(0, numberOfCircles);
+                                const labels = ['رنگ اول', 'رنگ دوم', 'رنگ سوم', 'رنگ چهارم', 'رنگ پنجم'].slice(0, numberOfCircles);
+                                const defaultColors = ['18, 113, 255', '221, 74, 255', '100, 220, 255', '200, 50, 50', '180, 180, 50'].slice(0, numberOfCircles);
                                 
-                                return (
-                                  <PopupColorPicker
-                                    key={colorKey}
-                                    label={labels[index]}
-                                    value={hslValue}
-                                    onChange={(hsl) => {
-                                      const rgbString = hslToRgbString(hsl)
-                                      updateTheme({
-                                        gradientConfig: {
-                                          ...currentTheme.gradientConfig,
-                                          [colorKey]: rgbString
-                                        }
-                                      })
-                                    }}
-                                  />
-                                );
-                              });
-                            })()}
+                                return colorKeys.map((colorKey, index) => {
+                                  const currentValue = currentTheme.gradientConfig?.[colorKey as keyof typeof currentTheme.gradientConfig] as string || defaultColors[index];
+                                  const hslValue = rgbToHsl(currentValue) || '0 0% 50%'
+                                  
+                                  return (
+                                    <PopupColorPicker
+                                      key={colorKey}
+                                      label={labels[index]}
+                                      value={hslValue}
+                                      onChange={(hsl) => {
+                                        const rgbString = hslToRgbString(hsl)
+                                        updateTheme({
+                                          gradientConfig: {
+                                            ...currentTheme.gradientConfig,
+                                            [colorKey]: rgbString
+                                          }
+                                        })
+                                      }}
+                                    />
+                                  );
+                                });
+                              })()}
+                            </div>
                           </div>
-                        </div>
 
-                        {/* Max Distance Slider */}
-                        <div className="flex items-center justify-between gap-4">
-                          <span className="text-xs w-28 text-right">حداکثر فاصله</span>
-                          <div className="flex-1 relative">
-                            <input
-                              type="range"
-                              min={200}
-                              max={800}
-                              step={10}
-                              value={currentTheme.gradientConfig?.maxDistance ?? 400}
+                          {/* Max Distance Slider */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">حداکثر فاصله</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={200}
+                                max={800}
+                                step={10}
+                                value={currentTheme.gradientConfig?.maxDistance ?? 400}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      maxDistance: parseInt(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.maxDistance ?? 400}px</span>
+                          </div>
+
+                          {/* Size Slider */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">اندازه دایره‌ها</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={50}
+                                max={150}
+                                step={5}
+                                value={parseInt(currentTheme.gradientConfig?.size?.replace('%', '') || '80')}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      size: `${e.target.value}%`
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.size || '80%'}</span>
+                          </div>
+
+                          {/* Speed Slider */}
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs w-28 text-right">سرعت دایره‌ها</span>
+                            <div className="flex-1 relative">
+                              <input
+                                type="range"
+                                min={0.5}
+                                max={2.0}
+                                step={0.1}
+                                value={currentTheme.gradientConfig?.speed ?? 1.0}
+                                onChange={(e) => {
+                                  updateTheme({
+                                    gradientConfig: {
+                                      ...currentTheme.gradientConfig,
+                                      speed: parseFloat(e.target.value)
+                                    }
+                                  })
+                                }}
+                                className="spectrum-slider"
+                              />
+                            </div>
+                            <span className="text-xs w-16 text-left">{(currentTheme.gradientConfig?.speed ?? 1.0).toFixed(1)}</span>
+                          </div>
+
+                          {/* Blending Mode */}
+                          <div>
+                            <label className="block text-sm font-medium mb-2">حالت ترکیب</label>
+                            <select
+                              value={currentTheme.gradientConfig?.blendingValue || 'hard-light'}
                               onChange={(e) => {
                                 updateTheme({
                                   gradientConfig: {
                                     ...currentTheme.gradientConfig,
-                                    maxDistance: parseInt(e.target.value)
+                                    blendingValue: e.target.value
                                   }
                                 })
                               }}
-                              className="spectrum-slider"
-                            />
+                              className="w-full p-2 rounded-md border border-border bg-background text-foreground text-sm"
+                            >
+                              <option value="normal">Normal</option>
+                              <option value="multiply">Multiply</option>
+                              <option value="screen">Screen</option>
+                              <option value="overlay">Overlay</option>
+                              <option value="hard-light">Hard Light</option>
+                              <option value="soft-light">Soft Light</option>
+                              <option value="color-dodge">Color Dodge</option>
+                              <option value="color-burn">Color Burn</option>
+                              <option value="darken">Darken</option>
+                              <option value="lighten">Lighten</option>
+                              <option value="difference">Difference</option>
+                              <option value="exclusion">Exclusion</option>
+                            </select>
                           </div>
-                          <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.maxDistance ?? 400}px</span>
                         </div>
-
-                        {/* Size Slider */}
-                        <div className="flex items-center justify-between gap-4">
-                          <span className="text-xs w-28 text-right">اندازه دایره‌ها</span>
-                          <div className="flex-1 relative">
-                            <input
-                              type="range"
-                              min={50}
-                              max={150}
-                              step={5}
-                              value={parseInt(currentTheme.gradientConfig?.size?.replace('%', '') || '80')}
-                              onChange={(e) => {
-                                updateTheme({
-                                  gradientConfig: {
-                                    ...currentTheme.gradientConfig,
-                                    size: `${e.target.value}%`
-                                  }
-                                })
-                              }}
-                              className="spectrum-slider"
-                            />
-                          </div>
-                          <span className="text-xs w-16 text-left">{currentTheme.gradientConfig?.size || '80%'}</span>
-                        </div>
-
-                        {/* Speed Slider */}
-                        <div className="flex items-center justify-between gap-4">
-                          <span className="text-xs w-28 text-right">سرعت دایره‌ها</span>
-                          <div className="flex-1 relative">
-                            <input
-                              type="range"
-                              min={0.5}
-                              max={2.0}
-                              step={0.1}
-                              value={currentTheme.gradientConfig?.speed ?? 1.0}
-                              onChange={(e) => {
-                                updateTheme({
-                                  gradientConfig: {
-                                    ...currentTheme.gradientConfig,
-                                    speed: parseFloat(e.target.value)
-                                  }
-                                })
-                              }}
-                              className="spectrum-slider"
-                            />
-                          </div>
-                          <span className="text-xs w-16 text-left">{(currentTheme.gradientConfig?.speed ?? 1.0).toFixed(1)}</span>
-                        </div>
-
-                        {/* Blending Mode */}
-                        <div>
-                          <label className="block text-sm font-medium mb-2">حالت ترکیب</label>
-                          <select
-                            value={currentTheme.gradientConfig?.blendingValue || 'hard-light'}
-                            onChange={(e) => {
-                              updateTheme({
-                                gradientConfig: {
-                                  ...currentTheme.gradientConfig,
-                                  blendingValue: e.target.value
-                                }
-                              })
-                            }}
-                            className="w-full p-2 rounded-md border border-border bg-background text-foreground text-sm"
-                          >
-                            <option value="normal">Normal</option>
-                            <option value="multiply">Multiply</option>
-                            <option value="screen">Screen</option>
-                            <option value="overlay">Overlay</option>
-                            <option value="hard-light">Hard Light</option>
-                            <option value="soft-light">Soft Light</option>
-                            <option value="color-dodge">Color Dodge</option>
-                            <option value="color-burn">Color Burn</option>
-                            <option value="darken">Darken</option>
-                            <option value="lighten">Lighten</option>
-                            <option value="difference">Difference</option>
-                            <option value="exclusion">Exclusion</option>
-                          </select>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CollapsibleSection>
+                      )}
+                    </div>
+                  </CollapsibleSection>
+                )}
 
                 {/* Item & Navbar Management Section */}
 
