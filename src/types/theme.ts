@@ -58,6 +58,7 @@ export interface ThemeHeader {
   titleColor?: string // رنگ متن سربرگ (HSL format)
   customFontUrl?: string // URL فونت سفارشی برای سربرگ
   customFontName?: string // نام فونت سفارشی
+  fontSize?: string // اندازه فونت سربرگ (مثلاً '2rem', '24px')
 }
 
 export interface ThemeLayout {
@@ -199,6 +200,7 @@ export const defaultTheme: ThemeConfig = {
     showBackground: true,
     backgroundHeight: 'normal',
     titleColor: '0 0% 9%', // رنگ پیش‌فرض متن سربرگ (مشکی)
+    fontSize: undefined, // اندازه پیش‌فرض فونت (از CSS استفاده می‌شود)
   },
   layout: {
     borderRadius: {

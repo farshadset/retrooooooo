@@ -1001,6 +1001,24 @@ export function ThemeEditor({
 
   const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | 'spectrum' | 'gradient' | 'background-image' | null>(null)
   
+  // State برای نگه‌داری فونت قبلی تا زمانی که ذخیره شود
+  const [previousFont, setPreviousFont] = useState<{ customFontUrl?: string; customFontName?: string } | null>(null)
+  
+  // برگرداندن فونت قبلی وقتی theme editor بسته می‌شود بدون ذخیره
+  useEffect(() => {
+    if (!isOpen && previousFont && hasUnsavedChanges) {
+      // اگر theme editor بسته شد و تغییرات ذخیره نشده، فونت را برگردان
+      // استفاده از setTimeout برای اطمینان از اینکه revertChanges (اگر صدا زده شده) کامل شده
+      setTimeout(() => {
+        updateHeader({
+          customFontUrl: previousFont.customFontUrl,
+          customFontName: previousFont.customFontName
+        })
+        setPreviousFont(null)
+      }, 0)
+    }
+  }, [isOpen, previousFont, hasUnsavedChanges])
+  
   // Apply dynamic text colors when spectrum theme is active
   useEffect(() => {
     if (currentTheme.spectrumBackground && typeof document !== 'undefined') {
@@ -1379,6 +1397,9 @@ export function ThemeEditor({
                       if (hasUnsavedChanges) await saveTheme()
 
                       if (hasMenuChanges) await confirmMenuChanges()
+                      
+                      // پاک کردن فونت قبلی بعد از ذخیره
+                      setPreviousFont(null)
 
                     }}
 
@@ -1394,9 +1415,24 @@ export function ThemeEditor({
 
                     onClick={() => {
 
+                      // برگرداندن فونت قبلی قبل از revert (چون revert همه theme را برمی‌گرداند)
+                      const fontToRestore = previousFont
+                      
                       if (hasUnsavedChanges) revertChanges()
 
                       if (hasMenuChanges) cancelMenuChanges()
+                      
+                      // برگرداندن فونت قبلی بعد از revert
+                      if (fontToRestore) {
+                        // استفاده از setTimeout برای اطمینان از اینکه revertChanges کامل شده
+                        setTimeout(() => {
+                          updateHeader({
+                            customFontUrl: fontToRestore.customFontUrl,
+                            customFontName: fontToRestore.customFontName
+                          })
+                        }, 0)
+                        setPreviousFont(null)
+                      }
 
                     }}
 
@@ -1843,6 +1879,104 @@ export function ThemeEditor({
 
 
 
+                    {/* Header Font Size */}
+
+                    <div className="space-y-2">
+
+                      <label className="block text-sm font-medium mb-2">اندازه فونت سربرگ</label>
+
+                      <div className="flex items-center justify-between gap-4">
+
+                        <span className="text-xs w-28 text-right">اندازه</span>
+
+                        <div className="flex-1 relative">
+
+                          <input
+
+                            type="range"
+
+                            min={0.8}
+
+                            max={4.0}
+
+                            step={0.1}
+
+                            value={(() => {
+
+                              if (!currentTheme.header.fontSize) return 2.25; // مقدار پیش‌فرض (مطابق با CSS)
+
+                              // استخراج عدد از fontSize (مثلاً "2rem" -> 2.0)
+
+                              const match = currentTheme.header.fontSize.match(/^([\d.]+)/);
+
+                              if (match) {
+
+                                const num = parseFloat(match[1]);
+
+                                // اگر واحد px است، به rem تبدیل کن (فرض: 16px = 1rem)
+
+                                if (currentTheme.header.fontSize.includes('px')) {
+
+                                  return Math.max(0.8, Math.min(4.0, num / 16));
+
+                                }
+
+                                return Math.max(0.8, Math.min(4.0, num));
+
+                              }
+
+                              return 2.25;
+
+                            })()}
+
+                            onChange={(e) => {
+
+                              const value = parseFloat(e.target.value);
+
+                              updateHeader({ fontSize: `${value.toFixed(1)}rem` });
+
+                            }}
+
+                            className="spectrum-slider"
+
+                          />
+
+                        </div>
+
+                        <span className="text-xs w-16 text-left">
+
+                          {(() => {
+
+                            if (!currentTheme.header.fontSize) return 'پیش‌فرض';
+
+                            const match = currentTheme.header.fontSize.match(/^([\d.]+)/);
+
+                            if (match) {
+
+                              const num = parseFloat(match[1]);
+
+                              if (currentTheme.header.fontSize.includes('px')) {
+
+                                return `${num}px`;
+
+                              }
+
+                              return `${num}rem`;
+
+                            }
+
+                            return currentTheme.header.fontSize;
+
+                          })()}
+
+                        </span>
+
+                      </div>
+
+                    </div>
+
+
+
                     {/* Header Custom Font Upload */}
 
                     <div>
@@ -1856,6 +1990,14 @@ export function ThemeEditor({
                           onChange={async (file) => {
 
                             if (file) {
+
+                              // نگه‌داری فونت قبلی برای امکان بازگشت
+                              if (!previousFont) {
+                                setPreviousFont({
+                                  customFontUrl: currentTheme.header.customFontUrl,
+                                  customFontName: currentTheme.header.customFontName
+                                })
+                              }
 
                               // Upload font to Supabase Storage
 
@@ -1913,7 +2055,17 @@ export function ThemeEditor({
 
                               size="sm"
 
-                              onClick={() => updateHeader({ customFontUrl: undefined, customFontName: undefined })}
+                              onClick={() => {
+                                // نگه‌داری فونت قبلی برای امکان بازگشت
+                                if (!previousFont) {
+                                  setPreviousFont({
+                                    customFontUrl: currentTheme.header.customFontUrl,
+                                    customFontName: currentTheme.header.customFontName
+                                  })
+                                }
+                                
+                                updateHeader({ customFontUrl: undefined, customFontName: undefined })
+                              }}
 
                             >
 

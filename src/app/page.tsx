@@ -169,7 +169,7 @@ export default function HomePage() {
     }
   }, [currentTheme.header.customFontUrl, currentTheme.header.customFontName, currentTheme.typography.headerTitleFontFamily])
 
-  // Ensure header title color persists (apply with !important to override theme classes)
+  // Ensure header title color and font size persist (apply with !important to override theme classes)
   useEffect(() => {
     requestAnimationFrame(() => {
       const scope = headerRef.current || document
@@ -188,10 +188,16 @@ export default function HomePage() {
           } else {
             el.style.removeProperty('color')
           }
+          // Apply font size with highest priority
+          if (currentTheme.header.fontSize) {
+            el.style.setProperty('font-size', currentTheme.header.fontSize, 'important')
+          } else {
+            el.style.removeProperty('font-size')
+          }
         }
       })
     })
-  }, [currentTheme.header.titleColor, currentTheme.header.type])
+  }, [currentTheme.header.titleColor, currentTheme.header.fontSize, currentTheme.header.type])
 
   // Menu data management
   const {
@@ -455,7 +461,9 @@ export default function HomePage() {
                     fontFeatureSettings: '"liga" 1, "calt" 1',
                     color: currentTheme.header.titleColor 
                       ? `hsl(${currentTheme.header.titleColor})`
-                      : undefined
+                      : undefined,
+                    textAlign: 'center',
+                    width: '100%'
                   } as React.CSSProperties & Record<string, string>}
                 >
                   {currentTheme.header.title}
@@ -473,7 +481,9 @@ export default function HomePage() {
                         fontFeatureSettings: '"liga" 1, "calt" 1',
                         color: currentTheme.header.titleColor 
                           ? `hsl(${currentTheme.header.titleColor})`
-                          : undefined
+                          : undefined,
+                        textAlign: 'center',
+                        width: '100%'
                       } as React.CSSProperties & Record<string, string>}
                     >
                       {currentTheme.header.title}

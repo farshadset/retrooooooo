@@ -462,6 +462,11 @@
         overflow: visible;
         text-overflow: unset;
         white-space: normal;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
       }
     }
     
