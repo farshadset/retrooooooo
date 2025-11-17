@@ -100,8 +100,30 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   const isSavingRef = useRef(false)
 
   // Load data from Supabase (if available) or localStorage
+  // Always loads the saved state and sets both originalData and currentData to it
+  // This ensures that on page refresh, unsaved changes are discarded and the system reverts to the last saved state
   const loadFromStorage = useCallback(async () => {
     if (typeof window !== 'undefined') {
+      // Default fallback data
+      const defaultData = {
+        menuItems: menuData.items,
+        categories: menuData.categories,
+        navbarStyle: 'text-only' as NavbarStyle,
+        selectedTemplate: 'default' as TemplateType,
+        dessertsConfig: {
+          isVisible: true,
+          title: 'کیک و دسر',
+          description: 'آیتم خوشمزه برای انتخاب شما',
+          order: 1,
+          icon: 'cake'
+        } as DessertsSectionConfig,
+        dessertsDiscountConfig: {
+          isActive: false,
+          percentage: 10
+        } as DessertsDiscountConfig,
+        categoryDiscounts: {} as Record<string, CategoryDiscount>
+      }
+
       // First try Supabase (primary source of truth)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
       if (supabaseUrl) {
@@ -110,16 +132,18 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
           const result = await storageService.loadData()
           
           if (result.success && result.data) {
-            console.log('✅ Menu data loaded from Supabase')
+            console.log('✅ Menu data loaded from Supabase (saved state)')
             const loadedData = {
-              menuItems: (result.data.menuItems || originalData.menuItems) as MenuItem[],
-              categories: (result.data.categories || originalData.categories) as Category[],
-              navbarStyle: (result.data.navbarStyle || originalData.navbarStyle) as NavbarStyle,
-              selectedTemplate: (result.data.selectedTemplate || originalData.selectedTemplate) as TemplateType,
-              dessertsConfig: (result.data.dessertsConfig || originalData.dessertsConfig) as DessertsSectionConfig,
-              dessertsDiscountConfig: (result.data.dessertsDiscountConfig || originalData.dessertsDiscountConfig) as DessertsDiscountConfig,
-              categoryDiscounts: (result.data.categoryDiscounts || originalData.categoryDiscounts) as Record<string, CategoryDiscount>
+              menuItems: (result.data.menuItems || defaultData.menuItems) as MenuItem[],
+              categories: (result.data.categories || defaultData.categories) as Category[],
+              navbarStyle: (result.data.navbarStyle || defaultData.navbarStyle) as NavbarStyle,
+              selectedTemplate: (result.data.selectedTemplate || defaultData.selectedTemplate) as TemplateType,
+              dessertsConfig: (result.data.dessertsConfig || defaultData.dessertsConfig) as DessertsSectionConfig,
+              dessertsDiscountConfig: (result.data.dessertsDiscountConfig || defaultData.dessertsDiscountConfig) as DessertsDiscountConfig,
+              categoryDiscounts: (result.data.categoryDiscounts || defaultData.categoryDiscounts) as Record<string, CategoryDiscount>
             }
+            // Set both originalData and currentData to the saved state
+            // This ensures unsaved changes are discarded on refresh
             setOriginalData(loadedData)
             setCurrentData(loadedData)
             // Sync to localStorage for fallback (overwrite any local changes)
@@ -140,9 +164,11 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
       if (saved) {
         try {
           const parsedData = JSON.parse(saved)
+          // Set both originalData and currentData to the saved state
+          // This ensures unsaved changes are discarded on refresh
           setOriginalData(parsedData)
           setCurrentData(parsedData)
-          console.log('✅ Menu data loaded from localStorage')
+          console.log('✅ Menu data loaded from localStorage (saved state)')
           
           // If Supabase is configured but we loaded from localStorage,
           // try to sync localStorage data to Supabase (in background)
@@ -177,7 +203,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
         }
       }
     }
-  }, [originalData])
+  }, [])
 
   // Load data from Supabase (if available) or localStorage on mount
   useEffect(() => {
@@ -294,8 +320,17 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   }, [currentData, originalData])
 
   // Storage functions (memoized with useCallback to avoid recreating on each render)
-  const saveToStorage = useCallback(async () => {
+  // updateSavedState: if true, updates the saved state in storage (used by explicit Save)
+  //                   if false, skips saving (used by auto-save to prevent overwriting saved state)
+  const saveToStorage = useCallback(async (updateSavedState: boolean = true) => {
     if (typeof window !== 'undefined') {
+      // If this is auto-save (backup only), don't update the saved state in storage
+      // This ensures that unsaved changes are not persisted and will be discarded on refresh
+      if (!updateSavedState) {
+        console.log('💾 Auto-save skipped (preserving saved state, unsaved changes will be discarded on refresh)')
+        return
+      }
+
       // Try to save to Supabase first (primary storage)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
       if (supabaseUrl) {
@@ -314,7 +349,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             theme: {} // Theme is stored separately in theme_data
           }
           
-          console.log('💾 MenuDataContext: Calling storageService.saveData...')
+          console.log('💾 MenuDataContext: Calling storageService.saveData (updating saved state)...')
           console.log('📦 Saving data:', {
             menuItemsCount: storageData.menuItems.length,
             categoriesCount: storageData.categories.length,
@@ -326,7 +361,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
           const result = await storageService.saveData(storageData)
           
           if (result.success) {
-            console.log('✅ Menu data saved to Supabase successfully')
+            console.log('✅ Menu data saved to Supabase successfully (saved state updated)')
             // Only sync to localStorage after successful Supabase save
             // This ensures localStorage is always in sync with Supabase
             localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
@@ -337,7 +372,6 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             // If Supabase save fails, still save to localStorage as backup
             localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
             console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
-            // Don't show alert for auto-save failures to avoid interrupting user
             throw new Error(result.error || 'Failed to save to Supabase')
           }
         } catch (error) {
@@ -350,7 +384,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
       } else {
         // No Supabase configured - use localStorage only
         localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-        console.log('✅ Menu data saved to localStorage (Supabase not configured)')
+        console.log('✅ Menu data saved to localStorage (Supabase not configured, saved state updated)')
       }
     }
   }, [currentData])
@@ -369,17 +403,20 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
     }
 
     // Set new timer for auto-save (2 seconds debounce)
+    // Note: Auto-save does NOT update the saved state in storage
+    // This ensures that unsaved changes are discarded on page refresh
+    // The Save/Cancel buttons should remain visible until user explicitly saves or cancels
     autoSaveTimerRef.current = setTimeout(async () => {
       if (!isSavingRef.current) {
         isSavingRef.current = true
-        console.log('💾 Auto-saving menu data changes...')
+        console.log('💾 Auto-save triggered (skipping to preserve saved state, unsaved changes will be discarded on refresh)...')
         try {
-          await saveToStorage()
-          // Update originalData after successful save
-          setOriginalData(currentData)
-          setHasUnsavedChanges(false)
-          setPendingChanges({})
-          console.log('✅ Menu data auto-saved successfully')
+          // Call saveToStorage with false to skip updating saved state
+          // This ensures unsaved changes are not persisted and will be discarded on refresh
+          await saveToStorage(false)
+          // Do NOT update originalData or clear hasUnsavedChanges here
+          // Auto-save does not persist unsaved changes - user must explicitly save to persist changes
+          // This ensures Save/Cancel buttons remain visible until user clicks Save or Cancel
         } catch (error) {
           console.error('❌ Auto-save failed:', error)
         } finally {
@@ -433,10 +470,13 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
   // Change confirmation functions
   const confirmChanges = async () => {
+    // Update originalData to match currentData (this becomes the new saved state)
     setOriginalData(currentData)
     setHasUnsavedChanges(false)
     setPendingChanges({})
-    await saveToStorage()
+    // Save to storage with updateSavedState=true to persist the changes
+    // This is the only way to update the saved state in storage
+    await saveToStorage(true)
   }
 
   const cancelChanges = () => {
