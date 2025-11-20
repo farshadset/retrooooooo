@@ -1822,8 +1822,13 @@ export function ItemManagement({
       {showAddCategory && typeof document !== 'undefined' && createPortal(
 
         <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center"
-          style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT }}
+          className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
+          style={{
+            zIndex: Z_INDEX.ITEM_MANAGEMENT,
+            background: 'rgba(0, 0, 0, 0.5)',
+            WebkitBackdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(10px)'
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setShowAddCategory(false)
@@ -2005,11 +2010,13 @@ export function ItemManagement({
       {showAddItem && selectedCategory && typeof document !== 'undefined' && createPortal(
 
         <div 
-
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-
-          style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED }}
-
+          className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
+          style={{
+            zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED,
+            background: 'rgba(0, 0, 0, 0.5)',
+            WebkitBackdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(10px)'
+          }}
           onClick={(e) => {
 
             if (e.target === e.currentTarget) {
@@ -2438,11 +2445,13 @@ export function ItemManagement({
                   {editingCategory && typeof document !== 'undefined' && createPortal(
 
               <div
-
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-
-                style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT }}
-
+                className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
+                style={{
+                  zIndex: Z_INDEX.ITEM_MANAGEMENT,
+                  background: 'rgba(0, 0, 0, 0.5)',
+                  WebkitBackdropFilter: 'blur(10px)',
+                  backdropFilter: 'blur(10px)'
+                }}
                 onClick={(e) => {
 
                   if (e.target === e.currentTarget) {
@@ -2658,11 +2667,13 @@ export function ItemManagement({
               {editingItem && typeof document !== 'undefined' && createPortal(
 
           <div 
-
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-
-            style={{ zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED }}
-
+            className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
+            style={{
+              zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED,
+              background: 'rgba(0, 0, 0, 0.5)',
+              WebkitBackdropFilter: 'blur(10px)',
+              backdropFilter: 'blur(10px)'
+            }}
             onClick={(e) => {
 
               if (e.target === e.currentTarget) {
