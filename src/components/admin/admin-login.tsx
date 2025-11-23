@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { MenuItem, Category, NavbarStyle, TemplateType, TemplateConfig, DessertsSectionConfig } from '@/types/menu'
-import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2, Upload } from 'lucide-react'
+import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2, Upload, Shield, ShieldCheck, ShieldOff, KeyRound } from 'lucide-react'
 import { ThemeEditor } from './theme-editor'
 import { cn } from '@/lib/utils'
 import { useMenuData } from '@/contexts/MenuDataContext'
@@ -92,6 +92,19 @@ export function AdminLogin({
   const [rememberMe, setRememberMe] = useState(false)
   const [originalTemplate, setOriginalTemplate] = useState<TemplateType | null>(null)
 
+  // 2FA states (only for management and password reset, not for login)
+  const [showTwoFactorModal, setShowTwoFactorModal] = useState(false)
+  const [showPasswordResetModal, setShowPasswordResetModal] = useState(false)
+  const [twoFactorToken, setTwoFactorToken] = useState('')
+  const [twoFactorQrCode, setTwoFactorQrCode] = useState<string | null>(null)
+  const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null)
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
+  const [twoFactorVerified, setTwoFactorVerified] = useState(false)
+  const [twoFactorSetupStep, setTwoFactorSetupStep] = useState<'setup' | 'verify'>('setup')
+  const [passwordResetToken, setPasswordResetToken] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+
   // Load saved credentials from localStorage on component mount
   useEffect(() => {
     const savedUsername = localStorage.getItem('admin_username')
@@ -139,7 +152,10 @@ export function AdminLogin({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ 
+          username, 
+          password
+        }),
       })
 
       const data = await response.json()
@@ -258,6 +274,182 @@ export function AdminLogin({
     setOriginalTemplate(selectedTemplate) // Store the current template as original
     setShowTemplateModal(true)
     setShowHamburgerMenu(false)
+  }
+
+  // 2FA Handlers
+  const handleTwoFactorSetup = async () => {
+    setError('')
+    try {
+      const response = await fetch('/api/admin/2fa/setup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setTwoFactorQrCode(data.qrCode)
+        setTwoFactorSecret(data.secret)
+        setTwoFactorSetupStep('verify')
+      } else {
+        setError(data.error || 'خطا در تولید QR Code')
+      }
+    } catch (error) {
+      console.error('2FA Setup error:', error)
+      setError('خطا در ارتباط با سرور')
+    }
+  }
+
+  const handleTwoFactorVerify = async () => {
+    setError('')
+    if (!twoFactorToken || twoFactorToken.length !== 6) {
+      setError('لطفاً کد 6 رقمی را وارد کنید')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/admin/2fa/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password, token: twoFactorToken }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setTwoFactorEnabled(true)
+        setTwoFactorVerified(true)
+        setTwoFactorSetupStep('setup')
+        setTwoFactorToken('')
+        setTwoFactorQrCode(null)
+        setTwoFactorSecret(null)
+        setShowTwoFactorModal(false)
+        setError('')
+        alert('2FA با موفقیت فعال شد')
+      } else {
+        setError(data.error || 'کد تأیید نامعتبر است')
+      }
+    } catch (error) {
+      console.error('2FA Verify error:', error)
+      setError('خطا در ارتباط با سرور')
+    }
+  }
+
+  const handleTwoFactorDisable = async () => {
+    setError('')
+    if (!twoFactorToken || twoFactorToken.length !== 6) {
+      setError('لطفاً کد 6 رقمی را وارد کنید')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/admin/2fa/disable', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password, token: twoFactorToken }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setTwoFactorEnabled(false)
+        setTwoFactorVerified(false)
+        setTwoFactorToken('')
+        setShowTwoFactorModal(false)
+        setError('')
+        alert('2FA با موفقیت غیرفعال شد')
+      } else {
+        setError(data.error || 'کد تأیید نامعتبر است')
+      }
+    } catch (error) {
+      console.error('2FA Disable error:', error)
+      setError('خطا در ارتباط با سرور')
+    }
+  }
+
+  const handleCheckTwoFactorStatus = async () => {
+    setError('')
+    try {
+      const response = await fetch('/api/admin/2fa/check', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setTwoFactorEnabled(data.twoFactorEnabled)
+        setTwoFactorVerified(data.twoFactorVerified)
+        setShowTwoFactorModal(true)
+        setTwoFactorSetupStep('setup')
+        setTwoFactorQrCode(null)
+        setTwoFactorSecret(null)
+        setTwoFactorToken('')
+      } else {
+        setError(data.error || 'خطا در بررسی وضعیت 2FA')
+      }
+    } catch (error) {
+      console.error('2FA Check error:', error)
+      setError('خطا در ارتباط با سرور')
+    }
+  }
+
+  const handlePasswordReset = async () => {
+    setError('')
+    if (!passwordResetToken || passwordResetToken.length !== 6) {
+      setError('لطفاً کد 6 رقمی را وارد کنید')
+      return
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+      setError('رمز عبور جدید باید حداقل 6 کاراکتر باشد')
+      return
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setError('رمز عبور جدید و تأیید آن مطابقت ندارند')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/admin/password-reset', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          username, 
+          twoFactorToken: passwordResetToken,
+          newPassword 
+        }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setShowPasswordResetModal(false)
+        setPasswordResetToken('')
+        setNewPassword('')
+        setConfirmNewPassword('')
+        setError('')
+        alert('رمز عبور با موفقیت تغییر یافت')
+      } else {
+        setError(data.error || 'خطا در تغییر رمز عبور')
+      }
+    } catch (error) {
+      console.error('Password reset error:', error)
+      setError('خطا در ارتباط با سرور')
+    }
   }
 
   return (
@@ -417,18 +609,35 @@ export function AdminLogin({
             <div className="space-y-1">
               {/* Login/Logout Section */}
               {!isLoggedIn ? (
-                <button
-                  onClick={() => {
-                    setShowLoginModal(true)
-                    setShowHamburgerMenu(false)
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
-                >
-                  <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
-                    <LogIn size={16} className="text-primary" />
-                  </div>
-                  <span className="font-medium text-black">ورود ادمین</span>
-                </button>
+                <>
+                  {/* When not logged in, only show Login and About */}
+                  <button
+                    onClick={() => {
+                      setShowLoginModal(true)
+                      setShowHamburgerMenu(false)
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  >
+                    <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
+                      <LogIn size={16} className="text-primary" />
+                    </div>
+                    <span className="font-medium text-black">ورود ادمین</span>
+                  </button>
+                  
+                  {/* Divider */}
+                  <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
+                  
+                  {/* About Section */}
+                  <button
+                    onClick={handleAboutClick}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  >
+                    <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
+                      <Info size={16} className="text-blue-600" />
+                    </div>
+                    <span className="font-medium text-black">درباره ما</span>
+                  </button>
+                </>
               ) : (
                 <>
                   <button
@@ -481,15 +690,10 @@ export function AdminLogin({
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                   >
                     <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
-                      <Palette size={16} className="text-primary" />
+                      <User size={16} className="text-primary" />
                     </div>
-                    <span className="font-medium text-black">ویرایش تم</span>
+                    <span className="font-medium text-black">ادمین</span>
               </button>
-                </>
-              )}
-              
-              {/* Divider */}
-              <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
               
               {/* Templates Section - Only show for admin users */}
               {isLoggedIn && (
@@ -504,33 +708,75 @@ export function AdminLogin({
                 </button>
               )}
               
-              {/* About Section */}
-              <button
-                onClick={handleAboutClick}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
-              >
-                <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
-                  <Info size={16} className="text-blue-600" />
-                </div>
-                <span className="font-medium text-black">درباره ما</span>
-              </button>
-              
               {/* Divider */}
               <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
+                </>
+              )}
               
-              {/* Forget Admin Info Button - Last Item */}
-              <button
-                onClick={() => {
-                  clearSavedCredentials()
-                  setShowHamburgerMenu(false)
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
-              >
-                <div className="p-1 bg-orange-500/10 rounded-md group-hover:bg-orange-500/20 transition-colors">
-                  <Trash2 size={16} className="text-orange-600" />
-                </div>
-                <span className="font-medium text-orange-600">فراموش کردن اطلاعات مدیر</span>
-              </button>
+              {/* 2FA Management Section - Only show when logged in */}
+              {isLoggedIn && (
+                <>
+                  <button
+                    onClick={() => {
+                      handleCheckTwoFactorStatus()
+                      setShowHamburgerMenu(false)
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  >
+                    <div className="p-1 bg-purple-500/10 rounded-md group-hover:bg-purple-500/20 transition-colors">
+                      <Shield size={16} className="text-purple-600" />
+                    </div>
+                    <span className="font-medium text-black">مدیریت 2FA</span>
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      setShowPasswordResetModal(true)
+                      setShowHamburgerMenu(false)
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  >
+                    <div className="p-1 bg-yellow-500/10 rounded-md group-hover:bg-yellow-500/20 transition-colors">
+                      <KeyRound size={16} className="text-yellow-600" />
+                    </div>
+                    <span className="font-medium text-black">بازیابی رمز عبور</span>
+                  </button>
+                </>
+              )}
+              
+              {/* Forget Admin Info Button - Only show when logged in */}
+              {isLoggedIn && (
+                <>
+                  <button
+                    onClick={() => {
+                      clearSavedCredentials()
+                      setShowHamburgerMenu(false)
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                  >
+                    <div className="p-1 bg-orange-500/10 rounded-md group-hover:bg-orange-500/20 transition-colors">
+                      <Trash2 size={16} className="text-orange-600" />
+                    </div>
+                    <span className="font-medium text-orange-600">فراموش کردن اطلاعات ورود</span>
+                  </button>
+                  
+                  {/* Divider */}
+                  <div className="h-px my-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.5)' }}></div>
+                </>
+              )}
+              
+              {/* About Section - Only show when logged in (when not logged in, it's already shown above) */}
+              {isLoggedIn && (
+                <button
+                  onClick={handleAboutClick}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                >
+                  <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
+                    <Info size={16} className="text-blue-600" />
+                  </div>
+                  <span className="font-medium text-black">درباره ما</span>
+                </button>
+              )}
             </div>
           </div>
           </div>,
@@ -712,6 +958,20 @@ export function AdminLogin({
                   <label htmlFor="cbx" className="lbl text-sm text-black">
                     به خاطر سپردن
                   </label>
+                </div>
+
+                {/* Password Reset Link */}
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPasswordResetModal(true)
+                      setShowLoginModal(false)
+                    }}
+                    className="text-sm text-blue-600 hover:text-blue-800 underline transition-colors"
+                  >
+                    بازیابی رمز عبور
+                  </button>
                 </div>
 
                 {error && (
@@ -983,6 +1243,298 @@ export function AdminLogin({
                   بستن
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+        </div>,
+        document.body
+      )}
+
+      {/* 2FA Management Modal */}
+      {typeof document !== 'undefined' && showTwoFactorModal && createPortal(
+        <div 
+          className="modal-overlay backdrop-blur-sm z-[999999] flex items-center justify-center p-4" 
+          style={{ 
+            zIndex: 999999, 
+            position: 'fixed',
+            background: 'rgba(0, 0, 0, 0.55)',
+            backgroundImage: 'linear-gradient(135deg, rgba(56, 56, 56, 0.2) 0%, rgba(240, 240, 240, 0.1) 100%)'
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowTwoFactorModal(false)
+              setTwoFactorSetupStep('setup')
+              setTwoFactorQrCode(null)
+              setTwoFactorSecret(null)
+              setTwoFactorToken('')
+            }
+          }}
+        >
+          <Card 
+            className="modal-content w-full max-w-md shadow-2xl relative z-[999999] overflow-hidden"
+            style={{
+              background: 'rgba(255, 255, 255, 0.7)',
+              backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
+              WebkitBackdropFilter: 'blur(40px)',
+              backdropFilter: 'blur(40px)',
+              border: '1px solid rgba(255, 255, 255, 0.25)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setShowTwoFactorModal(false)
+                setTwoFactorSetupStep('setup')
+                setTwoFactorQrCode(null)
+                setTwoFactorSecret(null)
+                setTwoFactorToken('')
+              }}
+              className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent"
+              style={{ color: '#080702' }}
+            >
+              <X size={16} />
+            </Button>
+            <CardHeader>
+              <CardTitle className="text-center text-lg text-black">مدیریت 2FA</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {twoFactorEnabled && twoFactorVerified ? (
+                // 2FA is enabled - show disable option
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 justify-center text-green-600">
+                    <ShieldCheck size={20} />
+                    <span className="font-medium">2FA فعال است</span>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-black mb-2">
+                      کد تأیید 2FA برای غیرفعال کردن
+                    </label>
+                    <input
+                      type="text"
+                      value={twoFactorToken}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+                        setTwoFactorToken(value)
+                      }}
+                      className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                      placeholder="000000"
+                      maxLength={6}
+                    />
+                  </div>
+                  {error && (
+                    <p className="text-red-500 text-sm text-center">{error}</p>
+                  )}
+                  <Button 
+                    onClick={handleTwoFactorDisable} 
+                    className="w-full bg-red-600 hover:bg-red-700"
+                    disabled={!twoFactorToken || twoFactorToken.length !== 6}
+                  >
+                    غیرفعال کردن 2FA
+                  </Button>
+                </div>
+              ) : (
+                // 2FA is not enabled - show setup option
+                <div className="space-y-4">
+                  {twoFactorSetupStep === 'setup' ? (
+                    <>
+                      <p className="text-sm text-gray-700 text-center">
+                        برای فعال کردن 2FA، ابتدا باید QR Code را تولید کنید و با Google Authenticator اسکن کنید.
+                      </p>
+                      {error && (
+                        <p className="text-red-500 text-sm text-center">{error}</p>
+                      )}
+                      <Button 
+                        onClick={handleTwoFactorSetup} 
+                        className="w-full"
+                      >
+                        تولید QR Code
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm text-gray-700 text-center">
+                        QR Code را با Google Authenticator اسکن کنید و سپس کد 6 رقمی را وارد کنید.
+                      </p>
+                      {twoFactorQrCode && (
+                        <div className="flex justify-center">
+                          <img 
+                            src={twoFactorQrCode} 
+                            alt="QR Code" 
+                            className="w-64 h-64 border-2 border-gray-300 rounded-lg p-2 bg-white"
+                          />
+                        </div>
+                      )}
+                      <div>
+                        <label className="block text-sm font-medium text-black mb-2">
+                          کد تأیید 6 رقمی
+                        </label>
+                        <input
+                          type="text"
+                          value={twoFactorToken}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+                            setTwoFactorToken(value)
+                          }}
+                          className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                          placeholder="000000"
+                          maxLength={6}
+                        />
+                      </div>
+                      {error && (
+                        <p className="text-red-500 text-sm text-center">{error}</p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button 
+                          onClick={handleTwoFactorVerify} 
+                          className="flex-1"
+                          disabled={!twoFactorToken || twoFactorToken.length !== 6}
+                        >
+                          تأیید و فعال کردن
+                        </Button>
+                        <Button 
+                          onClick={() => {
+                            setTwoFactorSetupStep('setup')
+                            setTwoFactorQrCode(null)
+                            setTwoFactorSecret(null)
+                            setTwoFactorToken('')
+                            setError('')
+                          }} 
+                          variant="outline"
+                          className="flex-1"
+                        >
+                          لغو
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>,
+        document.body
+      )}
+
+      {/* Password Reset Modal */}
+      {typeof document !== 'undefined' && showPasswordResetModal && createPortal(
+        <div 
+          className="modal-overlay backdrop-blur-sm z-[999999] flex items-center justify-center p-4" 
+          style={{ 
+            zIndex: 999999, 
+            position: 'fixed',
+            background: 'rgba(0, 0, 0, 0.55)',
+            backgroundImage: 'linear-gradient(135deg, rgba(56, 56, 56, 0.2) 0%, rgba(240, 240, 240, 0.1) 100%)'
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowPasswordResetModal(false)
+              setPasswordResetToken('')
+              setNewPassword('')
+              setConfirmNewPassword('')
+              setError('')
+            }
+          }}
+        >
+          <Card 
+            className="modal-content w-full max-w-md shadow-2xl relative z-[999999] overflow-hidden"
+            style={{
+              background: 'rgba(255, 255, 255, 0.7)',
+              backgroundImage: 'linear-gradient(0deg, rgba(133, 133, 133, 0.12) 0%, rgba(83, 83, 83, 0.12) 100%)',
+              WebkitBackdropFilter: 'blur(40px)',
+              backdropFilter: 'blur(40px)',
+              border: '1px solid rgba(255, 255, 255, 0.25)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setShowPasswordResetModal(false)
+                setPasswordResetToken('')
+                setNewPassword('')
+                setConfirmNewPassword('')
+                setError('')
+              }}
+              className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent"
+              style={{ color: '#080702' }}
+            >
+              <X size={16} />
+            </Button>
+            <CardHeader>
+              <CardTitle className="text-center text-lg text-black">بازیابی رمز عبور</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-700 text-center">
+                برای بازیابی رمز عبور، باید کد 2FA از Google Authenticator را وارد کنید.
+              </p>
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  نام کاربری
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                  placeholder="نام کاربری"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  کد تأیید 2FA (6 رقمی)
+                </label>
+                <input
+                  type="text"
+                  value={passwordResetToken}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+                    setPasswordResetToken(value)
+                  }}
+                  className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                  placeholder="000000"
+                  maxLength={6}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  رمز عبور جدید
+                </label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                  placeholder="رمز عبور جدید (حداقل 6 کاراکتر)"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  تأیید رمز عبور جدید
+                </label>
+                <input
+                  type="password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                  placeholder="تأیید رمز عبور جدید"
+                  required
+                />
+              </div>
+              {error && (
+                <p className="text-red-500 text-sm text-center">{error}</p>
+              )}
+              <Button 
+                onClick={handlePasswordReset} 
+                className="w-full"
+                disabled={!passwordResetToken || passwordResetToken.length !== 6 || !newPassword || newPassword.length < 6 || newPassword !== confirmNewPassword}
+              >
+                تغییر رمز عبور
+              </Button>
             </CardContent>
           </Card>
         </div>,

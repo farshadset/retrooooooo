@@ -286,7 +286,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                         {(dessertsDiscountConfig?.isActive || item.hasIndividualDiscount) ? (
                           <div className="flex items-center gap-1 sm:gap-2">
                             {/* Discounted Price - Green Box - Mobile responsive */}
-                            <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
+                            <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
                               {(() => {
                                 // Check if item has individual discount
                                 if (item.hasIndividualDiscount && item.discountedPrice) {
@@ -320,7 +320,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </span>
                             
                             {/* Original Price with Discount Percentage inside - Mobile style like vertical menu */}
-                            <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                            <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
                               {/* Price part with strike-through */}
                               <span className="line-through">
                                 {item.price.toLocaleString('en-US').replace(/,/g, '.')}
@@ -366,7 +366,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
+                          <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
                             {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
                           </span>
                         )}

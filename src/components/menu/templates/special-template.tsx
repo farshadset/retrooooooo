@@ -312,7 +312,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                       {item.supplementaryText}
                     </div>
                   )}
-                  <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="flex items-center justify-center gap-2 sm:gap-3">
                     {/* Individual Discounted Price - Green Box */}
                     <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
                       {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
@@ -370,7 +370,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                           {item.supplementaryText}
                         </div>
                       )}
-                      <div className="flex items-center gap-2 sm:gap-3">
+                      <div className="flex items-center justify-center gap-2 sm:gap-3">
                         {/* Category Discounted Price - Green Box */}
                         <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
                           {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
@@ -399,24 +399,22 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
             
             // Default price display
             return (
-              <div className="text-center">
+              <div>
                 {/* Supplementary Text */}
                 {item.supplementaryText && (
-                <div className="text-lg sm:text-xl font-bold mb-4 text-right w-full font-headline" style={{ color: 'hsl(var(--item-supplementary-text-color))' }}>
-                  {item.supplementaryText}
-                </div>
-              )}
-              <button 
-                data-ripple-light="true" 
-                type="button" 
-                className={`select-none rounded-lg py-5 sm:py-6 px-10 sm:px-12 text-center align-middle font-sans text-lg sm:text-xl font-bold uppercase text-white shadow-md transition-all hover:shadow-lg focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${
+                  <div className="text-sm font-bold mb-1 text-right font-headline" style={{ color: 'hsl(var(--item-supplementary-text-color))' }}>
+                    {item.supplementaryText}
+                  </div>
+                )}
+                <div className="text-center">
+                  <span className={`text-sm sm:text-base md:text-lg font-bold px-2 sm:px-3 py-1 rounded-full ${
                     item.category === 'desserts' 
-                      ? 'bg-green-500 shadow-green-500/20 hover:shadow-green-500/40' 
-                      : 'bg-blue-500 shadow-blue-500/20 hover:shadow-blue-500/40'
-                  }`}
-                >
-                  {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
-                </button>
+                      ? 'text-green-600 bg-green-100 border border-green-300' 
+                      : 'text-blue-600 bg-blue-100'
+                  }`}>
+                    {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                  </span>
+                </div>
               </div>
             )
           })()}

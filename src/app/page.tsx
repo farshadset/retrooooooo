@@ -2,7 +2,6 @@
 
 // Disable static generation for this page
 export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import CategoryNav from '@/components/menu/category-nav'

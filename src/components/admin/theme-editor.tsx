@@ -117,7 +117,9 @@ import {
 
   Menu,
 
-  Image as ImageIcon
+  Image as ImageIcon,
+
+  User
 
 } from 'lucide-react'
 
@@ -1369,9 +1371,9 @@ export function ThemeEditor({
 
             <div className="flex items-center space-x-4 flex-1 min-w-0">
 
-              <Palette size={24} className="ml-1" />
+              <User size={24} className="ml-1" />
 
-              <CardTitle className="text-lg sm:text-xl mr-1 truncate">ویرایشگر تم</CardTitle>
+              <CardTitle className="text-lg sm:text-xl mr-1 truncate">ادمین</CardTitle>
 
 
 
