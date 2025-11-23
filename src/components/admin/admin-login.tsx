@@ -404,8 +404,19 @@ export function AdminLogin({
     }
   }
 
+  // Check if password reset form is valid
+  const isPasswordResetValid = username && username.trim() && 
+    passwordResetToken && passwordResetToken.length === 6 && 
+    newPassword && newPassword.length >= 6 && 
+    newPassword === confirmNewPassword
+
   const handlePasswordReset = async () => {
     setError('')
+    if (!username || !username.trim()) {
+      setError('لطفاً نام کاربری را وارد کنید')
+      return
+    }
+
     if (!passwordResetToken || passwordResetToken.length !== 6) {
       setError('لطفاً کد 6 رقمی را وارد کنید')
       return
@@ -1531,7 +1542,14 @@ export function AdminLogin({
               <Button 
                 onClick={handlePasswordReset} 
                 className="w-full"
-                disabled={!passwordResetToken || passwordResetToken.length !== 6 || !newPassword || newPassword.length < 6 || newPassword !== confirmNewPassword}
+                disabled={!isPasswordResetValid}
+                style={{
+                  pointerEvents: !isPasswordResetValid ? 'none' : 'auto',
+                  cursor: !isPasswordResetValid ? 'not-allowed' : 'pointer',
+                  minHeight: '44px', // Ensure proper touch target for mobile
+                  touchAction: 'manipulation', // Optimize for mobile touch
+                  WebkitTapHighlightColor: 'transparent' // Remove tap highlight on mobile
+                }}
               >
                 تغییر رمز عبور
               </Button>
