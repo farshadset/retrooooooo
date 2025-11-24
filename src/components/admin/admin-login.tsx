@@ -5,11 +5,13 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { MenuItem, Category, NavbarStyle, TemplateType, TemplateConfig, DessertsSectionConfig } from '@/types/menu'
-import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2, Upload, Shield, ShieldCheck, ShieldOff, KeyRound } from 'lucide-react'
+import { LogIn, LogOut, Settings, X, Palette, Menu, Lock, Info, User, Layout, Square, Trash2, Upload, Shield, ShieldCheck, ShieldOff, KeyRound, Image } from 'lucide-react'
 import { ThemeEditor } from './theme-editor'
 import { cn } from '@/lib/utils'
 import { useMenuData } from '@/contexts/MenuDataContext'
 import { uploadImage } from '@/lib/image-upload'
+import { PicturePasswordSetup } from './picture-password-setup'
+import { PicturePasswordLogin } from './picture-password-login'
 
 // Template configurations
 const templates: TemplateConfig[] = [
@@ -104,6 +106,10 @@ export function AdminLogin({
   const [passwordResetToken, setPasswordResetToken] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
+
+  // Picture Password states
+  const [showPicturePasswordSetup, setShowPicturePasswordSetup] = useState(false)
+  const [showPicturePasswordLogin, setShowPicturePasswordLogin] = useState(false)
 
   // Load saved credentials from localStorage on component mount
   useEffect(() => {
@@ -700,8 +706,8 @@ export function AdminLogin({
                 onClick={handleThemeEditorClick}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
                   >
-                    <div className="p-1 bg-primary/10 rounded-md group-hover:bg-primary/20 transition-colors">
-                      <User size={16} className="text-primary" />
+                    <div className="p-1 bg-blue-500/10 rounded-md group-hover:bg-blue-500/20 transition-colors">
+                      <User size={16} className="text-blue-600" />
                     </div>
                     <span className="font-medium text-black">ادمین</span>
               </button>
@@ -724,6 +730,22 @@ export function AdminLogin({
                 </>
               )}
               
+              {/* Picture Password Management Section - Only show when logged in */}
+              {isLoggedIn && (
+                <button
+                  onClick={() => {
+                    setShowPicturePasswordSetup(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                >
+                  <div className="p-1 bg-indigo-500/10 rounded-md group-hover:bg-indigo-500/20 transition-colors">
+                    <Image size={16} className="text-indigo-600" />
+                  </div>
+                  <span className="font-medium text-black">مدیریت Picture Password</span>
+                </button>
+              )}
+
               {/* 2FA Management Section - Only show when logged in */}
               {isLoggedIn && (
                 <>
@@ -971,8 +993,8 @@ export function AdminLogin({
                   </label>
                 </div>
 
-                {/* Password Reset Link */}
-                <div className="flex justify-center">
+                {/* Password Reset and Alternative Login Links */}
+                <div className="flex justify-center gap-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -982,6 +1004,16 @@ export function AdminLogin({
                     className="text-sm text-blue-600 hover:text-blue-800 underline transition-colors"
                   >
                     بازیابی رمز عبور
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPicturePasswordLogin(true)
+                      setShowLoginModal(false)
+                    }}
+                    className="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors"
+                  >
+                    ورود به روش دیگر
                   </button>
                 </div>
 
@@ -1424,6 +1456,35 @@ export function AdminLogin({
             </CardContent>
           </Card>
         </div>,
+        document.body
+      )}
+
+      {/* Picture Password Setup Modal */}
+      {typeof document !== 'undefined' && showPicturePasswordSetup && createPortal(
+        <PicturePasswordSetup
+          isOpen={showPicturePasswordSetup}
+          onClose={() => setShowPicturePasswordSetup(false)}
+          username={username}
+          password={password}
+          onSuccess={() => {
+            alert('Picture Password با موفقیت تنظیم شد')
+          }}
+        />,
+        document.body
+      )}
+
+      {/* Picture Password Login Modal */}
+      {typeof document !== 'undefined' && showPicturePasswordLogin && createPortal(
+        <PicturePasswordLogin
+          isOpen={showPicturePasswordLogin}
+          onClose={() => setShowPicturePasswordLogin(false)}
+          username={username}
+          onSuccess={(admin) => {
+            onLogin(true)
+            setShowPicturePasswordLogin(false)
+            setError('')
+          }}
+        />,
         document.body
       )}
 

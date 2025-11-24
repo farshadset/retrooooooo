@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
     const file = formData.get('file') as File
-    const folder = formData.get('folder') || 'menu' // 'menu' or 'logo'
+    const folder = formData.get('folder') || 'menu' // 'menu', 'logo', or 'picture-password'
 
     if (!file) {
       return NextResponse.json(

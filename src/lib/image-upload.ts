@@ -90,7 +90,7 @@ async function optimizeImage(file: File): Promise<File> {
  * @param folder - Folder path in bucket (e.g., 'menu' or 'logo')
  * @returns Upload result with URL or error
  */
-export async function uploadImage(file: File, folder: 'menu' | 'logo' = 'menu'): Promise<UploadResult> {
+export async function uploadImage(file: File, folder: 'menu' | 'logo' | 'picture-password' = 'menu'): Promise<UploadResult> {
   try {
     // Validate file size (max 10MB before optimization)
     // After optimization, images will be much smaller (~70% reduction)
