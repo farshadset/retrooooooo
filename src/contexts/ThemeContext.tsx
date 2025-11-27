@@ -113,35 +113,31 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           const result = await supabaseThemeService.loadTheme()
           
           if (result.success && result.theme) {
-            // Compare Supabase theme vs localStorage theme to decide precedence
             const newThemeStr = JSON.stringify(result.theme)
             const currentThemeStr = JSON.stringify(currentThemeRef.current)
-            const savedThemeStr = JSON.stringify(savedThemeRef.current)
-            let localThemeStr = ''
-            try {
-              const ls = localStorage.getItem('retro-theme')
-              if (ls) localThemeStr = ls
-            } catch {}
-
-            const localDiffersFromServer = !!localThemeStr && localThemeStr !== newThemeStr
-
-            if (localDiffersFromServer) {
-              // Keep local edits and mark as unsaved relative to server
-              console.log('ℹ️ Keeping local theme (differs from server). Marking as unsaved.')
-              try {
-                setSavedTheme(result.theme) // mark unsaved vs server
-              } catch {}
-              return
-            }
-
-            // No conflicting local edits; update from server if different
-            if (currentThemeStr !== newThemeStr) {
-              console.log('✅ Theme synced from Supabase (updated)')
-              setCurrentTheme(result.theme)
-              setSavedTheme(result.theme)
-              localStorage.setItem('retro-theme', newThemeStr)
+            
+            // بررسی timestamp برای تشخیص اینکه کدام جدیدتر است
+            const serverTheme = result.theme as any
+            const localTheme = currentThemeRef.current as any
+            const serverLastSaved = serverTheme?.lastSaved ? new Date(serverTheme.lastSaved).getTime() : 0
+            const localLastSaved = localTheme?.lastSaved ? new Date(localTheme.lastSaved).getTime() : 0
+            
+            // اگر سرور جدیدتر است یا localStorage خالی است، از سرور استفاده کن
+            if (serverLastSaved >= localLastSaved || !localLastSaved) {
+              if (currentThemeStr !== newThemeStr) {
+                console.log('✅ Theme synced from Supabase (server is newer or local is empty)')
+                console.log(`   Server lastSaved: ${serverTheme?.lastSaved}, Local lastSaved: ${localTheme?.lastSaved}`)
+                setCurrentTheme(result.theme)
+                setSavedTheme(result.theme)
+                localStorage.setItem('retro-theme', newThemeStr)
+              } else {
+                console.log('✅ Theme already synced with Supabase')
+              }
             } else {
-              console.log('✅ Theme already synced with Supabase')
+              // localStorage جدیدتر است - احتمالاً تغییرات ذخیره نشده وجود دارد
+              console.log('ℹ️ Local theme is newer than server. Keeping local edits.')
+              console.log(`   Server lastSaved: ${serverTheme?.lastSaved}, Local lastSaved: ${localTheme?.lastSaved}`)
+              setSavedTheme(result.theme) // mark unsaved vs server
             }
           }
         } catch (error) {
