@@ -10,6 +10,7 @@ interface PicturePasswordLoginProps {
   onClose: () => void
   username: string
   onSuccess: (admin: { id: string; email: string; name: string }) => void
+  onShowAnotherMethod?: () => void
 }
 
 // Pre-generate a large seed pattern for consistent infinite grid
@@ -29,7 +30,8 @@ export function PicturePasswordLogin({
   isOpen,
   onClose,
   username,
-  onSuccess
+  onSuccess,
+  onShowAnotherMethod
 }: PicturePasswordLoginProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [gridOffset, setGridOffset] = useState({ x: 0, y: 0 })
@@ -440,6 +442,20 @@ export function PicturePasswordLogin({
           {loading && imageUrl && (
             <p className="text-blue-500 text-sm text-center">در حال بررسی...</p>
           )}
+
+          {/* ورود به روش دیگر */}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                onShowAnotherMethod?.()
+              }}
+              className="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors"
+            >
+              ورود به روش دیگر
+            </button>
+          </div>
         </CardContent>
       </Card>
     </div>

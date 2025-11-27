@@ -12,6 +12,8 @@ import { useMenuData } from '@/contexts/MenuDataContext'
 import { uploadImage } from '@/lib/image-upload'
 import { PicturePasswordSetup } from './picture-password-setup'
 import { PicturePasswordLogin } from './picture-password-login'
+import { FaceLogin } from './face-login'
+import { FaceLockSetup } from './face-lock-setup'
 
 // Template configurations
 const templates: TemplateConfig[] = [
@@ -110,6 +112,10 @@ export function AdminLogin({
   // Picture Password states
   const [showPicturePasswordSetup, setShowPicturePasswordSetup] = useState(false)
   const [showPicturePasswordLogin, setShowPicturePasswordLogin] = useState(false)
+
+  // Face Lock states
+  const [showFaceLockSetup, setShowFaceLockSetup] = useState(false)
+  const [showFaceLogin, setShowFaceLogin] = useState(false)
 
   // Load saved credentials from localStorage on component mount
   useEffect(() => {
@@ -743,6 +749,22 @@ export function AdminLogin({
                     <Image size={16} className="text-indigo-600" />
                   </div>
                   <span className="font-medium text-black">مدیریت Picture Password</span>
+                </button>
+              )}
+
+              {/* Face Lock Management Section - Only show when logged in */}
+              {isLoggedIn && (
+                <button
+                  onClick={() => {
+                    setShowFaceLockSetup(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white rounded-lg transition-all duration-200 hover:scale-[1.02] group"
+                >
+                  <div className="p-1 bg-purple-500/10 rounded-md group-hover:bg-purple-500/20 transition-colors">
+                    <User size={16} className="text-purple-600" />
+                  </div>
+                  <span className="font-medium text-black">مدیریت بیومتریک</span>
                 </button>
               )}
 
@@ -1483,6 +1505,41 @@ export function AdminLogin({
             onLogin(true)
             setShowPicturePasswordLogin(false)
             setError('')
+          }}
+          onShowAnotherMethod={() => {
+            setShowFaceLogin(true)
+          }}
+        />,
+        document.body
+      )}
+
+      {/* Face Login Modal */}
+      {typeof document !== 'undefined' && showFaceLogin && createPortal(
+        <FaceLogin
+          isOpen={showFaceLogin}
+          onClose={() => setShowFaceLogin(false)}
+          username={username}
+          onSuccess={(admin) => {
+            onLogin(true)
+            setShowFaceLogin(false)
+            setError('')
+          }}
+          onShowAnotherMethod={() => {
+            setShowFaceLogin(false)
+            setShowLoginModal(true)
+          }}
+        />,
+        document.body
+      )}
+
+      {/* Biometric Setup Modal */}
+      {typeof document !== 'undefined' && showFaceLockSetup && createPortal(
+        <FaceLockSetup
+          isOpen={showFaceLockSetup}
+          onClose={() => setShowFaceLockSetup(false)}
+          username={username}
+          onSuccess={() => {
+            // بیومتریک با موفقیت تنظیم شد
           }}
         />,
         document.body
