@@ -51,9 +51,10 @@ function calculateDistance(x1: number, y1: number, x2: number, y2: number): numb
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, selectedNumber, dropX, dropY } = await request.json()
+    const { username, numberPositions } = await request.json()
 
-    if (!username || selectedNumber === undefined || dropX === undefined || dropY === undefined) {
+    // Validate input - numberPositions should be an object with keys 0-9
+    if (!username || !numberPositions || typeof numberPositions !== 'object') {
       return NextResponse.json(
         { error: 'تمام فیلدها الزامی است' },
         { status: 400 }
@@ -107,58 +108,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // بررسی lock شدن - موقتاً غیرفعال برای تست
-    // TODO: در production این بخش را فعال کنید
-    /*
-    if (picturePassword.locked_until) {
-      const lockedUntil = new Date(picturePassword.locked_until)
-      if (lockedUntil > new Date()) {
-        const minutesLeft = Math.ceil((lockedUntil.getTime() - Date.now()) / 60000)
-        return NextResponse.json(
-          { error: `حساب به دلیل تلاش‌های ناموفق قفل شده است. لطفا ${minutesLeft} دقیقه دیگر تلاش کنید.` },
-          { status: 423 }
-        )
-      } else {
-        // Unlock
-        await supabaseServer
-          .from('picture_passwords')
-          .update({
-            locked_until: null,
-            failed_attempts: 0
-          })
-          .eq('id', picturePassword.id)
-      }
-    }
-    */
-
-    // بررسی عدد انتخاب شده
-    if (picturePassword.selected_number !== selectedNumber) {
-      // Rate limiting موقتاً غیرفعال برای تست
-      // TODO: در production این بخش را فعال کنید
-      /*
-      const newFailedAttempts = (picturePassword.failed_attempts || 0) + 1
-      const updateData: any = {
-        failed_attempts: newFailedAttempts,
-        last_failed_attempt_at: new Date().toISOString()
-      }
-
-      // اگر بیش از 5 تلاش ناموفق، قفل کن
-      if (newFailedAttempts >= 5) {
-        updateData.locked_until = new Date(Date.now() + 15 * 60 * 1000).toISOString() // 15 دقیقه
-      }
-
-      await supabaseServer
-        .from('picture_passwords')
-        .update(updateData)
-        .eq('id', picturePassword.id)
-      */
-
-      return NextResponse.json(
-        { error: 'عدد انتخاب شده اشتباه است' },
-        { status: 401 }
-      )
-    }
-
     // رمزگشایی مختصات نقطه مخفی
     const decryptedPoint = decryptCoordinates(
       picturePassword.encrypted_point_x,
@@ -172,50 +121,59 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // محاسبه فاصله
-    const distance = calculateDistance(
-      dropX,
-      dropY,
-      decryptedPoint.x,
-      decryptedPoint.y
-    )
-
     const acceptableRadius = picturePassword.acceptable_radius || 30
+    const correctNumber = picturePassword.selected_number
 
-    // Debug logging
-    console.log('Login API Debug:', {
-      dropX,
-      dropY,
-      decryptedPointX: decryptedPoint.x,
-      decryptedPointY: decryptedPoint.y,
-      distance,
-      acceptableRadius,
-      selectedNumber,
-      expectedNumber: picturePassword.selected_number
-    })
-
-    if (distance > acceptableRadius) {
-      // Rate limiting موقتاً غیرفعال برای تست
-      // TODO: در production این بخش را فعال کنید
-      /*
-      const newFailedAttempts = (picturePassword.failed_attempts || 0) + 1
-      const updateData: any = {
-        failed_attempts: newFailedAttempts,
-        last_failed_attempt_at: new Date().toISOString()
-      }
-
-      if (newFailedAttempts >= 5) {
-        updateData.locked_until = new Date(Date.now() + 15 * 60 * 1000).toISOString()
-      }
-
+    // بررسی اینکه آیا عدد صحیح در محدوده قابل قبول از نقطه مخفی قرار دارد
+    const correctNumberPositions = numberPositions[correctNumber]
+    
+    if (!correctNumberPositions || !Array.isArray(correctNumberPositions) || correctNumberPositions.length === 0) {
+      // عدد صحیح در محدوده تصویر نیست
       await supabaseServer
         .from('picture_passwords')
-        .update(updateData)
+        .update({
+          failed_attempts: (picturePassword.failed_attempts || 0) + 1,
+          last_failed_attempt_at: new Date().toISOString()
+        })
         .eq('id', picturePassword.id)
-      */
 
       return NextResponse.json(
-        { error: 'نقطه drop شده در شعاع قابل قبول نیست' },
+        { error: 'ورود ناموفق بود' },
+        { status: 401 }
+      )
+    }
+
+    // بررسی همه موقعیت‌های عدد صحیح
+    let isWithinRadius = false
+
+    for (const pos of correctNumberPositions) {
+      if (typeof pos.x !== 'number' || typeof pos.y !== 'number') continue
+      
+      const distance = calculateDistance(
+        pos.x,
+        pos.y,
+        decryptedPoint.x,
+        decryptedPoint.y
+      )
+      
+      if (distance <= acceptableRadius) {
+        isWithinRadius = true
+        break
+      }
+    }
+
+    if (!isWithinRadius) {
+      // فقط failed attempts را track می‌کنیم
+      await supabaseServer
+        .from('picture_passwords')
+        .update({
+          failed_attempts: (picturePassword.failed_attempts || 0) + 1,
+          last_failed_attempt_at: new Date().toISOString()
+        })
+        .eq('id', picturePassword.id)
+
+      return NextResponse.json(
+        { error: 'ورود ناموفق بود' },
         { status: 401 }
       )
     }
@@ -246,4 +204,3 @@ export async function POST(request: NextRequest) {
     )
   }
 }
-
