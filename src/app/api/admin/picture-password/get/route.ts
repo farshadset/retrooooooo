@@ -93,7 +93,8 @@ export async function POST(request: NextRequest) {
         success: true,
         picturePassword: {
           imageUrl: picturePassword.image_url,
-          enabled: picturePassword.enabled
+          enabled: picturePassword.enabled,
+          acceptableRadius: picturePassword.acceptable_radius
         }
       })
     }

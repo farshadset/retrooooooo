@@ -3,14 +3,14 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { X, Upload, Image as ImageIcon } from 'lucide-react'
+import { X, Image as ImageIcon, Lock } from 'lucide-react'
 import { uploadImage } from '@/lib/image-upload'
 
 interface PicturePasswordSetupProps {
   isOpen: boolean
   onClose: () => void
   username: string
-  password: string
+  password: string // این prop برای سازگاری حفظ شده، ولی کامپوننت خودش رمز می‌خواهد
   onSuccess: () => void
 }
 
@@ -18,10 +18,11 @@ export function PicturePasswordSetup({
   isOpen,
   onClose,
   username,
-  password,
+  password: _password, // eslint-disable-line @typescript-eslint/no-unused-vars
   onSuccess
 }: PicturePasswordSetupProps) {
-  const [step, setStep] = useState<'image' | 'point' | 'number'>('image')
+  // مرحله: 'check' برای بررسی وضعیت، 'verify' برای تأیید رمز، 'image'/'point'/'number' برای تنظیم
+  const [step, setStep] = useState<'check' | 'verify' | 'image' | 'point' | 'number'>('check')
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -33,15 +34,20 @@ export function PicturePasswordSetup({
   const [existingPicturePassword, setExistingPicturePassword] = useState<any>(null)
   const [isLoadingExisting, setIsLoadingExisting] = useState(false)
   
+  // برای تأیید رمز عبور
+  const [verifyPassword, setVerifyPassword] = useState('')
+  const [isVerified, setIsVerified] = useState(false)
+  const [pendingAction, setPendingAction] = useState<'add' | 'delete' | null>(null)
+  
   const imageRef = useRef<HTMLImageElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (isOpen && username && password) {
+    if (isOpen && username) {
       loadExistingPicturePassword()
     } else if (!isOpen) {
       // Reset state when modal closes
-      setStep('image')
+      setStep('check')
       setImageUrl(null)
       setImagePreview(null)
       setImageFile(null)
@@ -50,11 +56,14 @@ export function PicturePasswordSetup({
       setError('')
       setAcceptableRadius(30)
       setExistingPicturePassword(null)
+      setVerifyPassword('')
+      setIsVerified(false)
+      setPendingAction(null)
     }
-  }, [isOpen, username, password])
+  }, [isOpen, username])
 
   const loadExistingPicturePassword = async () => {
-    if (!username || !password) return
+    if (!username) return
     
     setIsLoadingExisting(true)
     try {
@@ -63,7 +72,7 @@ export function PicturePasswordSetup({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username }),
       })
 
       const data = await response.json()
@@ -76,21 +85,84 @@ export function PicturePasswordSetup({
         if (data.picturePassword.acceptableRadius) {
           setAcceptableRadius(data.picturePassword.acceptableRadius)
         }
+        setStep('check')
+      } else {
+        setExistingPicturePassword(null)
+        setStep('check')
       }
     } catch (err) {
       console.error('Load existing error:', err)
+      setStep('check')
     } finally {
       setIsLoadingExisting(false)
     }
   }
 
-  const handleDelete = async () => {
-    if (!username || !password) return
-    
-    if (!confirm('آیا مطمئن هستید که می‌خواهید Picture Password را حذف کنید؟')) {
+  // تأیید رمز عبور با سرور
+  const handleVerifyPassword = async () => {
+    if (!verifyPassword.trim()) {
+      setError('لطفا رمز عبور را وارد کنید')
       return
     }
 
+    setLoading(true)
+    setError('')
+
+    try {
+      // تأیید رمز عبور با استفاده از API لاگین
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password: verifyPassword }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setIsVerified(true)
+        
+        if (pendingAction === 'add') {
+          setStep('image')
+        } else if (pendingAction === 'delete') {
+          // مستقیم حذف کن
+          await performDelete()
+        }
+      } else {
+        setError('رمز عبور اشتباه است')
+      }
+    } catch (err) {
+      console.error('Verify error:', err)
+      setError('خطا در ارتباط با سرور')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // شروع فرآیند اضافه کردن
+  const startAddProcess = () => {
+    setPendingAction('add')
+    setVerifyPassword('')
+    setError('')
+    setStep('verify')
+  }
+
+  // شروع فرآیند حذف
+  const startDeleteProcess = () => {
+    if (!confirm('آیا مطمئن هستید که می‌خواهید Picture Password را حذف کنید؟')) {
+      return
+    }
+    setPendingAction('delete')
+    setVerifyPassword('')
+    setError('')
+    setStep('verify')
+  }
+
+  // اجرای حذف
+  const performDelete = async () => {
+    if (!username || !verifyPassword) return
+    
     setLoading(true)
     setError('')
 
@@ -100,7 +172,7 @@ export function PicturePasswordSetup({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password: verifyPassword }),
       })
 
       const data = await response.json()
@@ -108,14 +180,19 @@ export function PicturePasswordSetup({
       if (response.ok && data.success) {
         setExistingPicturePassword(null)
         setImageUrl(null)
-        setStep('image')
+        setIsVerified(false)
+        setPendingAction(null)
+        setVerifyPassword('')
+        setStep('check')
         alert('Picture Password با موفقیت حذف شد')
       } else {
         setError(data.error || 'خطا در حذف Picture Password')
+        setStep('check')
       }
     } catch (err) {
       console.error('Delete error:', err)
       setError('خطا در ارتباط با سرور')
+      setStep('check')
     } finally {
       setLoading(false)
     }
@@ -165,7 +242,7 @@ export function PicturePasswordSetup({
       return
     }
 
-    if (!username || !password) {
+    if (!username || !verifyPassword) {
       setError('نام کاربری و رمز عبور الزامی است')
       return
     }
@@ -192,7 +269,7 @@ export function PicturePasswordSetup({
         },
         body: JSON.stringify({
           username,
-          password,
+          password: verifyPassword,
           imageUrl: finalImageUrl,
           pointX: selectedPoint.x,
           pointY: selectedPoint.y,
@@ -259,36 +336,110 @@ export function PicturePasswordSetup({
         </CardHeader>
         
         <CardContent className="space-y-4">
-          {/* Show existing picture password info */}
-          {existingPicturePassword && step === 'image' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
-              <p className="text-sm font-medium text-blue-900">
-                Picture Password تنظیم شده است
-              </p>
-              {existingPicturePassword.imageUrl && (
-                <div className="relative">
-                  <img
-                    src={existingPicturePassword.imageUrl}
-                    alt="Current Picture Password"
-                    className="w-full h-auto rounded-lg max-h-48 object-contain"
-                  />
+          {/* Loading state */}
+          {isLoadingExisting && (
+            <div className="text-center py-8">
+              <p className="text-sm text-gray-700">در حال بارگذاری...</p>
+            </div>
+          )}
+
+          {/* Check step - نمایش وضعیت فعلی */}
+          {!isLoadingExisting && step === 'check' && (
+            <div className="space-y-4">
+              {existingPicturePassword ? (
+                // اگر Picture Password وجود دارد
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+                  <p className="text-sm font-medium text-blue-900">
+                    Picture Password فعال است
+                  </p>
+                  {existingPicturePassword.imageUrl && (
+                    <div className="relative">
+                      <img
+                        src={existingPicturePassword.imageUrl}
+                        alt="Current Picture Password"
+                        className="w-full h-auto rounded-lg max-h-48 object-contain"
+                      />
+                    </div>
+                  )}
+                  <p className="text-xs text-gray-600 text-center">
+                    برای تنظیم Picture Password جدید، ابتدا باید مورد فعلی را حذف کنید
+                  </p>
+                  <Button
+                    onClick={startDeleteProcess}
+                    variant="outline"
+                    className="w-full text-red-600 hover:text-red-700 hover:bg-red-50"
+                    disabled={loading}
+                  >
+                    حذف Picture Password
+                  </Button>
+                </div>
+              ) : (
+                // اگر Picture Password وجود ندارد
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3">
+                  <p className="text-sm text-gray-700 text-center">
+                    Picture Password تنظیم نشده است
+                  </p>
+                  <Button
+                    onClick={startAddProcess}
+                    className="w-full"
+                    disabled={loading}
+                  >
+                    افزودن Picture Password
+                  </Button>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Verify step - تأیید رمز عبور */}
+          {step === 'verify' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-center gap-2 text-gray-700">
+                <Lock size={20} />
+                <p className="text-sm">
+                  برای {pendingAction === 'add' ? 'افزودن' : 'حذف'} Picture Password، رمز عبور خود را وارد کنید
+                </p>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  رمز عبور
+                </label>
+                <input
+                  type="password"
+                  value={verifyPassword}
+                  onChange={(e) => setVerifyPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleVerifyPassword()
+                    }
+                  }}
+                  className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                  placeholder="رمز عبور"
+                  autoFocus
+                />
+              </div>
+
               <div className="flex gap-2">
                 <Button
-                  onClick={() => setStep('point')}
+                  onClick={() => {
+                    setStep('check')
+                    setPendingAction(null)
+                    setVerifyPassword('')
+                    setError('')
+                  }}
                   variant="outline"
                   className="flex-1"
-                >
-                  ویرایش
-                </Button>
-                <Button
-                  onClick={handleDelete}
-                  variant="outline"
-                  className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50"
                   disabled={loading}
                 >
-                  {loading ? 'در حال حذف...' : 'حذف'}
+                  انصراف
+                </Button>
+                <Button
+                  onClick={handleVerifyPassword}
+                  disabled={loading || !verifyPassword.trim()}
+                  className="flex-1"
+                >
+                  {loading ? 'در حال بررسی...' : 'تأیید'}
                 </Button>
               </div>
             </div>
@@ -465,4 +616,3 @@ export function PicturePasswordSetup({
     </div>
   )
 }
-

@@ -24,3 +24,4 @@ COMMENT ON COLUMN public.admins.two_factor_secret IS 'Secret key برای TOTP (
 COMMENT ON COLUMN public.admins.two_factor_enabled IS 'وضعیت فعال/غیرفعال بودن 2FA';
 COMMENT ON COLUMN public.admins.two_factor_verified IS 'وضعیت تأیید QR Code و فعال شدن 2FA';
 
+
