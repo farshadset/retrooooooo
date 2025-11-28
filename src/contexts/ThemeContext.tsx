@@ -543,55 +543,95 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
       if (supabaseUrl) {
         try {
-          console.log('💾 ThemeContext.saveTheme: Calling supabaseThemeService.saveTheme...')
+          console.log('💾 ThemeContext.saveTheme: Starting save process...')
+          console.log('📦 Theme data to save:', {
+            background: currentTheme.colors.background,
+            primary: currentTheme.colors.primary,
+            auroraBackground: currentTheme.auroraBackground,
+            gradientBackground: currentTheme.gradientBackground,
+            spectrumBackground: currentTheme.spectrumBackground
+          })
+          
           const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
           // Try to get admin user ID from localStorage (if available)
           const adminUserId = localStorage.getItem('admin_user_id') || undefined
+          
+          console.log('💾 ThemeContext.saveTheme: Calling supabaseThemeService.saveTheme...')
           const result = await supabaseThemeService.saveTheme(currentTheme, adminUserId)
           
           if (result.success) {
             console.log('✅ Theme saved to Supabase successfully')
+            console.log('📅 Save timestamp:', result.timestamp)
+            
             // Only sync to localStorage after successful Supabase save
             localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
             setSavedTheme(currentTheme)
             setHasUnsavedChanges(false)
-            if (process.env.NODE_ENV === 'development') {
-              try {
-                const { supabaseThemeService: svc } = await import('@/lib/supabase-theme-service')
-                const verify = await svc.loadTheme()
-                if (verify.success && verify.theme) {
-                  const matches = JSON.stringify(verify.theme.colors) === JSON.stringify(currentTheme.colors)
-                  // eslint-disable-next-line no-console
-                  console.log('🧪 Storage consistency (after-save)', {
-                    savedBackground: currentTheme.colors.background,
-                    loadedBackground: verify.theme.colors.background,
-                    colorsMatch: matches
-                  })
+            
+            // Verify the save by loading from Supabase
+            try {
+              const verify = await supabaseThemeService.loadTheme()
+              if (verify.success && verify.theme) {
+                const matches = JSON.stringify(verify.theme.colors) === JSON.stringify(currentTheme.colors)
+                console.log('🧪 Storage verification (after-save)', {
+                  savedBackground: currentTheme.colors.background,
+                  loadedBackground: verify.theme.colors.background,
+                  colorsMatch: matches,
+                  savedAurora: currentTheme.auroraBackground,
+                  loadedAurora: verify.theme.auroraBackground,
+                  savedGradient: currentTheme.gradientBackground,
+                  loadedGradient: verify.theme.gradientBackground
+                })
+                
+                if (!matches) {
+                  console.warn('⚠️ Theme verification failed - colors do not match!')
                 }
-              } catch {}
+              } else {
+                console.warn('⚠️ Could not verify theme save - load failed')
+              }
+            } catch (verifyError) {
+              console.warn('⚠️ Theme verification error:', verifyError)
             }
+            
             return
           } else {
             console.error('❌ Supabase save failed:', result.error)
-            // If Supabase save fails, still save to localStorage as backup
-            localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
-            setSavedTheme(currentTheme)
-            setHasUnsavedChanges(false)
-            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            console.error('❌ Error details:', {
+              error: result.error,
+              timestamp: result.timestamp
+            })
+            
+            // DO NOT save to localStorage if Supabase save fails
+            // This ensures user knows there's a problem
+            console.error('❌ NOT saving to localStorage - Supabase save failed')
+            
             // Show user-friendly error
-            alert(`خطا در ذخیره تم در Supabase: ${result.error}\n\nتغییرات در localStorage ذخیره شد.`)
+            alert(`خطا در ذخیره تم در دیتابیس: ${result.error}\n\nلطفا دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.`)
+            
+            // Don't mark as saved
+            return
           }
         } catch (error: any) {
           console.error('❌ Failed to save theme to Supabase:', error)
-          // If Supabase save fails, still save to localStorage as backup
-          localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
-          setSavedTheme(currentTheme)
-          setHasUnsavedChanges(false)
-          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
-          alert(`خطا در ذخیره تم: ${error?.message || 'خطای ناشناخته'}\n\nتغییرات در localStorage ذخیره شد.`)
+          console.error('❌ Error stack:', error?.stack)
+          console.error('❌ Error details:', {
+            message: error?.message,
+            name: error?.name,
+            cause: error?.cause
+          })
+          
+          // DO NOT save to localStorage if Supabase save fails
+          console.error('❌ NOT saving to localStorage - Supabase save exception')
+          
+          // Show user-friendly error
+          alert(`خطا در ذخیره تم: ${error?.message || 'خطای ناشناخته'}\n\nلطفا دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.`)
+          
+          // Don't mark as saved
+          return
         }
       } else {
         // No Supabase configured - use localStorage only
+        console.warn('⚠️ Supabase not configured - using localStorage only')
         localStorage.setItem('retro-theme', JSON.stringify(currentTheme))
         setSavedTheme(currentTheme)
         setHasUnsavedChanges(false)

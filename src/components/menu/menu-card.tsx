@@ -312,51 +312,17 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                             {item.supplementaryText}
                           </div>
                         )}
-                      {/* Mobile: All prices in one horizontal line like horizontal menu */}
-                      <div className="flex sm:hidden items-center gap-2">
-                        {/* Individual Discounted Price - Green */}
-                        <span className="text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 py-1 rounded-full">
-                          {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
-                        </span>
-                        {/* Original Price with Discount Percentage inside - Mobile style */}
-                        <div className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 py-1 rounded-full flex items-center gap-1 overflow-hidden">
-                          {/* Price part with strike-through */}
-                          <span className="line-through">
-                            {item.price.toLocaleString('en-US').replace(/,/g, '.')}
-                          </span>
-                          {/* Discount Percentage Badge inside price box */}
-                          {(() => {
-                            const originalPrice = Number(item.price) || 0
-                            const discountedPrice = Number(item.discountedPrice) || 0
-                            if (originalPrice > 0 && discountedPrice > 0) {
-                              const discountPercentage = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
-                              if (discountPercentage > 0) {
-                                return (
-                                  <div className="flex items-center">
-                                    <div className="w-1 h-4 bg-red-100"></div>
-                                    <span className="text-xs font-bold text-white px-1 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                                      {discountPercentage}%
-                                    </span>
-                                  </div>
-                                )
-                              }
-                            }
-                            return null
-                          })()}
-                        </div>
-                      </div>
-                      
-                      {/* Desktop: Original layout */}
-                      <div className="hidden sm:flex items-center gap-1 sm:gap-2">
+                      {/* Responsive price layout - wraps to vertical when prices are long */}
+                      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 max-w-full">
                         {/* Individual Discounted Price - Green Box */}
-                        <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
-                          {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
+                        <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center whitespace-nowrap">
+                          {Math.round(item.discountedPrice).toLocaleString('en-US')} تومان
                         </span>
-                        {/* Original Price with Discount Percentage inside - Desktop style like horizontal menu */}
-                        <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                        {/* Original Price with Discount Percentage inside */}
+                        <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px] whitespace-nowrap">
                           {/* Price part with strike-through */}
                           <span className="line-through">
-                            {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                            {item.price.toLocaleString('en-US')}
                           </span>
                           {/* Discount Percentage Badge inside price box */}
                           {(() => {
@@ -404,39 +370,17 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                             {item.supplementaryText}
                           </div>
                         )}
-                          {/* Mobile: All prices in one horizontal line like horizontal menu */}
-                          <div className="flex sm:hidden items-center gap-2">
-                            {/* Category Discounted Price - Green */}
-                            <span className="text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-2 py-1 rounded-full">
-                              {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
-                            </span>
-                            {/* Original Price with Discount Percentage inside - Mobile style */}
-                            <div className="text-xs font-medium text-red-600 bg-red-100 border border-red-300 px-1.5 py-1 rounded-full flex items-center gap-1 overflow-hidden">
-                              {/* Price part with strike-through */}
-                              <span className="line-through">
-                                {item.price.toLocaleString('en-US').replace(/,/g, '.')}
-                              </span>
-                              {/* Discount Percentage Badge inside price box */}
-                              <div className="flex items-center">
-                                <div className="w-1 h-4 bg-red-100"></div>
-                                <span className="text-xs font-bold text-white px-1 py-1 rounded-full" style={{ backgroundColor: '#D32F2F', color: '#FFFFFF' }}>
-                                  {discountPercentage}%
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {/* Desktop: Original layout */}
-                          <div className="hidden sm:flex items-center gap-1 sm:gap-2">
+                          {/* Responsive price layout - wraps to vertical when prices are long */}
+                          <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 max-w-full">
                             {/* Category Discounted Price - Green Box */}
-                            <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
-                              {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
+                            <span className="text-xs sm:text-sm font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center whitespace-nowrap">
+                              {Math.round(discountedPrice).toLocaleString('en-US')} تومان
                             </span>
                             {/* Original Price with Discount Percentage inside */}
-                            <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                            <div className="text-xs sm:text-sm text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px] whitespace-nowrap">
                               {/* Price part with strike-through */}
                               <span className="line-through">
-                                {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                                {item.price.toLocaleString('en-US')}
                               </span>
                               {/* Discount Percentage Badge inside price box */}
                               <div className="flex items-center">
@@ -467,7 +411,7 @@ export function MenuCard({ item, className, isAdmin = false, onEditItem, categor
                         ? 'text-green-600 bg-green-100 border border-green-300' 
                         : 'text-blue-600 bg-blue-100'
                     }`}>
-                      {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                      {item.price.toLocaleString('en-US')} تومان
                     </span>
                   </div>
                 )

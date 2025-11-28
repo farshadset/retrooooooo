@@ -87,6 +87,7 @@ import {
 } from '@/types/menu'
 
 import { useTheme } from '@/contexts/ThemeContext'
+import { convertPersianToEnglish } from '@/lib/utils'
 
 
 
@@ -1413,7 +1414,7 @@ export function ItemManagement({
 
                                         maximumFractionDigits: 2 
 
-                                      }).replace(/,/g, '.')} تومان
+                                      })} تومان
 
                                     </span>
 
@@ -1421,7 +1422,7 @@ export function ItemManagement({
 
                                     <span className="text-xs text-red-600 line-through">
 
-                                      {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                      {item.price.toLocaleString('en-US')} تومان
 
                                     </span>
 
@@ -1473,7 +1474,7 @@ export function ItemManagement({
 
                                             maximumFractionDigits: 2 
 
-                                          }).replace(/,/g, '.')} تومان
+                                          })} تومان
 
                                         </span>
 
@@ -1481,7 +1482,7 @@ export function ItemManagement({
 
                                         <span className="text-xs text-red-600 line-through">
 
-                                          {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                          {item.price.toLocaleString('en-US')} تومان
 
                                         </span>
 
@@ -1503,7 +1504,7 @@ export function ItemManagement({
 
                                 <span className="font-medium text-green-600">
 
-                                  {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                          {item.price.toLocaleString('en-US')} تومان
 
                                 </span>
 
@@ -1597,7 +1598,7 @@ export function ItemManagement({
 
                                         maximumFractionDigits: 2 
 
-                                      }).replace(/,/g, '.')} تومان
+                                      })} تومان
 
                                     </span>
 
@@ -1605,7 +1606,7 @@ export function ItemManagement({
 
                                     <span className="text-xs text-red-600 line-through">
 
-                                      {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                      {item.price.toLocaleString('en-US')} تومان
 
                                     </span>
 
@@ -1657,7 +1658,7 @@ export function ItemManagement({
 
                                             maximumFractionDigits: 2 
 
-                                          }).replace(/,/g, '.')} تومان
+                                          })} تومان
 
                                         </span>
 
@@ -1665,7 +1666,7 @@ export function ItemManagement({
 
                                         <span className="text-xs text-red-600 line-through">
 
-                                          {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                          {item.price.toLocaleString('en-US')} تومان
 
                                         </span>
 
@@ -1687,7 +1688,7 @@ export function ItemManagement({
 
                                 <span className="font-medium text-green-600">
 
-                                  {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                                          {item.price.toLocaleString('en-US')} تومان
 
                                 </span>
 
@@ -2292,7 +2293,10 @@ export function ItemManagement({
 
                     value={itemForm.price ? formatNumber(itemForm.price) : ''}
 
-                    onChange={(e) => setItemForm({ ...itemForm, price: parseInt(e.target.value.replace(/,/g, '')) || 0 })}
+                    onChange={(e) => {
+                      const englishValue = convertPersianToEnglish(e.target.value)
+                      setItemForm({ ...itemForm, price: parseInt(englishValue.replace(/,/g, '')) || 0 })
+                    }}
 
                     className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -2356,7 +2360,10 @@ export function ItemManagement({
 
                       value={itemForm.discountedPrice ? formatNumber(itemForm.discountedPrice) : ''}
 
-                      onChange={(e) => setItemForm({ ...itemForm, discountedPrice: parseFloat(e.target.value.replace(/,/g, '')) || 0 })}
+                      onChange={(e) => {
+                        const englishValue = convertPersianToEnglish(e.target.value)
+                        setItemForm({ ...itemForm, discountedPrice: parseFloat(englishValue.replace(/,/g, '')) || 0 })
+                      }}
 
                       className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -2951,7 +2958,10 @@ export function ItemManagement({
 
                         value={item.price ? formatNumber(item.price) : ''}
 
-                        onChange={(e) => handleUpdateItem(item.id, { price: parseInt(e.target.value.replace(/,/g, '')) || 0 })}
+                        onChange={(e) => {
+                          const englishValue = convertPersianToEnglish(e.target.value)
+                          handleUpdateItem(item.id, { price: parseInt(englishValue.replace(/,/g, '')) || 0 })
+                        }}
 
                         className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 
@@ -3017,7 +3027,10 @@ export function ItemManagement({
 
                             value={item.discountedPrice ? formatNumber(item.discountedPrice) : ''}
 
-                            onChange={(e) => handleUpdateItem(item.id, { discountedPrice: parseFloat(e.target.value.replace(/,/g, '')) || 0 })}
+                            onChange={(e) => {
+                              const englishValue = convertPersianToEnglish(e.target.value)
+                              handleUpdateItem(item.id, { discountedPrice: parseFloat(englishValue.replace(/,/g, '')) || 0 })
+                            }}
 
                             className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
 

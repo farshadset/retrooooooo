@@ -579,7 +579,7 @@ export function AdminLogin({
                         <div>
                           <h4 className="font-medium text-foreground mb-1">{item.title}</h4>
                           <p className="text-sm text-muted-foreground mb-2">{item.description}</p>
-                          <p className="text-sm text-muted-foreground">قیمت: {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان</p>
+                          <p className="text-sm text-muted-foreground">قیمت: {item.price.toLocaleString('en-US')} تومان</p>
                           <Button
                             size="sm"
                             variant="outline"

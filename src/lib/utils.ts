@@ -14,6 +14,21 @@ export function formatNumberWithCommas(value: number | string): string {
 
 // Parse comma-formatted number back to numeric value
 export function parseCommaFormattedNumber(value: string): number {
-  const cleanValue = value.replace(/,/g, '')
+  // First convert Persian digits to English
+  const englishValue = convertPersianToEnglish(value)
+  const cleanValue = englishValue.replace(/,/g, '')
   return parseFloat(cleanValue) || 0
+}
+
+// Convert Persian/Farsi digits to English digits
+export function convertPersianToEnglish(value: string): string {
+  const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
+  const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+  
+  let result = value
+  for (let i = 0; i < persianDigits.length; i++) {
+    result = result.replace(new RegExp(persianDigits[i], 'g'), englishDigits[i])
+  }
+  
+  return result
 }

@@ -312,17 +312,18 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                       {item.supplementaryText}
                     </div>
                   )}
-                  <div className="flex items-center justify-center gap-2 sm:gap-3">
+                  {/* Responsive price layout - wraps to vertical when prices are long */}
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
                     {/* Individual Discounted Price - Green Box */}
-                    <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
-                      {Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
+                    <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center whitespace-nowrap">
+                      {Math.round(item.discountedPrice).toLocaleString('en-US')} تومان
                     </span>
                     
-                    {/* Original Price with Discount Percentage inside - Mobile style like horizontal menu */}
-                    <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px]">
+                    {/* Original Price with Discount Percentage inside */}
+                    <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px] whitespace-nowrap">
                       {/* Price part with strike-through */}
                       <span className="line-through">
-                        {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                        {item.price.toLocaleString('en-US')}
                       </span>
                       {/* Discount Percentage Badge inside price box */}
                       {(() => {
@@ -370,17 +371,18 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                           {item.supplementaryText}
                         </div>
                       )}
-                      <div className="flex items-center justify-center gap-2 sm:gap-3">
+                      {/* Responsive price layout - wraps to vertical when prices are long */}
+                      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
                         {/* Category Discounted Price - Green Box */}
-                        <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center">
-                          {Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')} تومان
+                        <span className="text-base sm:text-lg font-bold text-green-600 bg-green-100 border border-green-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full min-h-[40px] sm:min-h-[48px] flex items-center whitespace-nowrap">
+                          {Math.round(discountedPrice).toLocaleString('en-US')} تومان
                         </span>
                         
                         {/* Original Price with Discount Percentage inside */}
-                        <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px]">
+                        <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 overflow-hidden min-h-[40px] sm:min-h-[48px] whitespace-nowrap">
                           {/* Price part with strike-through */}
                           <span className="line-through">
-                            {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                            {item.price.toLocaleString('en-US')}
                           </span>
                           {/* Discount Percentage Badge inside price box */}
                           <div className="flex items-center">
@@ -412,7 +414,7 @@ export function SpecialTemplate({ item, className, isAdmin = false, onEditItem, 
                       ? 'text-green-600 bg-green-100 border border-green-300' 
                       : 'text-blue-600 bg-blue-100'
                   }`}>
-                    {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                    {item.price.toLocaleString('en-US')} تومان
                   </span>
                 </div>
               </div>

@@ -284,13 +284,13 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                       {/* Price - Centered - Mobile responsive */}
                       <div className="mt-auto flex flex-col items-center justify-center space-y-1 sm:space-y-2">
                         {(dessertsDiscountConfig?.isActive || item.hasIndividualDiscount) ? (
-                          <div className="flex items-center gap-1 sm:gap-2">
+                          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2 max-w-full">
                             {/* Discounted Price - Green Box - Mobile responsive */}
-                            <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
+                            <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center whitespace-nowrap">
                               {(() => {
                                 // Check if item has individual discount
                                 if (item.hasIndividualDiscount && item.discountedPrice) {
-                                  return Math.round(item.discountedPrice).toLocaleString('en-US').replace(/,/g, '.')
+                                  return Math.round(item.discountedPrice).toLocaleString('en-US')
                                 }
                                 
                                 // Use global discount if no individual discount
@@ -300,7 +300,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                                   
                                   // Validate inputs
                                   if (originalPrice <= 0 || discountPercentage <= 0 || discountPercentage >= 100) {
-                                    return originalPrice.toLocaleString('en-US').replace(/,/g, '.')
+                                    return originalPrice.toLocaleString('en-US')
                                   }
                                   
                                   // Calculate discounted price: originalPrice - (discountPercentage * originalPrice / 100)
@@ -308,22 +308,22 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                                   
                                   // Final validation
                                   if (isNaN(discountedPrice) || discountedPrice <= 0) {
-                                    return originalPrice.toLocaleString('en-US').replace(/,/g, '.')
+                                    return originalPrice.toLocaleString('en-US')
                                   }
                                   
-                                  return Math.round(discountedPrice).toLocaleString('en-US').replace(/,/g, '.')
+                                  return Math.round(discountedPrice).toLocaleString('en-US')
                                 }
                                 
                                 // Fallback to original price
-                                return item.price.toLocaleString('en-US').replace(/,/g, '.')
+                                return item.price.toLocaleString('en-US')
                               })()} تومان
                             </span>
                             
                             {/* Original Price with Discount Percentage inside - Mobile style like vertical menu */}
-                            <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px]">
+                            <div className="text-sm sm:text-base text-red-600 bg-red-100 border border-red-300 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full flex items-center gap-0.5 sm:gap-1 overflow-hidden min-h-[28px] sm:min-h-[32px] whitespace-nowrap">
                               {/* Price part with strike-through */}
                               <span className="line-through">
-                                {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                                {item.price.toLocaleString('en-US')}
                               </span>
                               {/* Discount Percentage Badge inside price box */}
                               {(() => {
@@ -367,7 +367,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                           </div>
                         ) : (
                           <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
-                            {item.price.toLocaleString('en-US').replace(/,/g, '.')} تومان
+                            {item.price.toLocaleString('en-US')} تومان
                           </span>
                         )}
                       </div>

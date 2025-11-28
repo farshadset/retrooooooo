@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { MenuItem } from '@/types/menu'
 import { Star, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, convertPersianToEnglish } from '@/lib/utils'
 
 interface SpecialItemsCarouselProps {
   specialItems: MenuItem[]
@@ -76,10 +76,15 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
   }
 
   const handleSavePrice = () => {
-    if (editingItem && newPrice && !isNaN(Number(newPrice))) {
-      const updatedItem = { ...editingItem, price: Number(newPrice) }
-      onEditItem?.(updatedItem)
-      handleClosePriceModal()
+    if (editingItem && newPrice) {
+      // Convert Persian digits to English before parsing
+      const englishValue = convertPersianToEnglish(newPrice.replace(/,/g, ''))
+      const numericValue = Number(englishValue)
+      if (!isNaN(numericValue)) {
+        const updatedItem = { ...editingItem, price: numericValue }
+        onEditItem?.(updatedItem)
+        handleClosePriceModal()
+      }
     }
   }
 
@@ -192,7 +197,7 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
                      <div className="flex items-center justify-between">
                        <div className="text-right">
                          <span className="text-lg font-bold text-green-600">
-                           {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                           {item.price.toLocaleString('en-US')}
                          </span>
                          <span className="text-sm text-green-500 mr-1">
                            تومان
@@ -308,7 +313,7 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
                          <div className="flex items-center justify-between">
                            <div className="text-right">
                              <span className="text-sm font-bold text-green-600">
-                               {item.price.toLocaleString('en-US').replace(/,/g, '.')}
+                               {item.price.toLocaleString('en-US')}
                              </span>
                              <span className="text-xs text-green-500 mr-1">
                                تومان
@@ -356,17 +361,19 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
                   قیمت جدید (تومان)
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   value={newPrice}
-                  onChange={(e) => setNewPrice(e.target.value)}
+                  onChange={(e) => {
+                    const englishValue = convertPersianToEnglish(e.target.value)
+                    setNewPrice(englishValue)
+                  }}
                   className="w-full p-4 rounded-[15px] bg-[#ccc] text-gray-800 placeholder:text-gray-600 focus:bg-white focus:outline-none"
                   style={{
                     border: 'none',
                     boxShadow: 'inset 2px 5px 10px rgba(0,0,0,0.3)'
                   }}
                   placeholder="قیمت را وارد کنید"
-                  min="0"
-                  step="0.01"
                 />
               </div>
 
