@@ -16,9 +16,14 @@ interface SpecialItemsCarouselProps {
 
 export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false, editPriceOnly = false }: SpecialItemsCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const [isDragging, setIsDragging] = useState(false)
-  const [startX, setStartX] = useState(0)
-  const [scrollLeft, setScrollLeft] = useState(0)
+  
+  // Use refs for drag state to avoid re-renders during drag
+  const isDraggingRef = useRef(false)
+  const startXRef = useRef(0)
+  const scrollLeftRef = useRef(0)
+  const animationFrameRef = useRef<number | null>(null)
+  const [isDragging, setIsDragging] = useState(false) // Only for cursor style
+  
   const [showAllItemsModal, setShowAllItemsModal] = useState(false)
   const [showPriceEditModal, setShowPriceEditModal] = useState(false)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
@@ -28,34 +33,52 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
   const displayedItems = specialItems.slice(0, 7)
   const hasMoreItems = specialItems.length > 7
 
-  // Mouse drag-to-scroll functionality
+  // Smooth drag scrolling using refs to avoid re-renders
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return
     
-    setIsDragging(true)
-    setStartX(e.pageX - scrollContainerRef.current.offsetLeft)
-    setScrollLeft(scrollContainerRef.current.scrollLeft)
+    isDraggingRef.current = true
+    setIsDragging(true) // Only for cursor style
+    startXRef.current = e.pageX
+    scrollLeftRef.current = scrollContainerRef.current.scrollLeft
     scrollContainerRef.current.style.cursor = 'grabbing'
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !scrollContainerRef.current) return
+    if (!isDraggingRef.current || !scrollContainerRef.current) return
     
     e.preventDefault()
-    const x = e.pageX - scrollContainerRef.current.offsetLeft
-    const walk = (x - startX) * 2
-    scrollContainerRef.current.scrollLeft = scrollLeft - walk
+    
+    // Cancel any pending animation frame
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current)
+    }
+    
+    // Use requestAnimationFrame for smooth scrolling
+    animationFrameRef.current = requestAnimationFrame(() => {
+      if (!scrollContainerRef.current || !isDraggingRef.current) return
+      const walk = e.pageX - startXRef.current
+      scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
+    })
   }
 
   const handleMouseUp = () => {
+    isDraggingRef.current = false
     setIsDragging(false)
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current)
+    }
     if (scrollContainerRef.current) {
       scrollContainerRef.current.style.cursor = 'grab'
     }
   }
 
   const handleMouseLeave = () => {
+    isDraggingRef.current = false
     setIsDragging(false)
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current)
+    }
     if (scrollContainerRef.current) {
       scrollContainerRef.current.style.cursor = 'grab'
     }
@@ -152,7 +175,9 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
             style={{ 
               scrollbarWidth: 'none', 
               msOverflowStyle: 'none',
-              scrollBehavior: 'smooth'
+              willChange: 'scroll-position',
+              touchAction: 'pan-x',
+              WebkitOverflowScrolling: 'touch'
             }}
           >
             {displayedItems.map((item, index) => (
