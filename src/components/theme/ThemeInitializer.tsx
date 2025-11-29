@@ -18,10 +18,58 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
       dangerouslySetInnerHTML={{
         __html: `
           (function() {
+            function hslToHex(hsl) {
+              // Parse HSL string like "0 68% 42%" or "45 56% 88%"
+              const match = hsl.match(/(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/);
+              if (!match) {
+                return '#F97316'; // Fallback to default orange
+              }
+              
+              const h = parseFloat(match[1]);
+              const s = parseFloat(match[2]) / 100;
+              const l = parseFloat(match[3]) / 100;
+              
+              const a = s * Math.min(l, 1 - l);
+              const f = (n) => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color)
+                  .toString(16)
+                  .padStart(2, '0');
+              };
+              return '#' + f(0) + f(8) + f(4);
+            }
+            
+            function updateThemeColor(theme) {
+              try {
+                // Determine header background color (same logic as layout.tsx)
+                const headerBackgroundColor = theme.header && theme.header.showBackground
+                  ? (theme.colors && theme.colors.primary)
+                  : (theme.colors && theme.colors.card);
+                
+                // Convert HSL to HEX for theme-color meta tag
+                const themeColorHex = hslToHex(headerBackgroundColor || (theme.colors && theme.colors.primary) || '0 68% 42%');
+                
+                // Update theme-color meta tag
+                let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+                if (!themeColorMeta) {
+                  themeColorMeta = document.createElement('meta');
+                  themeColorMeta.setAttribute('name', 'theme-color');
+                  document.head.appendChild(themeColorMeta);
+                }
+                themeColorMeta.setAttribute('content', themeColorHex);
+              } catch (e) {
+                // Ignore errors
+              }
+            }
+            
             function applyTheme(theme) {
               try {
                 const root = document.documentElement;
                 if (!root || !root.style) return;
+                
+                // Update theme-color meta tag
+                updateThemeColor(theme);
                 
                 // Apply theme colors to CSS variables immediately
                 if (theme.colors) {
@@ -190,6 +238,9 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
               
               // Apply theme to root immediately if available
               if (document.documentElement) {
+                // Update theme-color meta tag immediately
+                updateThemeColor(theme);
+                
                 // Apply CSS variables to root immediately (body not needed for this)
                 try {
                   const root = document.documentElement;

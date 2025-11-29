@@ -55,9 +55,9 @@ export async function POST(request: NextRequest) {
     const { username, numberPositions } = await request.json()
 
     // Validate input - numberPositions should be an object with keys 0-9
-    if (!username || !numberPositions || typeof numberPositions !== 'object') {
+    if (!numberPositions || typeof numberPositions !== 'object') {
       return NextResponse.json(
-        { error: 'تمام فیلدها الزامی است' },
+        { error: 'اطلاعات ورود نامعتبر است' },
         { status: 400 }
       )
     }
@@ -71,42 +71,82 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // پیدا کردن ادمین
-    const isEmail = username.includes('@')
-    let query = supabaseServer
-      .from('admins')
-      .select('id, email, name')
-    
-    if (isEmail) {
-      query = query.eq('email', username)
+    let picturePassword: any = null
+    let admin: any = null
+
+    // اگر username ارائه شده، ادمین مربوطه را پیدا کن
+    if (username) {
+      const isEmail = username.includes('@')
+      let query = supabaseServer
+        .from('admins')
+        .select('id, email, name')
+      
+      if (isEmail) {
+        query = query.eq('email', username)
+      } else {
+        query = query.or(`email.eq.${username}@admin.com,name.eq.${username}`)
+      }
+      
+      const { data: admins, error: fetchError } = await query.limit(1)
+
+      if (fetchError || !admins || admins.length === 0) {
+        return NextResponse.json(
+          { error: 'نام کاربری اشتباه است' },
+          { status: 401 }
+        )
+      }
+
+      admin = admins[0]
+
+      // دریافت Picture Password برای این ادمین
+      const { data: pp, error: ppError } = await supabaseServer
+        .from('picture_passwords')
+        .select('*')
+        .eq('admin_id', admin.id)
+        .eq('enabled', true)
+        .single()
+
+      if (ppError || !pp) {
+        return NextResponse.json(
+          { error: 'Picture Password تنظیم نشده است' },
+          { status: 404 }
+        )
+      }
+
+      picturePassword = pp
     } else {
-      query = query.or(`email.eq.${username}@admin.com,name.eq.${username}`)
-    }
-    
-    const { data: admins, error: fetchError } = await query.limit(1)
+      // بدون username، اولین Picture Password فعال را پیدا کن و با آن بررسی کن
+      const { data: picturePasswords, error: ppError } = await supabaseServer
+        .from('picture_passwords')
+        .select('*')
+        .eq('enabled', true)
+        .not('image_url', 'is', null)
+        .limit(1)
 
-    if (fetchError || !admins || admins.length === 0) {
-      return NextResponse.json(
-        { error: 'نام کاربری اشتباه است' },
-        { status: 401 }
-      )
-    }
+      if (ppError || !picturePasswords || picturePasswords.length === 0) {
+        return NextResponse.json(
+          { error: 'Picture Password تنظیم نشده است' },
+          { status: 404 }
+        )
+      }
 
-    const admin = admins[0]
+      picturePassword = picturePasswords[0]
 
-    // دریافت Picture Password
-    const { data: picturePassword, error: ppError } = await supabaseServer
-      .from('picture_passwords')
-      .select('*')
-      .eq('admin_id', admin.id)
-      .eq('enabled', true)
-      .single()
+      // پیدا کردن ادمین مربوطه
+      const { data: admins, error: adminError } = await supabaseServer
+        .from('admins')
+        .select('id, email, name')
+        .eq('id', picturePassword.admin_id)
+        .single()
 
-    if (ppError || !picturePassword) {
-      return NextResponse.json(
-        { error: 'Picture Password تنظیم نشده است' },
-        { status: 404 }
-      )
+      if (adminError || !admins) {
+        return NextResponse.json(
+          { error: 'خطا در یافتن کاربر' },
+          { status: 500 }
+        )
+      }
+
+      admin = admins
     }
 
     // رمزگشایی مختصات نقطه مخفی

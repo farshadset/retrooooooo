@@ -14,6 +14,7 @@ import { ConditionalBackgroundImage } from '@/components/default/ConditionalBack
 import { ThemeInitializer } from '@/components/theme/ThemeInitializer'
 import { getServerTheme } from '@/lib/get-server-theme'
 import { defaultTheme } from '@/types/theme'
+import { hslToHex } from '@/lib/utils'
 
 
 const vazirmatn = Vazirmatn({ 
@@ -111,6 +112,15 @@ export default async function RootLayout({
     serverTheme.spectrumBackground ? 'spectrum-background-active' : '',
   ].filter(Boolean).join(' ')
   
+  // Determine header background color for theme-color meta tag
+  // This should match the header background color logic in page.tsx
+  const headerBackgroundColor = serverTheme.header.showBackground
+    ? serverTheme.colors.primary
+    : serverTheme.colors.card
+  
+  // Convert HSL to HEX for theme-color meta tag
+  const themeColorHex = hslToHex(headerBackgroundColor || serverTheme.colors.primary || '0 68% 42%')
+  
   return (
     <html 
       lang="fa" 
@@ -121,7 +131,7 @@ export default async function RootLayout({
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no, maximum-scale=1" />
-        <meta name="theme-color" content="#DC2626" />
+        <meta name="theme-color" content={themeColorHex} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="format-detection" content="telephone=no" />

@@ -214,6 +214,28 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           return ''
         }
       }
+      const hslToHex = (hsl: string): string => {
+        try {
+          const match = hsl.match(/(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/)
+          if (!match) {
+            return '#F97316' // Fallback to default orange
+          }
+          const h = parseFloat(match[1])
+          const s = parseFloat(match[2]) / 100
+          const l = parseFloat(match[3]) / 100
+          const a = s * Math.min(l, 1 - l)
+          const f = (n: number) => {
+            const k = (n + h / 30) % 12
+            const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+            return Math.round(255 * color)
+              .toString(16)
+              .padStart(2, '0')
+          }
+          return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+        } catch {
+          return '#F97316' // Fallback to default orange
+        }
+      }
       const verifyThemeConsistency = (label: string) => {
         if (process.env.NODE_ENV !== 'development') return
         try {
@@ -492,6 +514,28 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         setTimeout(() => verifyThemeConsistency('after-apply'), 0)
       } catch (e) {
         // Ignore background errors
+      }
+      
+      // Update theme-color meta tag to match header background
+      try {
+        // Determine header background color (same logic as layout.tsx and page.tsx)
+        const headerBackgroundColor = currentTheme.header.showBackground
+          ? currentTheme.colors.primary
+          : currentTheme.colors.card
+        
+        // Convert HSL to HEX for theme-color meta tag
+        const themeColorHex = hslToHex(headerBackgroundColor || currentTheme.colors.primary || '0 68% 42%')
+        
+        // Update theme-color meta tag
+        let themeColorMeta = document.querySelector('meta[name="theme-color"]')
+        if (!themeColorMeta) {
+          themeColorMeta = document.createElement('meta')
+          themeColorMeta.setAttribute('name', 'theme-color')
+          document.head.appendChild(themeColorMeta)
+        }
+        themeColorMeta.setAttribute('content', themeColorHex)
+      } catch (e) {
+        // Ignore theme-color update errors
       }
     }
   }, [currentTheme])

@@ -1509,6 +1509,11 @@ export function AdminLogin({
           onShowAnotherMethod={() => {
             setShowFaceLogin(true)
           }}
+          onUsernameChange={(newUsername) => {
+            setUsername(newUsername)
+            // Save to localStorage for future use
+            localStorage.setItem('admin_username', newUsername)
+          }}
         />,
         document.body
       )}

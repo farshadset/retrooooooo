@@ -8,9 +8,11 @@ import { X } from 'lucide-react'
 interface PicturePasswordLoginProps {
   isOpen: boolean
   onClose: () => void
-  username: string
   onSuccess: (admin: { id: string; email: string; name: string }) => void
   onShowAnotherMethod?: () => void
+  // Props below are kept for backwards compatibility but not used
+  username?: string
+  onUsernameChange?: (username: string) => void
 }
 
 // Pre-generate a large seed pattern for consistent infinite grid
@@ -29,7 +31,6 @@ const generateSeedPattern = (): number[][] => {
 export function PicturePasswordLogin({
   isOpen,
   onClose,
-  username,
   onSuccess,
   onShowAnotherMethod
 }: PicturePasswordLoginProps) {
@@ -107,21 +108,17 @@ export function PicturePasswordLogin({
   }, [imageDimensions, gridOffset, getNumberAt])
 
   const loadPicturePassword = useCallback(async () => {
-    if (!username) {
-      setError('نام کاربری الزامی است')
-      return
-    }
-    
     setLoading(true)
     setError('')
     
     try {
+      // درخواست بدون username - سیستم اولین Picture Password فعال را برمی‌گرداند
       const response = await fetch('/api/admin/picture-password/get', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({}),
       })
 
       const data = await response.json()
@@ -156,10 +153,11 @@ export function PicturePasswordLogin({
     } finally {
       setLoading(false)
     }
-  }, [username])
+  }, [])
 
   useEffect(() => {
-    if (isOpen && username) {
+    if (isOpen) {
+      // Load picture password when modal opens - no username needed
       loadPicturePassword()
       // Reset state
       const resetOffset = { x: 0, y: 0 }
@@ -175,7 +173,7 @@ export function PicturePasswordLogin({
       setSeedPattern(null)
       setImageDimensions({ width: 0, height: 0 })
     }
-  }, [isOpen, username, loadPicturePassword])
+  }, [isOpen, loadPicturePassword])
 
   // Handle image load to get dimensions
   const handleImageLoad = useCallback(() => {
@@ -194,7 +192,7 @@ export function PicturePasswordLogin({
 
   // Handle login - sends grid state for server to verify
   const handleLogin = useCallback(async () => {
-    if (!username || !imageRef.current || !seedPattern) {
+    if (!imageRef.current || !seedPattern) {
       setError('خطا در ارسال درخواست')
       return
     }
@@ -249,8 +247,7 @@ export function PicturePasswordLogin({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          username,
-          numberPositions // Send all number positions for server to verify
+          numberPositions // Send all number positions for server to verify (no username needed)
         }),
       })
 
@@ -277,7 +274,7 @@ export function PicturePasswordLogin({
     } finally {
       setLoading(false)
     }
-  }, [username, getNumberAt, onSuccess, onClose, seedPattern])
+  }, [getNumberAt, onSuccess, onClose, seedPattern])
 
   // Handle mouse/touch drag start
   const handleDragStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
@@ -458,6 +455,13 @@ export function PicturePasswordLogin({
               <p className="text-sm text-red-500">
                 خطا در بارگذاری تصویر
               </p>
+              <Button
+                onClick={loadPicturePassword}
+                variant="outline"
+                className="mt-4"
+              >
+                تلاش مجدد
+              </Button>
             </div>
           )}
 

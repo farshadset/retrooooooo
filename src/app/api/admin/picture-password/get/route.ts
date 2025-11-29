@@ -4,14 +4,8 @@ import bcrypt from 'bcryptjs'
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, password } = await request.json()
-
-    if (!username) {
-      return NextResponse.json(
-        { error: 'نام کاربری الزامی است' },
-        { status: 400 }
-      )
-    }
+    const body = await request.json().catch(() => ({}))
+    const { username, password } = body
 
     // بررسی پیکربندی Supabase
     const hasServiceRoleKey = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)
@@ -22,7 +16,44 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // پیدا کردن ادمین
+    // اگر username ارائه نشده، اولین Picture Password فعال را برگردان (برای ورود بدون username)
+    if (!username) {
+      // دریافت اولین Picture Password فعال
+      const { data: picturePasswords, error: ppError } = await supabaseServer
+        .from('picture_passwords')
+        .select('admin_id, image_url, enabled, acceptable_radius')
+        .eq('enabled', true)
+        .not('image_url', 'is', null)
+        .limit(1)
+
+      if (ppError) {
+        console.error('Error fetching picture password:', ppError)
+        return NextResponse.json({
+          success: false,
+          error: 'خطا در دریافت Picture Password'
+        }, { status: 500 })
+      }
+
+      if (!picturePasswords || picturePasswords.length === 0) {
+        return NextResponse.json({
+          success: false,
+          error: 'Picture Password تنظیم نشده است'
+        }, { status: 404 })
+      }
+
+      const picturePassword = picturePasswords[0]
+
+      return NextResponse.json({
+        success: true,
+        picturePassword: {
+          imageUrl: picturePassword.image_url,
+          enabled: picturePassword.enabled,
+          acceptableRadius: picturePassword.acceptable_radius
+        }
+      })
+    }
+
+    // اگر username ارائه شده، ادمین مربوطه را پیدا کن
     const isEmail = username.includes('@')
     let query = supabaseServer
       .from('admins')

@@ -32,3 +32,27 @@ export function convertPersianToEnglish(value: string): string {
   
   return result
 }
+
+// Convert HSL string (format: "H S% L%") to HEX color
+export function hslToHex(hsl: string): string {
+  // Parse HSL string like "0 68% 42%" or "45 56% 88%"
+  const match = hsl.match(/(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/)
+  if (!match) {
+    // Fallback to default orange color if parsing fails
+    return '#F97316'
+  }
+  
+  const h = parseFloat(match[1])
+  const s = parseFloat(match[2]) / 100
+  const l = parseFloat(match[3]) / 100
+  
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
+    return Math.round(255 * color)
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+}
