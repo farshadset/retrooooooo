@@ -569,13 +569,13 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             setHasUnsavedChanges(false)
             
             // Verify the save by loading from Supabase
-            try {
+              try {
               const verify = await supabaseThemeService.loadTheme()
-              if (verify.success && verify.theme) {
-                const matches = JSON.stringify(verify.theme.colors) === JSON.stringify(currentTheme.colors)
+                if (verify.success && verify.theme) {
+                  const matches = JSON.stringify(verify.theme.colors) === JSON.stringify(currentTheme.colors)
                 console.log('🧪 Storage verification (after-save)', {
-                  savedBackground: currentTheme.colors.background,
-                  loadedBackground: verify.theme.colors.background,
+                    savedBackground: currentTheme.colors.background,
+                    loadedBackground: verify.theme.colors.background,
                   colorsMatch: matches,
                   savedAurora: currentTheme.auroraBackground,
                   loadedAurora: verify.theme.auroraBackground,
@@ -588,7 +588,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
                 }
               } else {
                 console.warn('⚠️ Could not verify theme save - load failed')
-              }
+                }
             } catch (verifyError) {
               console.warn('⚠️ Theme verification error:', verifyError)
             }

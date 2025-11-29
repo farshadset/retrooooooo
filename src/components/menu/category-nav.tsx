@@ -57,13 +57,9 @@ interface CategoryNavProps {
 export default function CategoryNav({ categories, selectedCategory, onCategoryChange, navbarStyle = 'icon-with-text', onDisableScrollSpy }: CategoryNavProps) {
   const { currentTheme } = useTheme()
   const navRef = useRef<HTMLDivElement>(null)
-  
-  // Use refs for drag state to avoid re-renders during drag
-  const isDraggingRef = useRef(false)
-  const startXRef = useRef(0)
-  const scrollLeftRef = useRef(0)
-  const animationFrameRef = useRef<number | null>(null)
-  const [isDragging, setIsDragging] = useState(false) // Only for cursor style
+  const [isDragging, setIsDragging] = useState(false)
+  const [startX, setStartX] = useState(0)
+  const [scrollLeft, setScrollLeft] = useState(0)
   
   // Touch interaction states for mobile
   const [touchedButton, setTouchedButton] = useState<string | null>(null)
@@ -349,41 +345,27 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
     }
   }, [onCategoryChange, performSmoothScroll, onDisableScrollSpy])
 
-  // Smooth drag scrolling using refs to avoid re-renders
+  // Mouse drag-to-scroll functionality
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!navRef.current) return
     
-    isDraggingRef.current = true
-    setIsDragging(true) // Only for cursor style
-    startXRef.current = e.pageX
-    scrollLeftRef.current = navRef.current.scrollLeft
+    setIsDragging(true)
+    setStartX(e.pageX - navRef.current.offsetLeft)
+    setScrollLeft(navRef.current.scrollLeft)
     navRef.current.style.cursor = 'grabbing'
   }, [])
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isDraggingRef.current || !navRef.current) return
+    if (!isDragging || !navRef.current) return
     
     e.preventDefault()
-    
-    // Cancel any pending animation frame
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
-    
-    // Use requestAnimationFrame for smooth scrolling
-    animationFrameRef.current = requestAnimationFrame(() => {
-      if (!navRef.current || !isDraggingRef.current) return
-      const walk = e.pageX - startXRef.current
-      navRef.current.scrollLeft = scrollLeftRef.current - walk
-    })
-  }, [])
+    const x = e.pageX - navRef.current.offsetLeft
+    const walk = (x - startX) * 2
+    navRef.current.scrollLeft = scrollLeft - walk
+  }, [isDragging, startX, scrollLeft])
 
   const handleMouseUp = useCallback(() => {
-    isDraggingRef.current = false
     setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
     if (navRef.current) {
       navRef.current.style.cursor = 'grab'
     }
@@ -399,11 +381,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   }, [])
 
   const handleMouseLeave = useCallback(() => {
-    isDraggingRef.current = false
     setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
     if (navRef.current) {
       navRef.current.style.cursor = 'grab'
     }
@@ -514,13 +492,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
           onWheel={handleWheel}
-          style={{ 
-            scrollbarWidth: 'none', 
-            msOverflowStyle: 'none',
-            willChange: 'scroll-position',
-            touchAction: 'pan-x',
-            WebkitOverflowScrolling: 'touch'
-          }}
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {categories.map((category) => {
             const isActive = selectedCategory === category.id

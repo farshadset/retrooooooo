@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, forwardRef, useEffect } from 'react'
+import React, { useRef, forwardRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Star, Sparkles, Flame, Gift, Heart, Cake, Cookie, Candy, Crown, Zap, Target, Ban, Percent, Coffee, Pizza, Utensils, GlassWater, Sandwich, Salad, Sun, IceCream, Fish, Beef, Grape } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useMenuData } from '@/contexts/MenuDataContext'
@@ -54,13 +54,12 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   const { menuItems, dessertsDiscountConfig } = useMenuData()
   const { selectedCardId, setSelectedCardId } = useSelectedCard()
   
-  // Use refs for drag state to avoid re-renders during drag
+  // Use refs for drag state to avoid re-renders (causes choppy scrolling)
   const isDraggingRef = useRef(false)
   const startXRef = useRef(0)
+  const startYRef = useRef(0)
   const scrollLeftRef = useRef(0)
-  const animationFrameRef = useRef<number | null>(null)
-  const [isDragging, setIsDragging] = useState(false) // Only for cursor style
-  
+  const isHorizontalDragRef = useRef(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   // Get all desserts items from props or fallback to context
@@ -71,81 +70,104 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
 
 
 
-  // Smooth drag scrolling using refs to avoid re-renders
+
+
+
+  // Drag and drop functionality with direction detection - using refs to avoid re-renders
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return
     
     isDraggingRef.current = true
-    setIsDragging(true) // Only for cursor style
     startXRef.current = e.pageX
+    startYRef.current = e.pageY
     scrollLeftRef.current = scrollContainerRef.current.scrollLeft
+    isHorizontalDragRef.current = false
+    scrollContainerRef.current.style.cursor = 'grabbing'
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDraggingRef.current || !scrollContainerRef.current) return
     
-    e.preventDefault()
+    const deltaX = Math.abs(e.pageX - startXRef.current)
+    const deltaY = Math.abs(e.pageY - startYRef.current)
     
-    // Cancel any pending animation frame
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
+    // Determine drag direction on first significant movement
+    if (!isHorizontalDragRef.current && deltaX < 5 && deltaY < 5) {
+      return // Wait for more movement to determine direction
     }
     
-    // Use requestAnimationFrame for smooth scrolling
-    animationFrameRef.current = requestAnimationFrame(() => {
-      if (!scrollContainerRef.current || !isDraggingRef.current) return
+    // If horizontal movement is greater, treat as horizontal drag
+    if (!isHorizontalDragRef.current && deltaX > deltaY) {
+      isHorizontalDragRef.current = true
+    }
+    
+    // Only prevent default and scroll if it's a horizontal drag
+    if (isHorizontalDragRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      
+      // Direct scroll update - 1:1 ratio for natural feel
       const walk = e.pageX - startXRef.current
       scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
-    })
+    }
+    // If vertical drag, allow default page scroll behavior
   }
 
   const handleMouseUp = () => {
     isDraggingRef.current = false
-    setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
+    isHorizontalDragRef.current = false
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.style.cursor = 'grab'
     }
   }
 
   const handleMouseLeave = () => {
     isDraggingRef.current = false
-    setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
+    isHorizontalDragRef.current = false
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.style.cursor = 'grab'
     }
   }
 
-  // Touch events for mobile - using refs for smooth scrolling
+  // Touch events for mobile with direction detection - using refs
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!scrollContainerRef.current) return
     
     isDraggingRef.current = true
     startXRef.current = e.touches[0].pageX
+    startYRef.current = e.touches[0].pageY
     scrollLeftRef.current = scrollContainerRef.current.scrollLeft
+    isHorizontalDragRef.current = false
   }
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDraggingRef.current || !scrollContainerRef.current) return
     
-    // Cancel any pending animation frame
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
+    const deltaX = Math.abs(e.touches[0].pageX - startXRef.current)
+    const deltaY = Math.abs(e.touches[0].pageY - startYRef.current)
+    
+    // Determine drag direction on first significant movement
+    if (!isHorizontalDragRef.current && deltaX < 5 && deltaY < 5) {
+      return // Wait for more movement to determine direction
     }
     
-    // Use requestAnimationFrame for smooth scrolling
-    const touchX = e.touches[0].pageX
-    animationFrameRef.current = requestAnimationFrame(() => {
-      if (!scrollContainerRef.current || !isDraggingRef.current) return
-      const walk = touchX - startXRef.current
+    // If horizontal movement is greater, treat as horizontal drag
+    if (!isHorizontalDragRef.current && deltaX > deltaY) {
+      isHorizontalDragRef.current = true
+    }
+    
+    // Only scroll if it's a horizontal drag
+    if (isHorizontalDragRef.current) {
+      // Direct scroll update - 1:1 ratio for natural feel
+      const walk = e.touches[0].pageX - startXRef.current
       scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
-    })
+    }
+    // If vertical drag, allow default page scroll behavior
   }
 
   const handleTouchEnd = () => {
     isDraggingRef.current = false
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
+    isHorizontalDragRef.current = false
   }
 
   // Handle card selection
@@ -257,13 +279,10 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
             {/* Items Container - Mobile responsive */}
             <div
               ref={scrollContainerRef}
-              className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide pb-2 cursor-grab select-none"
+              className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide pb-2 cursor-grab select-none touch-pan-y"
               style={{ 
                 scrollbarWidth: 'none', 
                 msOverflowStyle: 'none',
-                cursor: isDragging ? 'grabbing' : 'grab',
-                willChange: 'scroll-position',
-                touchAction: 'pan-x',
                 WebkitOverflowScrolling: 'touch'
               }}
               onMouseDown={handleMouseDown}

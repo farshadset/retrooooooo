@@ -25,3 +25,5 @@ COMMENT ON COLUMN public.admins.two_factor_enabled IS 'وضعیت فعال/غی�
 COMMENT ON COLUMN public.admins.two_factor_verified IS 'وضعیت تأیید QR Code و فعال شدن 2FA';
 
 
+
+

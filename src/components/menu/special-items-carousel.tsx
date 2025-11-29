@@ -17,12 +17,12 @@ interface SpecialItemsCarouselProps {
 export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false, editPriceOnly = false }: SpecialItemsCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   
-  // Use refs for drag state to avoid re-renders during drag
+  // Use refs for drag state to avoid re-renders (causes choppy scrolling)
   const isDraggingRef = useRef(false)
   const startXRef = useRef(0)
+  const startYRef = useRef(0)
   const scrollLeftRef = useRef(0)
-  const animationFrameRef = useRef<number | null>(null)
-  const [isDragging, setIsDragging] = useState(false) // Only for cursor style
+  const isHorizontalDragRef = useRef(false)
   
   const [showAllItemsModal, setShowAllItemsModal] = useState(false)
   const [showPriceEditModal, setShowPriceEditModal] = useState(false)
@@ -33,41 +33,49 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
   const displayedItems = specialItems.slice(0, 7)
   const hasMoreItems = specialItems.length > 7
 
-  // Smooth drag scrolling using refs to avoid re-renders
+  // Mouse drag-to-scroll functionality with direction detection - using refs to avoid re-renders
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return
     
     isDraggingRef.current = true
-    setIsDragging(true) // Only for cursor style
     startXRef.current = e.pageX
+    startYRef.current = e.pageY
     scrollLeftRef.current = scrollContainerRef.current.scrollLeft
+    isHorizontalDragRef.current = false
     scrollContainerRef.current.style.cursor = 'grabbing'
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDraggingRef.current || !scrollContainerRef.current) return
     
-    e.preventDefault()
+    const deltaX = Math.abs(e.pageX - startXRef.current)
+    const deltaY = Math.abs(e.pageY - startYRef.current)
     
-    // Cancel any pending animation frame
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
+    // Determine drag direction on first significant movement
+    if (!isHorizontalDragRef.current && deltaX < 5 && deltaY < 5) {
+      return // Wait for more movement to determine direction
     }
     
-    // Use requestAnimationFrame for smooth scrolling
-    animationFrameRef.current = requestAnimationFrame(() => {
-      if (!scrollContainerRef.current || !isDraggingRef.current) return
+    // If horizontal movement is greater, treat as horizontal drag
+    if (!isHorizontalDragRef.current && deltaX > deltaY) {
+      isHorizontalDragRef.current = true
+    }
+    
+    // Only prevent default and scroll if it's a horizontal drag
+    if (isHorizontalDragRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      
+      // Direct scroll update - 1:1 ratio for natural feel
       const walk = e.pageX - startXRef.current
       scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
-    })
+    }
+    // If vertical drag, allow default page scroll behavior
   }
 
   const handleMouseUp = () => {
     isDraggingRef.current = false
-    setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
+    isHorizontalDragRef.current = false
     if (scrollContainerRef.current) {
       scrollContainerRef.current.style.cursor = 'grab'
     }
@@ -75,10 +83,7 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
 
   const handleMouseLeave = () => {
     isDraggingRef.current = false
-    setIsDragging(false)
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
+    isHorizontalDragRef.current = false
     if (scrollContainerRef.current) {
       scrollContainerRef.current.style.cursor = 'grab'
     }
@@ -171,12 +176,10 @@ export function SpecialItemsCarousel({ specialItems, onEditItem, isAdmin = false
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseLeave}
             onWheel={handleWheel}
-            className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 cursor-grab select-none"
+            className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 cursor-grab select-none touch-pan-y"
             style={{ 
               scrollbarWidth: 'none', 
               msOverflowStyle: 'none',
-              willChange: 'scroll-position',
-              touchAction: 'pan-x',
               WebkitOverflowScrolling: 'touch'
             }}
           >
