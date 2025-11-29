@@ -12,6 +12,7 @@ interface ThemeContextType {
   saveTheme: () => Promise<void>
   hasUnsavedChanges: boolean
   presets: ThemePreset[]
+  selectedPresetId: string | null
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
@@ -43,11 +44,30 @@ function getInitialTheme(): ThemeConfig {
   return defaultTheme
 }
 
+// Helper function to get initial preset ID from localStorage
+function getInitialPresetId(): string | null {
+  if (typeof window === 'undefined') {
+    return 'default'
+  }
+  
+  try {
+    const saved = localStorage.getItem('retro-selected-preset')
+    if (saved) {
+      return saved
+    }
+  } catch (error) {
+    console.error('Failed to parse saved preset ID:', error)
+  }
+  
+  return 'default'
+}
+
 export function ThemeProvider({ children }: ThemeProviderProps) {
   // Initialize state with localStorage value (synchronously) to prevent flash
   const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(getInitialTheme)
   const [savedTheme, setSavedTheme] = useState<ThemeConfig>(getInitialTheme)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(getInitialPresetId)
   
   // Use ref to track current theme for comparison in async sync
   const currentThemeRef = useRef<ThemeConfig>(currentTheme)
@@ -489,6 +509,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const applyPreset = (presetId: string) => {
     const preset = themePresets.find(p => p.id === presetId)
     if (preset) {
+      // ذخیره ID پریست انتخاب شده
+      setSelectedPresetId(presetId)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('retro-selected-preset', presetId)
+      }
+      
       // حفظ تنظیمات header کاربر (فونت، رنگ، نوع) هنگام اعمال preset
       const preservedHeader = {
         type: currentTheme.header.type,
@@ -508,6 +534,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         itemSupplementaryTextColor: currentTheme.colors.itemSupplementaryTextColor,
       }
       
+      // حفظ تصویر بک‌گراند برای تم تصویر
+      const preservedBackgroundImage = (presetId === 'image' || presetId === 'default') 
+        ? currentTheme.backgroundImageUrl 
+        : undefined
+      
       // اطمینان از اینکه تمام فیلدها شامل auroraBackground و gradientBackground کپی می‌شوند
       const newTheme = {
         ...preset.config,
@@ -517,7 +548,8 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           ...preservedMenuColors, // حفظ رنگ‌های فونت منو
         },
         auroraBackground: preset.config.auroraBackground ?? false,
-        gradientBackground: preset.config.gradientBackground ?? false
+        gradientBackground: preset.config.gradientBackground ?? false,
+        backgroundImageUrl: preservedBackgroundImage, // حفظ تصویر بک‌گراند
       }
       console.log('🎨 Applying preset:', presetId, {
         auroraBackground: newTheme.auroraBackground,
@@ -649,6 +681,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     saveTheme,
     hasUnsavedChanges,
     presets: themePresets,
+    selectedPresetId,
   }
 
   return (

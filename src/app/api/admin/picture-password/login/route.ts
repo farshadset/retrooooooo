@@ -22,11 +22,12 @@ function decryptCoordinates(encryptedX: string, encryptedY: string): { x: number
       return null
     }
     
-    const ivX = Buffer.from(ivHexX, 'hex')
-    const ivY = Buffer.from(ivHexY, 'hex')
+    // در setup از یک IV برای هر دو استفاده می‌شود، پس باید همان IV را برای هر دو استفاده کنیم
+    // اما برای سازگاری، از IV اول استفاده می‌کنیم (هر دو باید یکسان باشند)
+    const iv = Buffer.from(ivHexX, 'hex')
     
-    const decipherX = crypto.createDecipheriv(algorithm, key, ivX)
-    const decipherY = crypto.createDecipheriv(algorithm, key, ivY)
+    const decipherX = crypto.createDecipheriv(algorithm, key, iv)
+    const decipherY = crypto.createDecipheriv(algorithm, key, iv)
     
     let decryptedX = decipherX.update(encryptedDataX, 'hex', 'utf8')
     decryptedX += decipherX.final('utf8')

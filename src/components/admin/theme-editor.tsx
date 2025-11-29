@@ -956,7 +956,7 @@ export function ThemeEditor({
 
 }: ThemeEditorProps) {
 
-  const { currentTheme, setTheme, applyPreset, resetToDefault, revertChanges, saveTheme, hasUnsavedChanges, presets } = useTheme()
+  const { currentTheme, setTheme, applyPreset, resetToDefault, revertChanges, saveTheme, hasUnsavedChanges, presets, selectedPresetId } = useTheme()
 
   // Get dynamic text color and border color based on background
   const textColor = getDynamicTextColor(currentTheme.colors.background)
@@ -1081,42 +1081,9 @@ export function ThemeEditor({
     )
   }, [currentTheme, presets])
 
-  // Determine which preset is currently active
-  // چون حالا فقط تنظیمات پس‌زمینه از تم جدید استفاده می‌شود،
-  // فقط بر اساس تنظیمات پس‌زمینه تشخیص می‌دهیم
-  const activePresetId = useMemo(() => {
-    for (const preset of presets) {
-      const config = preset.config
-      
-      // برای تم پیش‌فرض: بررسی رنگ‌ها و پس‌زمینه
-      if (preset.id === 'default') {
-        const matchesColors = 
-          currentTheme.colors.background === config.colors.background &&
-          currentTheme.colors.primary === config.colors.primary &&
-          currentTheme.colors.accent === config.colors.accent
-        
-        const matchesBackground = 
-          (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
-          (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
-          (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
-        
-        if (matchesColors && matchesBackground) {
-          return preset.id
-        }
-      } else {
-        // برای تم‌های غیر پیش‌فرض: فقط بر اساس تنظیمات پس‌زمینه
-        const matchesBackground = 
-          (currentTheme.auroraBackground === (config.auroraBackground ?? false)) &&
-          (currentTheme.gradientBackground === (config.gradientBackground ?? false)) &&
-          (currentTheme.spectrumBackground === (config.spectrumBackground ?? false))
-        
-        if (matchesBackground) {
-          return preset.id
-        }
-      }
-    }
-    return null // No preset matches exactly
-  }, [currentTheme, presets])
+  // استفاده از پریست انتخاب شده از context
+  // این مقدار مستقیماً از انتخاب کاربر می‌آید و نیازی به محاسبه نیست
+  const activePresetId = selectedPresetId
   
   const [backgroundImageUploading, setBackgroundImageUploading] = useState(false)
   const [backgroundImageError, setBackgroundImageError] = useState('')
@@ -1617,144 +1584,6 @@ export function ThemeEditor({
 
                 </CollapsibleSection>
 
-                {/* Background Image Section - Only show when default theme is selected */}
-                {activePresetId === 'default' && (
-                  <CollapsibleSection 
-                    title="تصویر بک‌گراند" 
-                    icon={ImageIcon} 
-                    helpText="آپلود تصویر برای بک‌گراند (فقط در تم پیش‌فرض)"
-                    onOpen={() => setActiveSection('background-image')}
-                    isOpen={openSection === 'background-image'}
-                    onToggle={() => setOpenSection(openSection === 'background-image' ? null : 'background-image')}
-                  >
-                    <div className="space-y-4 pt-4">
-                      {!isDefaultTheme ? (
-                        <div className="text-center py-8" style={{ color: getDynamicTextColor(currentTheme.colors.background) }}>
-                          <p className="text-sm mb-2">این بخش فقط در تم پیش‌فرض فعال است</p>
-                          <p className="text-xs">لطفاً ابتدا تم پیش‌فرض را انتخاب کنید</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-4 pt-2">
-                          {/* Info Box */}
-                          <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
-                            <div className="flex items-start gap-2">
-                              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                              <div className="flex-1 space-y-1 text-sm">
-                                <p className="font-medium text-blue-900 dark:text-blue-100">راهنمای آپلود تصویر بک‌گراند:</p>
-                                <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-200 text-xs">
-                                  <li>اندازه پیشنهادی: حداقل <strong>1920x1080</strong> پیکسل (Full HD)</li>
-                                  <li>برای کیفیت بهتر: <strong>3840x2160</strong> پیکسل (4K)</li>
-                                  <li>فرمت‌های مجاز: JPG, PNG, WebP</li>
-                                  <li>حداکثر حجم: <strong>10 مگابایت</strong> (قبل از بهینه‌سازی)</li>
-                                  <li>تصویر به صورت خودکار بهینه و فشرده می‌شود</li>
-                                  <li>نسبت تصویر: <strong>16:9</strong> یا <strong>21:9</strong> توصیه می‌شود</li>
-                                  <li>برای بهترین نتیجه، از تصاویر با کیفیت بالا استفاده کنید</li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Current Image Preview */}
-                          {currentTheme.backgroundImageUrl && (
-                            <div className="space-y-2">
-                              <label className="block text-sm font-medium">تصویر فعلی:</label>
-                              <div className="relative rounded-lg overflow-hidden border border-border">
-                                <img 
-                                  src={currentTheme.backgroundImageUrl} 
-                                  alt="Background preview" 
-                                  className="w-full h-48 object-cover"
-                                />
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={async () => {
-                                    // Delete image if it's from Supabase Storage
-                                    if (currentTheme.backgroundImageUrl?.includes('/storage/v1/object/public/')) {
-                                      try {
-                                        const path = currentTheme.backgroundImageUrl.split('/menu-images/')[1]
-                                        if (path) {
-                                          const response = await fetch(`/api/upload-image?path=${encodeURIComponent(path)}`, {
-                                            method: 'DELETE',
-                                          })
-                                          await response.json()
-                                        }
-                                      } catch (error) {
-                                        console.error('Error deleting image:', error)
-                                      }
-                                    }
-                                    updateTheme({ backgroundImageUrl: undefined })
-                                  }}
-                                  className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white"
-                                >
-                                  <Trash2 size={16} />
-                                  <span className="mr-1">حذف</span>
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Upload Section */}
-                          <div className="space-y-2">
-                            <label className="block text-sm font-medium">آپلود تصویر جدید:</label>
-                            <UploadButton
-                              accept="image/jpeg,image/jpg,image/png,image/webp"
-                              onChange={async (file) => {
-                                if (!file) return
-                                
-                                setBackgroundImageError('')
-                                setBackgroundImageUploading(true)
-                                
-                                try {
-                                  // Validate file size (max 10MB)
-                                  const maxSize = 10 * 1024 * 1024
-                                  if (file.size > maxSize) {
-                                    setBackgroundImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد')
-                                    setBackgroundImageUploading(false)
-                                    return
-                                  }
-                                  
-                                  // Validate file type
-                                  if (!file.type.startsWith('image/')) {
-                                    setBackgroundImageError('فقط فایل‌های تصویری مجاز هستند')
-                                    setBackgroundImageUploading(false)
-                                    return
-                                  }
-                                  
-                                  // Upload image
-                                  const result = await uploadImage(file, 'menu')
-                                  
-                                  if (result.success && result.url) {
-                                    updateTheme({ backgroundImageUrl: result.url })
-                                    setBackgroundImageError('')
-                                  } else {
-                                    setBackgroundImageError(result.error || 'خطا در آپلود تصویر')
-                                  }
-                                } catch (error: any) {
-                                  setBackgroundImageError(error?.message || 'خطای ناشناخته در آپلود')
-                                } finally {
-                                  setBackgroundImageUploading(false)
-                                }
-                              }}
-                              disabled={backgroundImageUploading}
-                              className="w-full"
-                            >
-                              {backgroundImageUploading ? 'در حال آپلود...' : 'انتخاب و آپلود تصویر'}
-                            </UploadButton>
-                            
-                            {backgroundImageError && (
-                              <p className="text-sm text-red-600 dark:text-red-400">{backgroundImageError}</p>
-                            )}
-                            
-                            {backgroundImageUploading && (
-                              <p className="text-sm text-muted-foreground">در حال بهینه‌سازی و آپلود تصویر...</p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </CollapsibleSection>
-                )}
-
                 {/* Header Section */}
 
                 <CollapsibleSection 
@@ -2184,8 +2013,136 @@ export function ThemeEditor({
 
                 </CollapsibleSection>
 
+                {/* Background Image Section - Only show when image theme is selected */}
+                {activePresetId === 'image' && (
+                  <CollapsibleSection 
+                    title="تصویر بک‌گراند" 
+                    icon={ImageIcon} 
+                    helpText="آپلود تصویر برای بک‌گراند (فقط در تم تصویر)"
+                    onOpen={() => setActiveSection('background-image')}
+                    isOpen={openSection === 'background-image'}
+                    onToggle={() => setOpenSection(openSection === 'background-image' ? null : 'background-image')}
+                  >
+                    <div className="space-y-4 pt-4">
+                        <div className="space-y-4 pt-2">
+                          {/* Info Box */}
+                          <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
+                            <div className="flex items-start gap-2">
+                              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                              <div className="flex-1 space-y-1 text-sm">
+                                <p className="font-medium text-blue-900 dark:text-blue-100">راهنمای آپلود تصویر بک‌گراند:</p>
+                                <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-200 text-xs">
+                                  <li>اندازه پیشنهادی: حداقل <strong>1920x1080</strong> پیکسل (Full HD)</li>
+                                  <li>برای کیفیت بهتر: <strong>3840x2160</strong> پیکسل (4K)</li>
+                                  <li>فرمت‌های مجاز: JPG, PNG, WebP</li>
+                                  <li>حداکثر حجم: <strong>10 مگابایت</strong> (قبل از بهینه‌سازی)</li>
+                                  <li>تصویر به صورت خودکار بهینه و فشرده می‌شود</li>
+                                  <li>نسبت تصویر: <strong>16:9</strong> یا <strong>21:9</strong> توصیه می‌شود</li>
+                                  <li>برای بهترین نتیجه، از تصاویر با کیفیت بالا استفاده کنید</li>
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
 
+                          {/* Current Image Preview */}
+                          {currentTheme.backgroundImageUrl && (
+                            <div className="space-y-2">
+                              <label className="block text-sm font-medium">تصویر فعلی:</label>
+                              <div className="relative rounded-lg overflow-hidden border border-border">
+                                <img 
+                                  src={currentTheme.backgroundImageUrl} 
+                                  alt="Background preview" 
+                                  className="w-full h-48 object-cover"
+                                />
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={async () => {
+                                    // Delete image if it's from Supabase Storage
+                                    if (currentTheme.backgroundImageUrl?.includes('/storage/v1/object/public/')) {
+                                      try {
+                                        const path = currentTheme.backgroundImageUrl.split('/menu-images/')[1]
+                                        if (path) {
+                                          const response = await fetch(`/api/upload-image?path=${encodeURIComponent(path)}`, {
+                                            method: 'DELETE',
+                                          })
+                                          await response.json()
+                                        }
+                                      } catch (error) {
+                                        console.error('Error deleting image:', error)
+                                      }
+                                    }
+                                    updateTheme({ backgroundImageUrl: undefined })
+                                  }}
+                                  className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white"
+                                >
+                                  <Trash2 size={16} />
+                                  <span className="mr-1">حذف</span>
+                                </Button>
+                              </div>
+                            </div>
+                          )}
 
+                          {/* Upload Section */}
+                          <div className="space-y-2">
+                            <label className="block text-sm font-medium">آپلود تصویر جدید:</label>
+                            <UploadButton
+                              accept="image/jpeg,image/jpg,image/png,image/webp"
+                              onChange={async (file) => {
+                                if (!file) return
+                                
+                                setBackgroundImageError('')
+                                setBackgroundImageUploading(true)
+                                
+                                try {
+                                  // Validate file size (max 10MB)
+                                  const maxSize = 10 * 1024 * 1024
+                                  if (file.size > maxSize) {
+                                    setBackgroundImageError('حجم فایل نباید بیشتر از 10 مگابایت باشد')
+                                    setBackgroundImageUploading(false)
+                                    return
+                                  }
+                                  
+                                  // Validate file type
+                                  if (!file.type.startsWith('image/')) {
+                                    setBackgroundImageError('فقط فایل‌های تصویری مجاز هستند')
+                                    setBackgroundImageUploading(false)
+                                    return
+                                  }
+                                  
+                                  // Upload image
+                                  const result = await uploadImage(file, 'menu')
+                                  
+                                  if (result.success && result.url) {
+                                    updateTheme({ backgroundImageUrl: result.url })
+                                    setBackgroundImageError('')
+                                  } else {
+                                    setBackgroundImageError(result.error || 'خطا در آپلود تصویر')
+                                  }
+                                } catch (error: any) {
+                                  setBackgroundImageError(error?.message || 'خطای ناشناخته در آپلود')
+                                } finally {
+                                  setBackgroundImageUploading(false)
+                                }
+                              }}
+                              disabled={backgroundImageUploading}
+                              className="w-full"
+                            >
+                              {backgroundImageUploading ? 'در حال آپلود...' : 'انتخاب و آپلود تصویر'}
+                            </UploadButton>
+                            
+                            {backgroundImageError && (
+                              <p className="text-sm text-red-600 dark:text-red-400">{backgroundImageError}</p>
+                            )}
+                            
+                            {backgroundImageUploading && (
+                              <p className="text-sm text-muted-foreground">در حال بهینه‌سازی و آپلود تصویر...</p>
+                            )}
+                          </div>
+                        </div>
+                    </div>
+                  </CollapsibleSection>
+                )}
 
 
 

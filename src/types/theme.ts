@@ -241,34 +241,21 @@ export const defaultTheme: ThemeConfig = {
 export const themePresets: ThemePreset[] = [
   {
     id: 'default',
-    name: 'پیش‌فرض (گرم و دلپذیر)',
+    name: 'تم پیش فرض',
     config: defaultTheme,
   },
   {
-    id: 'radiant',
-    name: '✨ درخشان (Aurora)',
+    id: 'image',
+    name: 'تصویر',
     config: {
       ...defaultTheme,
-      colors: {
-        ...defaultTheme.colors,
-        background: '240 20% 8%', // Dark background like the image (almost black with blue-gray tint)
-        foreground: '0 0% 98%', // White text
-        primary: '240 90% 50%', // Bright blue (same as radiant-light)
-        primaryForeground: '0 0% 98%',
-        accent: '270 80% 60%', // Purple-violet accent (same as radiant-light)
-        accentForeground: '0 0% 98%',
-        card: '240 15% 12%', // Dark card (slightly lighter than background)
-        cardForeground: '0 0% 98%', // White text on cards
-        border: '240 25% 20%', // Dark border with blue tint
-        muted: '240 15% 55%', // Muted with blue tint
-        mutedForeground: '240 10% 75%', // Lighter muted foreground
-      },
-      auroraBackground: true, // فعال کردن بک‌گراند Aurora
+      // تم تصویر از همان رنگ‌های پیش‌فرض استفاده می‌کند
+      // و امکان آپلود تصویر بک‌گراند را فراهم می‌کند
     },
   },
   {
     id: 'dynamic',
-    name: '🌈 پویا (گرادیان متحرک)',
+    name: 'پویا',
     config: {
       ...defaultTheme,
       colors: {
@@ -302,7 +289,7 @@ export const themePresets: ThemePreset[] = [
   },
   {
     id: 'spectrum',
-    name: '🌈 طیفی (Spectrum)',
+    name: 'طیفی',
     config: {
       ...defaultTheme,
       colors: {

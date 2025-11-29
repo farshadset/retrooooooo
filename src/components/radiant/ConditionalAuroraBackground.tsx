@@ -3,7 +3,6 @@
 import { useTheme } from '@/contexts/ThemeContext'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { useEffect, useState } from 'react'
-import { themePresets } from '@/types/theme'
 
 export function ConditionalAuroraBackground() {
   const { currentTheme } = useTheme()
@@ -21,28 +20,12 @@ export function ConditionalAuroraBackground() {
     const lightness = parseFloat(foregroundHsl[foregroundHsl.length - 1]?.replace('%', '') || '0')
     const isLightTheme = lightness < 50 // اگر lightness کمتر از 50% باشد، یعنی متن تیره است و تم روشن است
     
-    // یا بررسی مستقیم preset ID
-    const preset = themePresets.find(p => {
-      // مقایسه رنگ‌های اصلی برای تشخیص preset
-      return p.config.colors.background === currentTheme.colors.background &&
-             p.config.colors.foreground === currentTheme.colors.foreground
-    })
-    
-    if (preset?.id === 'radiant-light') {
-      setVariant('light')
-    } else if (preset?.id === 'radiant') {
-      setVariant('dark')
-    } else {
-      // تشخیص بر اساس lightness
-      setVariant(isLightTheme ? 'light' : 'dark')
-    }
+    // تشخیص variant بر اساس lightness پس‌زمینه
+    setVariant(isLightTheme ? 'light' : 'dark')
     
     // Debug: فقط در صورت تغییر state
     if (process.env.NODE_ENV === 'development' && isActive) {
-      const determinedVariant = preset?.id === 'radiant-light' ? 'light' : 
-                                preset?.id === 'radiant' ? 'dark' : 
-                                (isLightTheme ? 'light' : 'dark')
-      console.log('✨ Aurora Background: Active', `(${determinedVariant})`)
+      console.log('✨ Aurora Background: Active', `(${isLightTheme ? 'light' : 'dark'})`)
     }
   }, [currentTheme])
   

@@ -106,6 +106,58 @@ export function PicturePasswordLogin({
     return cells
   }, [imageDimensions, gridOffset, getNumberAt])
 
+  const loadPicturePassword = useCallback(async () => {
+    if (!username) {
+      setError('نام کاربری الزامی است')
+      return
+    }
+    
+    setLoading(true)
+    setError('')
+    
+    try {
+      const response = await fetch('/api/admin/picture-password/get', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        // Handle HTTP errors
+        setError(data.error || 'خطا در بارگذاری تصویر')
+        setImageUrl(null)
+        return
+      }
+
+      if (data.success && data.picturePassword) {
+        if (data.picturePassword.imageUrl) {
+          setImageUrl(data.picturePassword.imageUrl)
+        } else {
+          setError('تصویر Picture Password تنظیم نشده است')
+          setImageUrl(null)
+        }
+      } else if (data.success && !data.picturePassword) {
+        // Picture password not set up
+        setError(data.message || 'Picture Password تنظیم نشده است')
+        setImageUrl(null)
+      } else {
+        // API returned success: false
+        setError(data.error || 'خطا در بارگذاری تصویر')
+        setImageUrl(null)
+      }
+    } catch (err) {
+      console.error('Load error:', err)
+      setError('خطا در ارتباط با سرور')
+      setImageUrl(null)
+    } finally {
+      setLoading(false)
+    }
+  }, [username])
+
   useEffect(() => {
     if (isOpen && username) {
       loadPicturePassword()
@@ -123,41 +175,7 @@ export function PicturePasswordLogin({
       setSeedPattern(null)
       setImageDimensions({ width: 0, height: 0 })
     }
-  }, [isOpen, username])
-
-  const loadPicturePassword = async () => {
-    if (!username) return
-    
-    setLoading(true)
-    setError('')
-    
-    try {
-      const response = await fetch('/api/admin/picture-password/get', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username }),
-      })
-
-      const data = await response.json()
-
-      if (response.ok && data.success && data.picturePassword) {
-        if (data.picturePassword.imageUrl) {
-          setImageUrl(data.picturePassword.imageUrl)
-        } else {
-          setError('Picture Password تنظیم نشده است')
-        }
-      } else {
-        setError(data.error || 'خطا در بارگذاری Picture Password')
-      }
-    } catch (err) {
-      console.error('Load error:', err)
-      setError('خطا در ارتباط با سرور')
-    } finally {
-      setLoading(false)
-    }
-  }
+  }, [isOpen, username, loadPicturePassword])
 
   // Handle image load to get dimensions
   const handleImageLoad = useCallback(() => {
@@ -166,6 +184,13 @@ export function PicturePasswordLogin({
       setImageDimensions({ width: rect.width, height: rect.height })
     }
   }, [])
+
+  // Handle image load error
+  const handleImageError = useCallback(() => {
+    console.error('Failed to load image:', imageUrl)
+    setError('خطا در بارگذاری تصویر. لطفاً دوباره تلاش کنید.')
+    setImageUrl(null)
+  }, [imageUrl])
 
   // Handle login - sends grid state for server to verify
   const handleLogin = useCallback(async () => {
@@ -394,6 +419,7 @@ export function PicturePasswordLogin({
                   style={{ userSelect: 'none', pointerEvents: 'none' }}
                   draggable={false}
                   onLoad={handleImageLoad}
+                  onError={handleImageError}
                 />
                 
                 {/* Infinite Number Grid Overlay */}

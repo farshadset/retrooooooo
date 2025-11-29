@@ -50,14 +50,30 @@ export async function POST(request: NextRequest) {
       .from('picture_passwords')
       .select('image_url, selected_number, enabled, acceptable_radius')
       .eq('admin_id', admin.id)
-      .single()
+      .maybeSingle()
 
-    if (ppError || !picturePassword) {
+    if (ppError) {
+      console.error('Error fetching picture password:', ppError)
+      return NextResponse.json({
+        success: false,
+        error: 'خطا در دریافت Picture Password'
+      }, { status: 500 })
+    }
+
+    if (!picturePassword) {
       return NextResponse.json({
         success: true,
         picturePassword: null,
         message: 'Picture Password تنظیم نشده است'
       })
+    }
+
+    // بررسی اینکه تصویر تنظیم شده باشد
+    if (!picturePassword.image_url) {
+      return NextResponse.json({
+        success: false,
+        error: 'تصویر Picture Password تنظیم نشده است'
+      }, { status: 404 })
     }
 
     // اگر password ارائه شده، اطلاعات کامل را برگردان
