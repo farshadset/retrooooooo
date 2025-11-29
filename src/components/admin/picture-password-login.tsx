@@ -16,16 +16,100 @@ interface PicturePasswordLoginProps {
 }
 
 // Pre-generate a large seed pattern for consistent infinite grid
+// با رعایت قانون: هیچ دو عدد یکسانی نباید کنار هم (بالا، پایین، چپ، راست) قرار بگیرند
 const GRID_SEED_SIZE = 20
+
 const generateSeedPattern = (): number[][] => {
   const pattern: number[][] = []
+  
   for (let row = 0; row < GRID_SEED_SIZE; row++) {
     pattern[row] = []
     for (let col = 0; col < GRID_SEED_SIZE; col++) {
-      pattern[row][col] = Math.floor(Math.random() * 10)
+      // جمع‌آوری اعداد همسایه‌ها (بالا و چپ چون هنوز پایین و راست پر نشده)
+      const forbiddenNumbers = new Set<number>()
+      
+      // بالا
+      if (row > 0) {
+        forbiddenNumbers.add(pattern[row - 1][col])
+      }
+      // چپ
+      if (col > 0) {
+        forbiddenNumbers.add(pattern[row][col - 1])
+      }
+      // برای wrap-around در گرید بی‌نهایت، همسایه‌های دور هم چک شوند
+      // آخرین سطر به اولین سطر متصل می‌شود
+      if (row === 0 && GRID_SEED_SIZE > 1) {
+        forbiddenNumbers.add(pattern[GRID_SEED_SIZE - 1]?.[col] ?? -1)
+      }
+      // آخرین ستون به اولین ستون متصل می‌شود
+      if (col === 0 && GRID_SEED_SIZE > 1 && pattern[row]?.[GRID_SEED_SIZE - 1] !== undefined) {
+        forbiddenNumbers.add(pattern[row][GRID_SEED_SIZE - 1])
+      }
+      
+      // انتخاب عدد تصادفی که با همسایه‌ها یکی نباشد
+      const availableNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !forbiddenNumbers.has(n))
+      
+      // اگر همه اعداد ممنوع شدند (بعید)، از عدد تصادفی استفاده کن
+      if (availableNumbers.length === 0) {
+        pattern[row][col] = Math.floor(Math.random() * 10)
+      } else {
+        pattern[row][col] = availableNumbers[Math.floor(Math.random() * availableNumbers.length)]
+      }
     }
   }
+  
   return pattern
+}
+
+// بررسی اینکه عدد انتخابی در منطقه ممنوعه در حالت اولیه نباشد
+const isSelectedNumberInForbiddenZone = (
+  pattern: number[][],
+  selectedNumber: number,
+  forbiddenZone: { x: number; y: number; radius: number },
+  imageDimensions: { width: number; height: number },
+  cellSize: number,
+  imageNaturalDimensions: { width: number; height: number }
+): boolean => {
+  if (!forbiddenZone || selectedNumber === undefined || selectedNumber === null) return false
+  
+  // تبدیل مختصات نقطه مخفی از ابعاد طبیعی تصویر به ابعاد نمایشی
+  const scaleX = imageDimensions.width / imageNaturalDimensions.width
+  const scaleY = imageDimensions.height / imageNaturalDimensions.height
+  
+  const displayX = forbiddenZone.x * scaleX
+  const displayY = forbiddenZone.y * scaleY
+  const displayRadius = forbiddenZone.radius * Math.max(scaleX, scaleY)
+  
+  // بررسی سلول‌های قابل مشاهده در حالت اولیه (offset = 0,0)
+  const visibleCols = Math.ceil(imageDimensions.width / cellSize) + 2
+  const visibleRows = Math.ceil(imageDimensions.height / cellSize) + 2
+  
+  for (let row = -1; row < visibleRows; row++) {
+    for (let col = -1; col < visibleCols; col++) {
+      // محاسبه عدد در این موقعیت
+      const seedRow = ((row % GRID_SEED_SIZE) + GRID_SEED_SIZE) % GRID_SEED_SIZE
+      const seedCol = ((col % GRID_SEED_SIZE) + GRID_SEED_SIZE) % GRID_SEED_SIZE
+      const number = pattern[seedRow][seedCol]
+      
+      if (number === selectedNumber) {
+        // محاسبه مرکز سلول
+        const cellCenterX = col * cellSize + cellSize / 2
+        const cellCenterY = row * cellSize + cellSize / 2
+        
+        // بررسی فاصله از نقطه مخفی
+        const distance = Math.sqrt(
+          Math.pow(cellCenterX - displayX, 2) + 
+          Math.pow(cellCenterY - displayY, 2)
+        )
+        
+        if (distance <= displayRadius + cellSize) {
+          return true // عدد انتخابی در منطقه ممنوعه است
+        }
+      }
+    }
+  }
+  
+  return false
 }
 
 export function PicturePasswordLogin({
@@ -41,6 +125,9 @@ export function PicturePasswordLogin({
   const [loading, setLoading] = useState(false)
   const [seedPattern, setSeedPattern] = useState<number[][] | null>(null)
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 })
+  const [imageNaturalDimensions, setImageNaturalDimensions] = useState({ width: 0, height: 0 })
+  const [selectedNumber, setSelectedNumber] = useState<number | null>(null)
+  const [forbiddenZone, setForbiddenZone] = useState<{ x: number; y: number; radius: number } | null>(null)
   
   // Cell size in pixels (display size)
   const CELL_SIZE = 40
@@ -133,6 +220,9 @@ export function PicturePasswordLogin({
       if (data.success && data.picturePassword) {
         if (data.picturePassword.imageUrl) {
           setImageUrl(data.picturePassword.imageUrl)
+          // ذخیره عدد انتخابی و منطقه ممنوعه
+          setSelectedNumber(data.picturePassword.selectedNumber ?? null)
+          setForbiddenZone(data.picturePassword.forbiddenZone ?? null)
         } else {
           setError('تصویر Picture Password تنظیم نشده است')
           setImageUrl(null)
@@ -172,16 +262,50 @@ export function PicturePasswordLogin({
       setError('')
       setSeedPattern(null)
       setImageDimensions({ width: 0, height: 0 })
+      setImageNaturalDimensions({ width: 0, height: 0 })
+      setSelectedNumber(null)
+      setForbiddenZone(null)
     }
   }, [isOpen, loadPicturePassword])
 
-  // Handle image load to get dimensions
+  // Handle image load to get dimensions and validate grid
   const handleImageLoad = useCallback(() => {
     if (imageRef.current) {
       const rect = imageRef.current.getBoundingClientRect()
+      const naturalWidth = imageRef.current.naturalWidth
+      const naturalHeight = imageRef.current.naturalHeight
+      
       setImageDimensions({ width: rect.width, height: rect.height })
+      setImageNaturalDimensions({ width: naturalWidth, height: naturalHeight })
+      
+      // بررسی و تولید مجدد گرید اگر عدد انتخابی در منطقه ممنوعه باشد
+      if (seedPattern && selectedNumber !== null && forbiddenZone && naturalWidth > 0 && naturalHeight > 0) {
+        let currentPattern = seedPattern
+        let attempts = 0
+        const maxAttempts = 50 // حداکثر تلاش برای جلوگیری از loop بی‌نهایت
+        
+        while (
+          attempts < maxAttempts &&
+          isSelectedNumberInForbiddenZone(
+            currentPattern,
+            selectedNumber,
+            forbiddenZone,
+            { width: rect.width, height: rect.height },
+            CELL_SIZE,
+            { width: naturalWidth, height: naturalHeight }
+          )
+        ) {
+          currentPattern = generateSeedPattern()
+          attempts++
+        }
+        
+        if (attempts > 0) {
+          console.log(`Grid regenerated ${attempts} times to avoid selected number in forbidden zone`)
+          setSeedPattern(currentPattern)
+        }
+      }
     }
-  }, [])
+  }, [seedPattern, selectedNumber, forbiddenZone])
 
   // Handle image load error
   const handleImageError = useCallback(() => {
@@ -189,6 +313,39 @@ export function PicturePasswordLogin({
     setError('خطا در بارگذاری تصویر. لطفاً دوباره تلاش کنید.')
     setImageUrl(null)
   }, [imageUrl])
+
+  // تولید مجدد گرید با رعایت قوانین امنیتی
+  const regenerateGridSafely = useCallback(() => {
+    const resetOffset = { x: 0, y: 0 }
+    gridOffsetRef.current = resetOffset
+    setGridOffset(resetOffset)
+    
+    // اگر اطلاعات لازم برای بررسی forbidden zone موجود است
+    if (selectedNumber !== null && forbiddenZone && imageNaturalDimensions.width > 0 && imageDimensions.width > 0) {
+      let newPattern = generateSeedPattern()
+      let attempts = 0
+      const maxAttempts = 50
+      
+      while (
+        attempts < maxAttempts &&
+        isSelectedNumberInForbiddenZone(
+          newPattern,
+          selectedNumber,
+          forbiddenZone,
+          imageDimensions,
+          CELL_SIZE,
+          imageNaturalDimensions
+        )
+      ) {
+        newPattern = generateSeedPattern()
+        attempts++
+      }
+      
+      setSeedPattern(newPattern)
+    } else {
+      setSeedPattern(generateSeedPattern())
+    }
+  }, [selectedNumber, forbiddenZone, imageDimensions, imageNaturalDimensions])
 
   // Handle login - sends grid state for server to verify
   const handleLogin = useCallback(async () => {
@@ -258,23 +415,18 @@ export function PicturePasswordLogin({
         onClose()
       } else {
         setError(data.error || 'ورود ناموفق بود')
-        // Regenerate grid on error
-        setSeedPattern(generateSeedPattern())
-        const resetOffset = { x: 0, y: 0 }
-        gridOffsetRef.current = resetOffset
-        setGridOffset(resetOffset)
+        // Regenerate grid on error with safety check
+        regenerateGridSafely()
       }
     } catch (err) {
       console.error('Login error:', err)
       setError('خطا در ارتباط با سرور')
-      setSeedPattern(generateSeedPattern())
-      const resetOffset = { x: 0, y: 0 }
-      gridOffsetRef.current = resetOffset
-      setGridOffset(resetOffset)
+      // Regenerate grid on error with safety check
+      regenerateGridSafely()
     } finally {
       setLoading(false)
     }
-  }, [getNumberAt, onSuccess, onClose, seedPattern])
+  }, [getNumberAt, onSuccess, onClose, seedPattern, regenerateGridSafely])
 
   // Handle mouse/touch drag start
   const handleDragStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
