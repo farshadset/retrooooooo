@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { X, Fingerprint, Shield } from 'lucide-react'
+import { X, Fingerprint, Shield, AlertTriangle } from 'lucide-react'
 import { startAuthentication } from '@simplewebauthn/browser'
 
 interface FaceLoginProps {
@@ -25,6 +25,7 @@ export function FaceLogin({
   const [error, setError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [hasCredential, setHasCredential] = useState<boolean | null>(null)
+  const [deviceMismatch, setDeviceMismatch] = useState(false)
 
   // Check if user has biometric credential
   useEffect(() => {
@@ -34,6 +35,7 @@ export function FaceLogin({
       setError('')
       setStatusMessage('')
       setHasCredential(null)
+      setDeviceMismatch(false)
     }
   }, [isOpen, username])
 
@@ -116,11 +118,24 @@ export function FaceLogin({
       
       // Handle specific WebAuthn errors
       if (err.name === 'NotAllowedError') {
-        setError('احراز هویت لغو شد. لطفا دوباره تلاش کنید.')
+        // Could be: user cancelled, or credential doesn't exist on this device
+        // Show device mismatch message if user has credential but can't authenticate
+        if (hasCredential) {
+          setDeviceMismatch(true)
+          setError('')
+        } else {
+          setError('احراز هویت لغو شد. لطفا دوباره تلاش کنید.')
+        }
       } else if (err.name === 'InvalidStateError') {
-        setError('این دستگاه برای این کاربر ثبت نشده است.')
+        // Credential doesn't exist on this device
+        setDeviceMismatch(true)
+        setError('')
       } else if (err.name === 'NotSupportedError') {
         setError('این مرورگر یا دستگاه از احراز هویت بیومتریک پشتیبانی نمی‌کند.')
+      } else if (err.message?.includes('No credentials')) {
+        // No matching credential on this device
+        setDeviceMismatch(true)
+        setError('')
       } else {
         setError(err.message || 'خطا در احراز هویت')
       }
@@ -132,6 +147,7 @@ export function FaceLogin({
   const handleClose = () => {
     setError('')
     setStatusMessage('')
+    setDeviceMismatch(false)
     onClose()
   }
 
@@ -198,6 +214,48 @@ export function FaceLogin({
                   ابتدا وارد شوید و از منوی همبرگر، "مدیریت بیومتریک" را انتخاب کنید
                 </p>
               </div>
+
+              {/* ورود به روش دیگر */}
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClose()
+                    onShowAnotherMethod?.()
+                  }}
+                  className="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors"
+                >
+                  ورود به روش دیگر
+                </button>
+              </div>
+            </div>
+          ) : deviceMismatch ? (
+            <div className="space-y-4">
+              <div className="text-center py-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
+                  <AlertTriangle className="w-8 h-8 text-orange-600" />
+                </div>
+                <p className="text-sm text-gray-700 mb-2 font-medium">
+                  شما با این دستگاه هویت بیومتریک را ثبت نکردید
+                </p>
+                <p className="text-xs text-gray-500 leading-relaxed">
+                  لطفاً به بخش <strong>مدیریت احراز هویت بیومتریک</strong> مراجعه کنید
+                  <br />
+                  (ابتدا با روش دیگری وارد شوید، سپس از منو "مدیریت بیومتریک" را انتخاب کنید)
+                </p>
+              </div>
+
+              {/* دکمه تلاش مجدد */}
+              <Button 
+                onClick={() => {
+                  setDeviceMismatch(false)
+                  setError('')
+                }} 
+                variant="outline"
+                className="w-full"
+              >
+                تلاش مجدد
+              </Button>
 
               {/* ورود به روش دیگر */}
               <div className="flex justify-center">

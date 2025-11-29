@@ -432,14 +432,18 @@ export function PicturePasswordLogin({
   const handleDragStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if (!imageRef.current) return
     
+    // Prevent default to stop page scroll and pull-to-refresh
+    e.preventDefault()
+    e.stopPropagation()
+    
     setIsDragging(true)
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
     
-    const rect = imageRef.current.getBoundingClientRect()
+    // Use absolute screen position for smoother dragging outside bounds
     dragStartRef.current = {
-      x: clientX - rect.left,
-      y: clientY - rect.top
+      x: clientX,
+      y: clientY
     }
     initialGridOffsetRef.current = { ...gridOffsetRef.current }
   }, [])
@@ -448,16 +452,16 @@ export function PicturePasswordLogin({
   const handleDragMove = useCallback((e: MouseEvent | TouchEvent) => {
     if (!isDragging || !imageRef.current) return
     
+    // Prevent default to stop page scroll and pull-to-refresh
     e.preventDefault()
+    e.stopPropagation()
+    
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
     
-    const rect = imageRef.current.getBoundingClientRect()
-    const currentX = clientX - rect.left
-    const currentY = clientY - rect.top
-    
-    const deltaX = currentX - dragStartRef.current.x
-    const deltaY = currentY - dragStartRef.current.y
+    // Use absolute screen position - works even when finger moves outside the container
+    const deltaX = clientX - dragStartRef.current.x
+    const deltaY = clientY - dragStartRef.current.y
     
     const newOffset = {
       x: initialGridOffsetRef.current.x + deltaX,
@@ -482,19 +486,35 @@ export function PicturePasswordLogin({
 
     const handleMouseMove = (e: MouseEvent) => handleDragMove(e)
     const handleMouseUp = () => handleDragEnd()
-    const handleTouchMove = (e: TouchEvent) => handleDragMove(e)
+    const handleTouchMove = (e: TouchEvent) => {
+      // Prevent page scroll and pull-to-refresh while dragging
+      e.preventDefault()
+      handleDragMove(e)
+    }
     const handleTouchEnd = () => handleDragEnd()
+
+    // Prevent body scroll while dragging on mobile
+    const originalOverflow = document.body.style.overflow
+    const originalTouchAction = document.body.style.touchAction
+    document.body.style.overflow = 'hidden'
+    document.body.style.touchAction = 'none'
 
     document.addEventListener('mousemove', handleMouseMove, { passive: false })
     document.addEventListener('mouseup', handleMouseUp)
     document.addEventListener('touchmove', handleTouchMove, { passive: false })
     document.addEventListener('touchend', handleTouchEnd)
+    document.addEventListener('touchcancel', handleTouchEnd)
 
     return () => {
+      // Restore body scroll
+      document.body.style.overflow = originalOverflow
+      document.body.style.touchAction = originalTouchAction
+      
       document.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseup', handleMouseUp)
       document.removeEventListener('touchmove', handleTouchMove)
       document.removeEventListener('touchend', handleTouchEnd)
+      document.removeEventListener('touchcancel', handleTouchEnd)
     }
   }, [isDragging, handleDragMove, handleDragEnd])
 
@@ -506,7 +526,12 @@ export function PicturePasswordLogin({
       style={{ 
         zIndex: 999999, 
         position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         background: 'rgba(0, 0, 0, 0.55)',
+        overscrollBehavior: 'none'
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -557,7 +582,11 @@ export function PicturePasswordLogin({
                 ref={containerRef}
                 className="relative border-2 border-gray-300 rounded-lg overflow-hidden"
                 style={{ 
-                  cursor: isDragging ? 'grabbing' : 'grab'
+                  cursor: isDragging ? 'grabbing' : 'grab',
+                  touchAction: 'none',
+                  WebkitUserSelect: 'none',
+                  userSelect: 'none',
+                  overscrollBehavior: 'none'
                 }}
               >
                 <img
@@ -575,6 +604,12 @@ export function PicturePasswordLogin({
                 {seedPattern && imageDimensions.width > 0 && (
                   <div
                     className="absolute inset-0 pointer-events-auto overflow-hidden"
+                    style={{ 
+                      touchAction: 'none',
+                      WebkitUserSelect: 'none',
+                      userSelect: 'none',
+                      WebkitTouchCallout: 'none'
+                    }}
                     onMouseDown={handleDragStart}
                     onTouchStart={handleDragStart}
                   >
