@@ -42,13 +42,12 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
             
             function updateThemeColor(theme) {
               try {
-                // Determine header background color (same logic as layout.tsx)
-                const headerBackgroundColor = theme.header && theme.header.showBackground
-                  ? (theme.colors && theme.colors.primary)
-                  : (theme.colors && theme.colors.card);
+                // Always use primary color for theme-color meta tag (browser top bar)
+                // (رنگ اصلی سایت در پاپ آپ ادمین / بخش رنگ‌ها تعریف می‌شود)
+                const primaryColor = (theme.colors && theme.colors.primary) || '0 68% 42%';
                 
                 // Convert HSL to HEX for theme-color meta tag
-                const themeColorHex = hslToHex(headerBackgroundColor || (theme.colors && theme.colors.primary) || '0 68% 42%');
+                const themeColorHex = hslToHex(primaryColor);
                 
                 // Update theme-color meta tag
                 let themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -68,8 +67,9 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                 const root = document.documentElement;
                 if (!root || !root.style) return;
                 
-                // Update theme-color meta tag
-                updateThemeColor(theme);
+                // NOTE: Do NOT update theme-color here!
+                // theme-color is already set correctly from serverTheme (Supabase)
+                // and will be updated by ThemeContext when user changes theme in admin
                 
                 // Apply theme colors to CSS variables immediately
                 if (theme.colors) {
@@ -238,8 +238,10 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
               
               // Apply theme to root immediately if available
               if (document.documentElement) {
-                // Update theme-color meta tag immediately
-                updateThemeColor(theme);
+                // IMPORTANT: Always use serverTheme for theme-color (browser top bar)
+                // because serverTheme is the authoritative source from Supabase
+                // localStorage might have old/stale theme data
+                updateThemeColor(serverTheme);
                 
                 // Apply CSS variables to root immediately (body not needed for this)
                 try {

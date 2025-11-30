@@ -112,14 +112,9 @@ export default async function RootLayout({
     serverTheme.spectrumBackground ? 'spectrum-background-active' : '',
   ].filter(Boolean).join(' ')
   
-  // Determine header background color for theme-color meta tag
-  // This should match the header background color logic in page.tsx
-  const headerBackgroundColor = serverTheme.header.showBackground
-    ? serverTheme.colors.primary
-    : serverTheme.colors.card
-  
-  // Convert HSL to HEX for theme-color meta tag
-  const themeColorHex = hslToHex(headerBackgroundColor || serverTheme.colors.primary || '0 68% 42%')
+  // Always use primary color for theme-color meta tag (browser top bar)
+  // (رنگ اصلی سایت در پاپ آپ ادمین / بخش رنگ‌ها تعریف می‌شود)
+  const themeColorHex = hslToHex(serverTheme.colors.primary || '0 68% 42%')
   
   return (
     <html 

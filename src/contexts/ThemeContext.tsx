@@ -516,15 +516,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         // Ignore background errors
       }
       
-      // Update theme-color meta tag to match header background
+      // Update theme-color meta tag to always match primary color
+      // (رنگ اصلی سایت در پاپ آپ ادمین / بخش رنگ‌ها تعریف می‌شود)
       try {
-        // Determine header background color (same logic as layout.tsx and page.tsx)
-        const headerBackgroundColor = currentTheme.header.showBackground
-          ? currentTheme.colors.primary
-          : currentTheme.colors.card
-        
-        // Convert HSL to HEX for theme-color meta tag
-        const themeColorHex = hslToHex(headerBackgroundColor || currentTheme.colors.primary || '0 68% 42%')
+        // Convert primary color HSL to HEX for theme-color meta tag
+        const themeColorHex = hslToHex(currentTheme.colors.primary || '0 68% 42%')
         
         // Update theme-color meta tag
         let themeColorMeta = document.querySelector('meta[name="theme-color"]')
