@@ -6,9 +6,17 @@ import { Button } from '@/components/ui/button'
 import { X, Fingerprint, Trash2, Smartphone, Shield, Lock, Eye, EyeOff, ChevronRight, Monitor } from 'lucide-react'
 import { startRegistration } from '@simplewebauthn/browser'
 
+interface DeviceInfo {
+  deviceModel?: string
+  deviceType?: string
+  browserName?: string
+  browserVersion?: string
+}
+
 interface Device {
   id: string
   device_name: string | null
+  device_info: DeviceInfo | null
   created_at: string
   last_used_at: string | null
 }
@@ -421,51 +429,73 @@ export function FaceLockSetup({
                   <p className="text-sm text-gray-500">هیچ دستگاهی ثبت نشده است</p>
                 </div>
               ) : (
-                <div className="space-y-3 max-h-64 overflow-y-auto">
+                <div className="space-y-3 max-h-80 overflow-y-auto">
                   {devices.map((device) => {
                     const isCurrent = isCurrentDevice(device.device_name)
+                    const info = device.device_info
                     return (
                       <div 
                         key={device.id}
-                        className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                        className={`p-3 rounded-lg border transition-colors ${
                           isCurrent 
                             ? 'bg-green-50 border-green-300' 
                             : 'bg-gray-50 border-gray-200'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-full ${isCurrent ? 'bg-green-100' : 'bg-blue-100'}`}>
-                            <Smartphone className={`w-4 h-4 ${isCurrent ? 'text-green-600' : 'text-blue-600'}`} />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="text-sm font-medium text-gray-800">
-                                {device.device_name || 'دستگاه نامشخص'}
-                              </p>
-                              {isCurrent && (
-                                <span className="text-[10px] bg-green-500 text-white px-1.5 py-0.5 rounded-full">
-                                  این دستگاه
-                                </span>
-                              )}
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3">
+                            <div className={`p-2 rounded-full flex-shrink-0 ${isCurrent ? 'bg-green-100' : 'bg-blue-100'}`}>
+                              <Smartphone className={`w-4 h-4 ${isCurrent ? 'text-green-600' : 'text-blue-600'}`} />
                             </div>
-                            <p className="text-xs text-gray-500">
-                              ثبت: {new Date(device.created_at).toLocaleDateString('fa-IR')}
-                            </p>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-sm font-medium text-gray-800">
+                                  {device.device_name || 'دستگاه نامشخص'}
+                                </p>
+                                {isCurrent && (
+                                  <span className="text-[10px] bg-green-500 text-white px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                                    این دستگاه
+                                  </span>
+                                )}
+                              </div>
+                              
+                              {/* اطلاعات تکمیلی دستگاه */}
+                              {info && (
+                                <div className="mt-1 space-y-0.5">
+                                  {info.deviceModel && (
+                                    <p className="text-xs text-gray-600">
+                                      <span className="text-gray-400">مدل: </span>
+                                      <span className="font-mono text-gray-700">{info.deviceModel}</span>
+                                    </p>
+                                  )}
+                                  {(info.browserName || info.browserVersion) && (
+                                    <p className="text-xs text-gray-600">
+                                      <span className="text-gray-400">مرورگر: </span>
+                                      <span className="text-gray-700">{info.browserName} {info.browserVersion}</span>
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                              
+                              <p className="text-xs text-gray-500 mt-1">
+                                ثبت: {new Date(device.created_at).toLocaleDateString('fa-IR')}
+                              </p>
+                            </div>
                           </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteDevice(device.id)}
+                            disabled={deletingDeviceId === device.id}
+                            className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 flex-shrink-0"
+                          >
+                            {deletingDeviceId === device.id ? (
+                              <span className="text-xs">...</span>
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
+                            )}
+                          </Button>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deleteDevice(device.id)}
-                          disabled={deletingDeviceId === device.id}
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
-                        >
-                          {deletingDeviceId === device.id ? (
-                            <span className="text-xs">...</span>
-                          ) : (
-                            <Trash2 className="w-4 h-4" />
-                          )}
-                        </Button>
                       </div>
                     )
                   })}

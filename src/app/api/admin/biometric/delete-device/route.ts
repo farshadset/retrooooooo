@@ -6,9 +6,10 @@ export async function POST(request: NextRequest) {
   try {
     const { username, password, deviceId } = await request.json()
 
-    if (!username || !password || !deviceId) {
+    // فقط رمز عبور و deviceId الزامی است
+    if (!password || !deviceId) {
       return NextResponse.json(
-        { error: 'تمام فیلدها الزامی است' },
+        { error: 'رمز عبور و شناسه دستگاه الزامی است' },
         { status: 400 }
       )
     }
@@ -22,36 +23,68 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // پیدا کردن ادمین
-    const isEmail = username.includes('@')
-    let query = supabaseServer
-      .from('admins')
-      .select('id, email, name, password_hash')
-    
-    if (isEmail) {
-      query = query.eq('email', username)
+    let admin: any = null
+
+    // اگر username وارد شده، با username پیدا کن
+    if (username) {
+      const isEmail = username.includes('@')
+      let query = supabaseServer
+        .from('admins')
+        .select('id, email, name, password_hash')
+      
+      if (isEmail) {
+        query = query.eq('email', username)
+      } else {
+        query = query.or(`email.eq.${username}@admin.com,name.eq.${username}`)
+      }
+      
+      const { data: admins, error: fetchError } = await query.limit(1)
+
+      if (fetchError || !admins || admins.length === 0) {
+        return NextResponse.json(
+          { error: 'رمز عبور اشتباه است' },
+          { status: 401 }
+        )
+      }
+
+      const foundAdmin = admins[0]
+      const isPasswordValid = await bcrypt.compare(password, foundAdmin.password_hash || '')
+      if (!isPasswordValid) {
+        return NextResponse.json(
+          { error: 'رمز عبور اشتباه است' },
+          { status: 401 }
+        )
+      }
+      admin = foundAdmin
     } else {
-      query = query.or(`email.eq.${username}@admin.com,name.eq.${username}`)
-    }
-    
-    const { data: admins, error: fetchError } = await query.limit(1)
+      // اگر username نداریم، رمز عبور رو با همه ادمین‌ها چک کن
+      const { data: allAdmins, error: fetchError } = await supabaseServer
+        .from('admins')
+        .select('id, email, name, password_hash')
 
-    if (fetchError || !admins || admins.length === 0) {
-      return NextResponse.json(
-        { error: 'کاربر یافت نشد' },
-        { status: 404 }
-      )
-    }
+      if (fetchError || !allAdmins || allAdmins.length === 0) {
+        return NextResponse.json(
+          { error: 'رمز عبور اشتباه است' },
+          { status: 401 }
+        )
+      }
 
-    const admin = admins[0]
+      for (const a of allAdmins) {
+        if (a.password_hash) {
+          const isValid = await bcrypt.compare(password, a.password_hash)
+          if (isValid) {
+            admin = a
+            break
+          }
+        }
+      }
 
-    // بررسی رمز عبور
-    const isPasswordValid = await bcrypt.compare(password, admin.password_hash)
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        { error: 'رمز عبور اشتباه است' },
-        { status: 401 }
-      )
+      if (!admin) {
+        return NextResponse.json(
+          { error: 'رمز عبور اشتباه است' },
+          { status: 401 }
+        )
+      }
     }
 
     // بررسی که دستگاه متعلق به این ادمین باشد
