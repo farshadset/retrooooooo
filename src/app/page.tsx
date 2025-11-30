@@ -17,6 +17,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { useMenuData } from '@/contexts/MenuDataContext'
 
 import { Category, MenuItem, TemplateType, NavbarStyle, DessertsSectionConfig } from '@/types/menu'
+import PulsatingLoader from '@/components/ui/pulsating-loader'
 
 
 export default function HomePage() {
@@ -207,6 +208,7 @@ export default function HomePage() {
     dessertsConfig,
     categoryDiscounts,
     hasUnsavedChanges,
+    isLoading: isMenuLoading,
     isAdmin,
     setIsAdmin,
     updateMenuItems,
@@ -413,6 +415,19 @@ export default function HomePage() {
       window.removeEventListener('load', applyTransparentBackgrounds)
     }
   }, [hasDynamicBackground])
+
+  // Show loading state while menu data is being loaded from Supabase
+  // This prevents flash of wrong/default content
+  if (isMenuLoading) {
+    return (
+      <div 
+        className={`min-h-screen flex items-center justify-center ${hasDynamicBackground ? '' : 'bg-md-background'}`}
+        style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
+      >
+        <PulsatingLoader />
+      </div>
+    )
+  }
 
   return (
     <div 

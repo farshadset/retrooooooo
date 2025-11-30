@@ -21,6 +21,9 @@ interface MenuDataContextType {
   dessertsDiscountConfig: DessertsDiscountConfig
   categoryDiscounts: Record<string, CategoryDiscount>
   
+  // Loading state - prevents flash of wrong content on page refresh
+  isLoading: boolean
+  
   // Change management
   hasUnsavedChanges: boolean
   pendingChanges: Partial<{
@@ -95,6 +98,9 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   // Admin state
   const [isAdmin, setIsAdmin] = useState(false)
   
+  // Loading state - prevents flash of wrong content on page refresh
+  const [isLoading, setIsLoading] = useState(true)
+  
   // Auto-save timer ref
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null)
   const isSavingRef = useRef(false)
@@ -149,6 +155,8 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             // Sync to localStorage for fallback (overwrite any local changes)
             localStorage.setItem('retro-menu-data', JSON.stringify(loadedData))
             console.log('✅ localStorage synced with Supabase data')
+            // Mark loading as complete
+            setIsLoading(false)
             return
           } else {
             console.warn('⚠️ Supabase returned no data, trying localStorage:', result.error)
@@ -169,6 +177,8 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
           setOriginalData(parsedData)
           setCurrentData(parsedData)
           console.log('✅ Menu data loaded from localStorage (saved state)')
+          // Mark loading as complete
+          setIsLoading(false)
           
           // If Supabase is configured but we loaded from localStorage,
           // try to sync localStorage data to Supabase (in background)
@@ -200,7 +210,13 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
           }
         } catch (error) {
           console.error('Failed to parse saved menu data:', error)
+          // Mark loading as complete even on error (will show default data)
+          setIsLoading(false)
         }
+      } else {
+        // No saved data in localStorage, mark loading as complete (will show default data)
+        console.log('ℹ️ No saved menu data found, using defaults')
+        setIsLoading(false)
       }
     }
   }, [])
@@ -500,6 +516,9 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
     dessertsConfig: currentData.dessertsConfig,
     dessertsDiscountConfig: currentData.dessertsDiscountConfig,
     categoryDiscounts: currentData.categoryDiscounts,
+    
+    // Loading state
+    isLoading,
     
     // Change management
     hasUnsavedChanges,

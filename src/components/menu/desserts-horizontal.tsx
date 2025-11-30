@@ -233,15 +233,15 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                 <div className="mb-2">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1 relative z-10">
-                      <div className="flex items-center gap-6 sm:gap-3 mb-2">
+                        <div className="flex items-center gap-6 sm:gap-3 mb-2">
                         {config.icon && config.icon !== 'none' && (
-                          <div className="relative z-10" style={{ color: 'hsl(var(--md-primary))' }}>
-                            <div className="w-6 h-6 sm:w-8 sm:h-8">
+                          <div className="relative z-10 flex items-center justify-center" style={{ color: 'hsl(var(--md-primary))' }}>
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
                               {getDessertsIcon(config.icon)}
                             </div>
                           </div>
                         )}
-                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold relative z-10" style={{ color: 'hsl(var(--item-title-color))' }}>
+                        <h2 className="text-3xl sm:text-2xl md:text-3xl lg:text-3xl font-sans font-semibold relative z-10 leading-none" style={{ color: 'hsl(var(--item-title-color))' }}>
                           {config.title}
                         </h2>
                       </div>
