@@ -132,16 +132,19 @@ export async function POST(request: NextRequest) {
       timeout: 300000 // 5 دقیقه timeout
     })
 
-    // ذخیره challenge
+    // حذف challenge قدیمی و ذخیره جدید
+    await supabaseServer
+      .from('biometric_challenges')
+      .delete()
+      .eq('admin_id', admin.id)
+
     const { error: challengeError } = await supabaseServer
       .from('biometric_challenges')
-      .upsert({
+      .insert({
         admin_id: admin.id,
         challenge: options.challenge,
         created_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString() // 5 دقیقه
-      }, {
-        onConflict: 'admin_id'
       })
 
     if (challengeError) {

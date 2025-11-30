@@ -129,13 +129,21 @@ export async function POST(request: NextRequest) {
 
     const { credential: verifiedCredential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo
 
-    // حذف credentials قبلی (فقط یک دستگاه مجاز است)
-    await supabaseServer
+    // بررسی که credential تکراری نباشد
+    const { data: existingCred } = await supabaseServer
       .from('biometric_credentials')
-      .delete()
-      .eq('admin_id', admin.id)
+      .select('id')
+      .eq('credential_id', credential.id)
+      .single()
 
-    // ذخیره credential جدید
+    if (existingCred) {
+      return NextResponse.json(
+        { error: 'این دستگاه قبلاً ثبت شده است' },
+        { status: 400 }
+      )
+    }
+
+    // ذخیره credential جدید (بدون حذف قبلی‌ها - حالا چند دستگاه پشتیبانی میشه)
     // credential.id از مرورگر همان base64url encoded ID است که باید ذخیره شود
     const { error: saveError } = await supabaseServer
       .from('biometric_credentials')
@@ -147,7 +155,7 @@ export async function POST(request: NextRequest) {
         device_type: credentialDeviceType,
         backed_up: credentialBackedUp,
         transports: credential.response.transports || [],
-        device_name: getDeviceName(request)
+        device_name: getDeviceInfo(request)
       })
 
     if (saveError) {
@@ -177,17 +185,38 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// تشخیص نام دستگاه از User-Agent
-function getDeviceName(request: NextRequest): string {
+// تشخیص نام دستگاه و مرورگر از User-Agent
+function getDeviceInfo(request: NextRequest): string {
   const userAgent = request.headers.get('user-agent') || ''
   
-  if (userAgent.includes('iPhone')) return 'iPhone'
-  if (userAgent.includes('iPad')) return 'iPad'
-  if (userAgent.includes('Android')) return 'Android'
-  if (userAgent.includes('Windows')) return 'Windows'
-  if (userAgent.includes('Mac')) return 'Mac'
-  if (userAgent.includes('Linux')) return 'Linux'
+  // تشخیص دستگاه
+  let device = 'دستگاه نامشخص'
+  if (userAgent.includes('iPhone')) device = 'iPhone'
+  else if (userAgent.includes('iPad')) device = 'iPad'
+  else if (userAgent.includes('Android')) {
+    // تلاش برای گرفتن مدل گوشی
+    const match = userAgent.match(/Android[^;]*;\s*([^)]+)/)
+    if (match && match[1]) {
+      device = match[1].split(' Build')[0].trim()
+    } else {
+      device = 'Android'
+    }
+  }
+  else if (userAgent.includes('Windows')) device = 'Windows'
+  else if (userAgent.includes('Macintosh') || userAgent.includes('Mac OS')) device = 'Mac'
+  else if (userAgent.includes('Linux')) device = 'Linux'
   
-  return 'Unknown Device'
+  // تشخیص مرورگر
+  let browser = ''
+  if (userAgent.includes('Firefox')) browser = 'Firefox'
+  else if (userAgent.includes('Edg/')) browser = 'Edge'
+  else if (userAgent.includes('OPR/') || userAgent.includes('Opera')) browser = 'Opera'
+  else if (userAgent.includes('Chrome')) browser = 'Chrome'
+  else if (userAgent.includes('Safari')) browser = 'Safari'
+  
+  if (browser) {
+    return `${device} - ${browser}`
+  }
+  return device
 }
 

@@ -61,24 +61,26 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // دریافت credential
-    const { data: credential, error: credError } = await supabaseServer
+    // دریافت credentials (همه دستگاه‌ها)
+    const { data: credentials, error: credError } = await supabaseServer
       .from('biometric_credentials')
       .select('id, device_name, device_type, created_at, last_used_at')
       .eq('admin_id', admin.id)
-      .single()
+      .order('created_at', { ascending: false })
 
-    if (credError || !credential) {
+    if (credError || !credentials || credentials.length === 0) {
       return NextResponse.json({
         success: true,
         credential: null,
+        credentials: [],
         message: 'احراز هویت بیومتریک تنظیم نشده است'
       })
     }
 
     return NextResponse.json({
       success: true,
-      credential
+      credential: credentials[0], // اولین credential برای سازگاری با کد قبلی
+      credentials // همه credentials
     })
   } catch (error) {
     console.error('Get biometric error:', error)

@@ -81,23 +81,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // دریافت credentials موجود برای جلوگیری از ثبت مجدد
-    const { data: existingCredentials } = await supabaseServer
-      .from('biometric_credentials')
-      .select('credential_id')
-      .eq('admin_id', admin.id)
-
-    // Type assertion for WebAuthn transports
-    type TransportType = 'internal' | 'hybrid' | 'usb' | 'ble' | 'nfc'
-    const defaultTransports: TransportType[] = ['internal', 'hybrid']
-    
-    const excludeCredentials = existingCredentials?.map(cred => ({
-      id: cred.credential_id,
-      type: 'public-key' as const,
-      transports: defaultTransports
-    })) || []
-
     // Generate registration options
+    // نکته: excludeCredentials رو حذف کردیم چون باعث خطا میشد
+    // حالا چند دستگاه مجاز هست پس نیازی به exclude نیست
     const options = await generateRegistrationOptions({
       rpName,
       rpID,
@@ -105,24 +91,28 @@ export async function POST(request: NextRequest) {
       userName: admin.email,
       userDisplayName: admin.name || admin.email,
       attestationType: 'none',
-      excludeCredentials,
       authenticatorSelection: {
-        userVerification: 'discouraged', // ساده‌ترین حالت - بدون نیاز به تأیید بیومتریک اجباری
-        residentKey: 'discouraged'
+        // حذف authenticatorAttachment برای پشتیبانی از همه نوع authenticator
+        userVerification: 'preferred',
+        residentKey: 'discouraged',
+        requireResidentKey: false
       },
-      timeout: 300000 // 5 دقیقه timeout
+      timeout: 120000 // 2 دقیقه timeout
     })
 
-    // ذخیره challenge در دیتابیس یا session
+    // حذف challenge قدیمی و ذخیره جدید
+    await supabaseServer
+      .from('biometric_challenges')
+      .delete()
+      .eq('admin_id', admin.id)
+
     const { error: challengeError } = await supabaseServer
       .from('biometric_challenges')
-      .upsert({
+      .insert({
         admin_id: admin.id,
         challenge: options.challenge,
         created_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString() // 5 دقیقه
-      }, {
-        onConflict: 'admin_id'
       })
 
     if (challengeError) {

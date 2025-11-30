@@ -50,16 +50,16 @@ export async function POST(request: NextRequest) {
 
     const admin = admins[0]
 
-    // بررسی وجود credential
-    const { data: credential, error: credError } = await supabaseServer
+    // بررسی وجود credential (حداقل یک دستگاه)
+    const { data: credentials, error: credError } = await supabaseServer
       .from('biometric_credentials')
       .select('id')
       .eq('admin_id', admin.id)
-      .single()
+      .limit(1)
 
     return NextResponse.json({
       success: true,
-      hasCredential: !credError && !!credential
+      hasCredential: !credError && credentials && credentials.length > 0
     })
   } catch (error) {
     console.error('Check biometric error:', error)

@@ -248,11 +248,8 @@ export function FaceLogin({
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-yellow-100 rounded-full mb-4">
                   <Shield className="w-8 h-8 text-yellow-600" />
                 </div>
-                <p className="text-sm text-gray-700 mb-2">
-                  احراز هویت بیومتریک برای این کاربر تنظیم نشده است
-                </p>
-                <p className="text-xs text-gray-500">
-                  ابتدا وارد شوید و از منوی همبرگر، "مدیریت بیومتریک" را انتخاب کنید
+                <p className="text-sm text-gray-700">
+                  لطفا ابتدا احراز هویت بیومتریک را برای این دستگاه / مرورگر تنظیم کنید
                 </p>
               </div>
 
@@ -276,13 +273,8 @@ export function FaceLogin({
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
                   <AlertTriangle className="w-8 h-8 text-orange-600" />
                 </div>
-                <p className="text-sm text-gray-700 mb-2 font-medium">
-                  شما با این دستگاه هویت بیومتریک را ثبت نکردید
-                </p>
-                <p className="text-xs text-gray-500 leading-relaxed">
-                  لطفاً به بخش <strong>مدیریت احراز هویت بیومتریک</strong> مراجعه کنید
-                  <br />
-                  (ابتدا با روش دیگری وارد شوید، سپس از منو "مدیریت بیومتریک" را انتخاب کنید)
+                <p className="text-sm text-gray-700">
+                  لطفا ابتدا احراز هویت بیومتریک را برای این دستگاه / مرورگر تنظیم کنید
                 </p>
               </div>
 

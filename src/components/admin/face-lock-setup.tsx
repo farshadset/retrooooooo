@@ -3,8 +3,15 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { X, Fingerprint, Trash2, Smartphone, Shield, Lock, Eye, EyeOff } from 'lucide-react'
+import { X, Fingerprint, Trash2, Smartphone, Shield, Lock, Eye, EyeOff, ChevronRight, Monitor } from 'lucide-react'
 import { startRegistration } from '@simplewebauthn/browser'
+
+interface Device {
+  id: string
+  device_name: string | null
+  created_at: string
+  last_used_at: string | null
+}
 
 interface FaceLockSetupProps {
   isOpen: boolean
@@ -30,6 +37,13 @@ export function FaceLockSetup({
   const [showPassword, setShowPassword] = useState(false)
   const [isPasswordVerified, setIsPasswordVerified] = useState(false)
   const [passwordError, setPasswordError] = useState('')
+  
+  // Devices list state
+  const [showDevicesList, setShowDevicesList] = useState(false)
+  const [devices, setDevices] = useState<Device[]>([])
+  const [loadingDevices, setLoadingDevices] = useState(false)
+  const [deletingDeviceId, setDeletingDeviceId] = useState<string | null>(null)
+  const [currentDeviceName, setCurrentDeviceName] = useState<string>('')
 
   // Reset state when modal closes
   useEffect(() => {
@@ -46,6 +60,89 @@ export function FaceLockSetup({
     setShowPassword(false)
     setIsPasswordVerified(false)
     setPasswordError('')
+    setShowDevicesList(false)
+    setDevices([])
+    setDeletingDeviceId(null)
+    setCurrentDeviceName('')
+  }
+
+  // Load devices list
+  const loadDevices = async () => {
+    setLoadingDevices(true)
+    try {
+      const response = await fetch('/api/admin/biometric/list-devices', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setDevices(data.devices || [])
+        setCurrentDeviceName(data.currentDeviceName || '')
+      } else {
+        setError(data.error || 'خطا در دریافت لیست دستگاه‌ها')
+      }
+    } catch (err) {
+      console.error('Load devices error:', err)
+      setError('خطا در ارتباط با سرور')
+    } finally {
+      setLoadingDevices(false)
+    }
+  }
+
+  // Check if device name matches current device
+  const isCurrentDevice = (deviceName: string | null): boolean => {
+    if (!deviceName || !currentDeviceName) return false
+    // مقایسه نام دستگاه - اگه شامل هم باشن یعنی match هست
+    return deviceName === currentDeviceName || 
+           deviceName.includes(currentDeviceName) || 
+           currentDeviceName.includes(deviceName)
+  }
+
+  // Delete a specific device
+  const deleteDevice = async (deviceId: string) => {
+    if (!confirm('آیا مطمئن هستید که می‌خواهید این دستگاه را حذف کنید؟')) {
+      return
+    }
+
+    setDeletingDeviceId(deviceId)
+    try {
+      const response = await fetch('/api/admin/biometric/delete-device', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password, deviceId }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        // Remove from local list
+        setDevices(prev => prev.filter(d => d.id !== deviceId))
+        // Update existingCredential if needed
+        if (devices.length === 1) {
+          setExistingCredential(null)
+        }
+      } else {
+        setError(data.error || 'خطا در حذف دستگاه')
+      }
+    } catch (err) {
+      console.error('Delete device error:', err)
+      setError('خطا در ارتباط با سرور')
+    } finally {
+      setDeletingDeviceId(null)
+    }
+  }
+
+  // Open devices list
+  const handleShowDevices = async () => {
+    setShowDevicesList(true)
+    await loadDevices()
   }
 
   const verifyPassword = async () => {
@@ -155,8 +252,12 @@ export function FaceLockSetup({
         setError('این مرورگر یا دستگاه از احراز هویت بیومتریک پشتیبانی نمی‌کند.')
       } else if (err.name === 'SecurityError') {
         setError('خطای امنیتی: لطفا مطمئن شوید که از HTTPS استفاده می‌کنید.')
+      } else if (err.name === 'UnknownError' || err.message?.includes('credential manager')) {
+        setError('خطا در ارتباط با مدیر اعتبارسنجی دستگاه. لطفا مطمئن شوید قفل صفحه (PIN/الگو/رمز) روی دستگاه تنظیم شده است و دوباره تلاش کنید.')
+      } else if (err.name === 'AbortError') {
+        setError('عملیات لغو شد.')
       } else {
-        setError(err.message || 'خطا در ثبت بیومتریک')
+        setError(err.message || 'خطا در ثبت بیومتریک. لطفا دوباره تلاش کنید.')
       }
     } finally {
       setLoading(false)
@@ -293,70 +394,124 @@ export function FaceLockSetup({
             <div className="text-center py-8">
               <p className="text-sm text-gray-700">در حال بارگذاری...</p>
             </div>
+          ) : showDevicesList ? (
+            // Devices list view
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowDevicesList(false)}
+                  className="text-gray-600 hover:text-gray-800"
+                >
+                  → بازگشت
+                </Button>
+                <h3 className="text-sm font-medium text-black">دستگاه‌های فعال</h3>
+              </div>
+
+              {loadingDevices ? (
+                <div className="text-center py-8">
+                  <p className="text-sm text-gray-700">در حال بارگذاری...</p>
+                </div>
+              ) : devices.length === 0 ? (
+                <div className="text-center py-8">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                    <Monitor className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <p className="text-sm text-gray-500">هیچ دستگاهی ثبت نشده است</p>
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {devices.map((device) => {
+                    const isCurrent = isCurrentDevice(device.device_name)
+                    return (
+                      <div 
+                        key={device.id}
+                        className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                          isCurrent 
+                            ? 'bg-green-50 border-green-300' 
+                            : 'bg-gray-50 border-gray-200'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-full ${isCurrent ? 'bg-green-100' : 'bg-blue-100'}`}>
+                            <Smartphone className={`w-4 h-4 ${isCurrent ? 'text-green-600' : 'text-blue-600'}`} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-medium text-gray-800">
+                                {device.device_name || 'دستگاه نامشخص'}
+                              </p>
+                              {isCurrent && (
+                                <span className="text-[10px] bg-green-500 text-white px-1.5 py-0.5 rounded-full">
+                                  این دستگاه
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-500">
+                              ثبت: {new Date(device.created_at).toLocaleDateString('fa-IR')}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteDevice(device.id)}
+                          disabled={deletingDeviceId === device.id}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
+                        >
+                          {deletingDeviceId === device.id ? (
+                            <span className="text-xs">...</span>
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
+              {error && (
+                <p className="text-red-500 text-sm text-center">{error}</p>
+              )}
+            </div>
           ) : existingCredential ? (
-            // Existing credential - show delete option
+            // Main menu when credential exists
             <div className="space-y-4">
               <div className="text-center py-4">
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
                   <Shield className="w-8 h-8 text-green-600" />
                 </div>
                 <p className="text-sm text-gray-700 mb-2">احراز هویت بیومتریک فعال است</p>
-                <p className="text-xs text-gray-500">
-                  دستگاه: {existingCredential.device_name || 'نامشخص'}
-                </p>
-                <p className="text-xs text-gray-500">
-                  تاریخ ثبت: {new Date(existingCredential.created_at).toLocaleDateString('fa-IR')}
-                </p>
               </div>
 
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                <p className="text-xs text-yellow-800 text-center">
-                  <strong>توجه:</strong> فقط با همین دستگاه می‌توانید وارد شوید.
-                  اگر می‌خواهید دستگاه دیگری اضافه کنید، ابتدا این را حذف کنید.
-                </p>
-              </div>
-
-              {error && (
-                <p className="text-red-500 text-sm text-center">{error}</p>
-              )}
-
-              <Button 
-                onClick={handleDelete} 
-                variant="destructive"
-                className="w-full"
-                disabled={loading}
-              >
-                <Trash2 className="w-4 h-4 ml-2" />
-                حذف احراز هویت بیومتریک
-              </Button>
-            </div>
-          ) : (
-            // No credential - show setup
-            <>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="flex items-start gap-3">
-                  <Smartphone className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm text-blue-800 font-medium mb-1">
-                      احراز هویت بیومتریک
-                    </p>
-                    <p className="text-xs text-blue-700">
-                      با ثبت این قابلیت، می‌توانید با Face ID، Touch ID یا قفل صفحه وارد شوید.
-                      اطلاعات بیومتریک شما فقط در همین دستگاه ذخیره می‌شود و به سرور ارسال نمی‌شود.
-                    </p>
+              {/* Menu options */}
+              <div className="space-y-2">
+                {/* Register new device */}
+                <button
+                  onClick={handleRegister}
+                  disabled={loading}
+                  className="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Fingerprint className="w-5 h-5 text-blue-600" />
+                    <span className="text-sm font-medium text-blue-800">ثبت احراز هویت بیومتریک</span>
                   </div>
-                </div>
-              </div>
+                  <ChevronRight className="w-4 h-4 text-blue-400" style={{ transform: 'rotate(180deg)' }} />
+                </button>
 
-              <div className="text-center py-6">
-                <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-4">
-                  <Fingerprint className="w-10 h-10 text-gray-600" />
-                </div>
-                <p className="text-sm text-gray-700">
-                  با کلیک روی دکمه زیر، سیستم از شما می‌خواهد
-                  <br />
-                  با Face ID، Touch ID یا قفل صفحه تأیید کنید
-                </p>
+                {/* View active devices */}
+                <button
+                  onClick={handleShowDevices}
+                  className="w-full flex items-center justify-between p-4 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Monitor className="w-5 h-5 text-purple-600" />
+                    <span className="text-sm font-medium text-purple-800">دستگاه‌های فعال</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-purple-400" style={{ transform: 'rotate(180deg)' }} />
+                </button>
               </div>
 
               {statusMessage && (
@@ -366,16 +521,60 @@ export function FaceLockSetup({
               {error && (
                 <p className="text-red-500 text-sm text-center">{error}</p>
               )}
+            </div>
+          ) : (
+            // No credential - show menu
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <Smartphone className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-blue-800 font-medium mb-1">
+                      احراز هویت بیومتریک
+                    </p>
+                    <p className="text-xs text-blue-700">
+                      با ثبت این قابلیت، می‌توانید با Face ID، Touch ID یا قفل صفحه وارد شوید.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-              <Button 
-                onClick={handleRegister} 
-                className="w-full"
-                disabled={loading}
-              >
-                <Fingerprint className="w-4 h-4 ml-2" />
-                {loading ? 'در حال ثبت...' : 'ثبت احراز هویت بیومتریک'}
-              </Button>
-            </>
+              {/* Menu options */}
+              <div className="space-y-2">
+                {/* Register new device */}
+                <button
+                  onClick={handleRegister}
+                  disabled={loading}
+                  className="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Fingerprint className="w-5 h-5 text-blue-600" />
+                    <span className="text-sm font-medium text-blue-800">ثبت احراز هویت بیومتریک</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-blue-400" style={{ transform: 'rotate(180deg)' }} />
+                </button>
+
+                {/* View active devices */}
+                <button
+                  onClick={handleShowDevices}
+                  className="w-full flex items-center justify-between p-4 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Monitor className="w-5 h-5 text-purple-600" />
+                    <span className="text-sm font-medium text-purple-800">دستگاه‌های فعال</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-purple-400" style={{ transform: 'rotate(180deg)' }} />
+                </button>
+              </div>
+
+              {statusMessage && (
+                <p className="text-sm text-center text-blue-600">{statusMessage}</p>
+              )}
+
+              {error && (
+                <p className="text-red-500 text-sm text-center">{error}</p>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
