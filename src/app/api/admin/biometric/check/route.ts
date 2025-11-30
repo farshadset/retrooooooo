@@ -5,13 +5,6 @@ export async function POST(request: NextRequest) {
   try {
     const { username } = await request.json()
 
-    if (!username) {
-      return NextResponse.json(
-        { error: 'نام کاربری الزامی است' },
-        { status: 400 }
-      )
-    }
-
     // بررسی پیکربندی Supabase
     const hasServiceRoleKey = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !hasServiceRoleKey) {
@@ -21,7 +14,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // پیدا کردن ادمین
+    // اگر username خالی باشد، بررسی کن که آیا هیچ biometric credential ای وجود دارد
+    if (!username) {
+      const { data: anyCredential, error: anyCredError } = await supabaseServer
+        .from('biometric_credentials')
+        .select('id')
+        .limit(1)
+      
+      return NextResponse.json({
+        success: true,
+        hasCredential: !anyCredError && anyCredential && anyCredential.length > 0
+      })
+    }
+
+    // پیدا کردن ادمین با username
     const isEmail = username.includes('@')
     let query = supabaseServer
       .from('admins')

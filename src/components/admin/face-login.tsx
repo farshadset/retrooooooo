@@ -26,28 +26,41 @@ export function FaceLogin({
   const [statusMessage, setStatusMessage] = useState('')
   const [hasCredential, setHasCredential] = useState<boolean | null>(null)
   const [deviceMismatch, setDeviceMismatch] = useState(false)
+  const [isChecking, setIsChecking] = useState(false)
 
   // Check if user has biometric credential
   useEffect(() => {
-    if (isOpen && username) {
+    if (isOpen) {
+      // Even without username, try to check (API will handle it)
       checkCredential()
-    } else if (!isOpen) {
+    } else {
       setError('')
       setStatusMessage('')
       setHasCredential(null)
       setDeviceMismatch(false)
+      setIsChecking(false)
     }
-  }, [isOpen, username])
+  }, [isOpen])
 
   const checkCredential = async () => {
+    setIsChecking(true)
+    setHasCredential(null)
+    
     try {
+      // Add timeout to prevent infinite waiting
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 second timeout
+      
       const response = await fetch('/api/admin/biometric/check', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ username: username || '' }),
+        signal: controller.signal
       })
+      
+      clearTimeout(timeoutId)
 
       const data = await response.json()
 
@@ -56,9 +69,14 @@ export function FaceLogin({
       } else {
         setHasCredential(false)
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Check error:', err)
+      if (err.name === 'AbortError') {
+        setError('زمان بررسی به پایان رسید. لطفاً دوباره تلاش کنید.')
+      }
       setHasCredential(false)
+    } finally {
+      setIsChecking(false)
     }
   }
 
@@ -69,12 +87,13 @@ export function FaceLogin({
 
     try {
       // Step 1: Get authentication options from server
+      // اگر username خالی باشد، از حالت Discoverable استفاده میشه
       const optionsResponse = await fetch('/api/admin/biometric/login-options', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ username: username || '' }),
       })
 
       const optionsData = await optionsResponse.json()
@@ -86,6 +105,7 @@ export function FaceLogin({
       setStatusMessage('لطفا با استفاده از Face ID، Touch ID یا قفل صفحه تأیید کنید...')
 
       // Step 2: Start WebAuthn authentication (this triggers biometric prompt)
+      // در حالت discoverable، مرورگر credential های موجود روی این دستگاه رو نشون میده
       const credential = await startAuthentication(optionsData.options)
 
       setStatusMessage('در حال بررسی...')
@@ -97,9 +117,11 @@ export function FaceLogin({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          username,
+          username: username || '',
           credential,
-          challenge: optionsData.challenge
+          challenge: optionsData.challenge,
+          sessionId: optionsData.sessionId, // فقط در حالت discoverable
+          discoverable: optionsData.discoverable // نشان میده که آیا حالت discoverable هست
         }),
       })
 
@@ -119,20 +141,16 @@ export function FaceLogin({
       // Handle specific WebAuthn errors
       if (err.name === 'NotAllowedError') {
         // Could be: user cancelled, or credential doesn't exist on this device
-        // Show device mismatch message if user has credential but can't authenticate
-        if (hasCredential) {
-          setDeviceMismatch(true)
-          setError('')
-        } else {
-          setError('احراز هویت لغو شد. لطفا دوباره تلاش کنید.')
-        }
+        // Show device mismatch message - user doesn't have credential on this device
+        setDeviceMismatch(true)
+        setError('')
       } else if (err.name === 'InvalidStateError') {
         // Credential doesn't exist on this device
         setDeviceMismatch(true)
         setError('')
       } else if (err.name === 'NotSupportedError') {
         setError('این مرورگر یا دستگاه از احراز هویت بیومتریک پشتیبانی نمی‌کند.')
-      } else if (err.message?.includes('No credentials')) {
+      } else if (err.message?.includes('No credentials') || err.message?.includes('این دستگاه')) {
         // No matching credential on this device
         setDeviceMismatch(true)
         setError('')
@@ -148,6 +166,7 @@ export function FaceLogin({
     setError('')
     setStatusMessage('')
     setDeviceMismatch(false)
+    setIsChecking(false)
     onClose()
   }
 
@@ -198,8 +217,30 @@ export function FaceLogin({
         
         <CardContent className="space-y-4">
           {hasCredential === null ? (
-            <div className="text-center py-8">
-              <p className="text-sm text-gray-700">در حال بررسی...</p>
+            <div className="space-y-4">
+              <div className="text-center py-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                  <Fingerprint className="w-8 h-8 text-blue-600 animate-pulse" />
+                </div>
+                <p className="text-sm text-gray-700">در حال بررسی...</p>
+                {error && (
+                  <p className="text-red-500 text-sm mt-2">{error}</p>
+                )}
+              </div>
+              
+              {/* ورود به روش دیگر - Always visible even while checking */}
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClose()
+                    onShowAnotherMethod?.()
+                  }}
+                  className="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors"
+                >
+                  ورود به روش دیگر
+                </button>
+              </div>
             </div>
           ) : hasCredential === false ? (
             <div className="space-y-4">
