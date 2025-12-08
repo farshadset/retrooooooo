@@ -566,7 +566,7 @@
       -webkit-overflow-scrolling: touch;
     }
     
-    /* اطمینان از sticky positioning */
+    /* اطمینان از sticky positioning - Safari باید مشابه Android و Desktop باشد */
     .sticky-nav {
       position: sticky;
       position: -webkit-sticky; /* برای Safari قدیمی */
@@ -581,15 +581,23 @@
       backdrop-filter: blur(var(--navbar-blur)) !important;
       -webkit-backdrop-filter: blur(var(--navbar-blur)) !important;
     }
+    
+    /* Safari: استفاده از sticky به جای fixed برای هماهنگی با Android و Desktop */
+    .is-safari .sticky-nav {
+      position: sticky;
+      position: -webkit-sticky;
+      top: 0;
+    }
   }
 
   
-  /* کلاس مخصوص iOS */
-  .ios-fixed-nav {
-    position: fixed !important;
+  /* کلاس مخصوص Safari - استفاده از sticky positioning */
+  .is-safari .sticky-nav {
+    position: sticky !important;
+    position: -webkit-sticky !important;
     top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
+    left: auto !important;
+    right: auto !important;
     z-index: 9999 !important;
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
@@ -1214,6 +1222,25 @@
   div[class*="modal-content"] {
     z-index: 999999 !important;
     position: relative !important;
+  }
+  
+  /* Safari fixes: استفاده از sticky positioning مشابه Android و Desktop */
+  .is-safari .sticky-nav {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: 9999 !important;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  
+  /* Safari: حذف padding اضافی از content-section - چون دیگر fixed نیست */
+  .is-safari .content-section {
+    padding-top: 0 !important;
   }
   
   /* iOS fixes driven by .is-ios on <html> - prefer sticky, avoid JS positioning */

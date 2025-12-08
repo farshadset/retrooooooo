@@ -5,23 +5,24 @@ import { useEffect } from 'react'
 export function IOSNavbarScript() {
   useEffect(() => {
     try {
+      // Safari Detection (including macOS Safari)
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ||
+                      (navigator.userAgent.includes('Safari') && !navigator.userAgent.includes('Chrome'))
+      
       // iOS Detection
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-      
-      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ||
-                      (navigator.userAgent.includes('Safari') && !navigator.userAgent.includes('Chrome'))
 
-      if (!isIOS || !isSafari) return
+      // فقط برای Safari (iOS یا macOS)
+      if (!isSafari) return
 
-      console.log('iOS Safari detected - applying navbar fixes for correct positioning')
+      console.log('Safari detected - applying navbar fixes for correct positioning (matching Android/Desktop behavior)')
 
-    // Function to apply iOS fixes
-    const applyIOSFixes = () => {
+    // Function to apply Safari fixes
+    const applySafariFixes = () => {
       try {
         const header = document.querySelector('header') as HTMLElement
         const navbar = document.querySelector('.sticky-nav') as HTMLElement
-        const content = document.querySelector('.content-section') as HTMLElement
 
         if (!header || !navbar) return
 
@@ -38,12 +39,21 @@ export function IOSNavbarScript() {
         document.documentElement.style.setProperty('--ios-navbar-height', `${navbarHeight}px`)
         document.documentElement.style.setProperty('--ios-safe-area-top', `${safeAreaTop}px`)
         
-        // Add class to <html> for CSS targeting - فقط برای iOS
-        document.documentElement.classList.add('is-ios')
+        // Add class to <html> for CSS targeting - برای Safari
+        document.documentElement.classList.add('is-safari')
         
-        console.log('iOS Safari: Navbar positioned below header - NEVER above')
+        // اطمینان از استفاده از sticky positioning (نه fixed)
+        navbar.style.position = 'sticky'
+        navbar.style.top = '0'
+        navbar.style.left = 'auto'
+        navbar.style.right = 'auto'
+        navbar.style.zIndex = '9999'
+        navbar.style.transform = 'translateZ(0)'
+        navbar.style.webkitTransform = 'translateZ(0)'
+        
+        console.log('Safari: Navbar using sticky positioning (matching Android/Desktop)')
 
-        console.log('iOS fixes applied:', {
+        console.log('Safari fixes applied:', {
           headerHeight,
           navbarHeight,
           safeAreaTop,
@@ -51,17 +61,29 @@ export function IOSNavbarScript() {
           navbarTop: getComputedStyle(navbar).top
         })
       } catch (error) {
-        console.error('Error applying iOS fixes:', error)
+        console.error('Error applying Safari fixes:', error)
       }
     }
 
-    // iOS scroll behavior: only visual shadow toggle, no layout changes
+    // Safari scroll behavior: 
+    // - وقتی در بالای صفحه هستیم: navbar بعد از header قرار می‌گیرد (sticky با top: 0)
+    // - وقتی scroll شدیم: navbar همیشه بالای صفحه می‌ماند (sticky با top: 0)
     const handleScroll = () => {
       try {
-        if (!isIOS || !isSafari) return
+        if (!isSafari) return
         const navbar = document.querySelector('.sticky-nav') as HTMLElement
         if (!navbar) return
+        
         const scrollY = window.scrollY
+        const header = document.querySelector('header') as HTMLElement
+        
+        // Navbar همیشه sticky با top: 0 است
+        // وقتی scrollY = 0: navbar بعد از header در flow طبیعی قرار می‌گیرد
+        // وقتی scrollY > 0: navbar به top می‌چسبد
+        navbar.style.position = 'sticky'
+        navbar.style.top = '0'
+        
+        // فقط shadow را تغییر می‌دهیم برای visual feedback
         navbar.style.boxShadow = scrollY > 10 ? '0 2px 10px rgba(0,0,0,0.1)' : 'none'
       } catch (error) {
         console.error('Error in scroll handler:', error)
@@ -69,11 +91,11 @@ export function IOSNavbarScript() {
     }
 
     // Apply fixes immediately
-    applyIOSFixes()
+    applySafariFixes()
 
     // Apply fixes on resize
     const handleResize = () => {
-      setTimeout(applyIOSFixes, 100)
+      setTimeout(applySafariFixes, 100)
     }
 
     window.addEventListener('resize', handleResize)
@@ -86,7 +108,7 @@ export function IOSNavbarScript() {
       window.removeEventListener('scroll', handleScroll)
     }
     } catch (error) {
-      console.error('iOS Navbar Script error:', error)
+      console.error('Safari Navbar Script error:', error)
       // Ensure page still loads even if script fails
     }
   }, [])

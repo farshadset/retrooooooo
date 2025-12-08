@@ -62,8 +62,8 @@ export function useIOSDetection() {
       // Viewport Height
       const viewportHeight = window.innerHeight
 
-      // Determine if fixed positioning is needed
-      const needsFixedPositioning = isIOS && isSafari
+      // Safari دیگر از fixed positioning استفاده نمی‌کند - از sticky استفاده می‌کند (مشابه Android و Desktop)
+      const needsFixedPositioning = false
 
       const newConfig: IOSNavbarConfig = {
         isIOS,

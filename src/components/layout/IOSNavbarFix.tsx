@@ -12,7 +12,8 @@ export function IOSNavbarFix({ children }: IOSNavbarFixProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!iosConfig.isIOS || !containerRef.current) return
+    // فقط برای Safari (iOS یا macOS) - استفاده از sticky به جای fixed
+    if (!iosConfig.isSafari || !containerRef.current) return
 
     const container = containerRef.current
     const navbar = container.querySelector('.sticky-nav') as HTMLElement
@@ -20,7 +21,7 @@ export function IOSNavbarFix({ children }: IOSNavbarFixProps) {
 
     if (!navbar || !header) return
 
-    // Calculate proper positioning for iOS
+    // Calculate proper positioning
     const headerHeight = header.offsetHeight
     const navbarHeight = navbar.offsetHeight
     const safeAreaTop = iosConfig.safeAreaTop
@@ -30,32 +31,28 @@ export function IOSNavbarFix({ children }: IOSNavbarFixProps) {
     document.documentElement.style.setProperty('--ios-navbar-height', `${navbarHeight}px`)
     document.documentElement.style.setProperty('--ios-safe-area-top', `${safeAreaTop}px`)
 
-    // Apply iOS-specific fixes
-    if (iosConfig.needsFixedPositioning) {
-      // Force fixed positioning for iOS Safari
-      navbar.style.position = 'fixed'
-      navbar.style.top = `${headerHeight}px`
-      navbar.style.left = '0'
-      navbar.style.right = '0'
-      navbar.style.zIndex = '9999'
-      navbar.style.transform = 'translateZ(0)'
-      navbar.style.backfaceVisibility = 'hidden'
-      navbar.style.contain = 'layout style paint'
+    // Safari: استفاده از sticky positioning (مشابه Android و Desktop)
+    // وقتی در بالای صفحه هستیم: navbar بعد از header در flow طبیعی قرار می‌گیرد
+    // وقتی scroll شدیم: navbar به top می‌چسبد
+    navbar.style.position = 'sticky'
+    navbar.style.top = '0'
+    navbar.style.left = 'auto'
+    navbar.style.right = 'auto'
+    navbar.style.zIndex = '9999'
+    navbar.style.transform = 'translateZ(0)'
+    navbar.style.webkitTransform = 'translateZ(0)'
+    navbar.style.backfaceVisibility = 'hidden'
+    navbar.style.transition = 'box-shadow 0.3s ease-in-out'
 
-      // Add padding to content to prevent overlap
-      const contentSection = container.querySelector('.content-section') as HTMLElement
-      if (contentSection) {
-        contentSection.style.paddingTop = `${headerHeight + navbarHeight + 20}px`
-      }
-
-      // Add smooth transition
-      navbar.style.transition = 'all 0.3s ease-in-out'
+    // حذف padding اضافی از content - چون دیگر fixed نیست
+    const contentSection = container.querySelector('.content-section') as HTMLElement
+    if (contentSection) {
+      contentSection.style.paddingTop = ''
     }
 
     // Debug logging
-    console.log('iOS Navbar Fix Applied:', {
-      isIOS: iosConfig.isIOS,
-      needsFixedPositioning: iosConfig.needsFixedPositioning,
+    console.log('Safari Navbar Fix Applied (sticky positioning):', {
+      isSafari: iosConfig.isSafari,
       headerHeight,
       navbarHeight,
       safeAreaTop,
@@ -63,20 +60,12 @@ export function IOSNavbarFix({ children }: IOSNavbarFixProps) {
       navbarTop: navbar.style.top
     })
 
-    // Handle scroll events for iOS
+    // Handle scroll events for Safari - فقط visual feedback (shadow)
     const handleScroll = () => {
-      if (!iosConfig.needsFixedPositioning) return
-
       const scrollY = window.scrollY
-      const headerBottom = headerHeight
-
-      if (scrollY >= headerBottom) {
-        navbar.style.top = '0px'
-        navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
-      } else {
-        navbar.style.top = `${headerHeight}px`
-        navbar.style.boxShadow = 'none'
-      }
+      // Navbar همیشه sticky با top: 0 است
+      // فقط shadow را تغییر می‌دهیم
+      navbar.style.boxShadow = scrollY > 10 ? '0 2px 10px rgba(0,0,0,0.1)' : 'none'
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
