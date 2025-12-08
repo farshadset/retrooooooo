@@ -12,8 +12,10 @@ import { useMenuData } from '@/contexts/MenuDataContext'
 import { uploadImage } from '@/lib/image-upload'
 import { PicturePasswordSetup } from './picture-password-setup'
 import { PicturePasswordLogin } from './picture-password-login'
-import { FaceLogin } from './face-login'
-import { FaceLockSetup } from './face-lock-setup'
+// Lazy load biometric components to prevent iOS Safari issues on page load
+// These components import @simplewebauthn/browser which can cause issues in iOS Safari
+const FaceLogin = React.lazy(() => import('./face-login').then(module => ({ default: module.FaceLogin })))
+const FaceLockSetup = React.lazy(() => import('./face-lock-setup').then(module => ({ default: module.FaceLockSetup })))
 
 // Template configurations
 const templates: TemplateConfig[] = [
@@ -1518,35 +1520,39 @@ export function AdminLogin({
         document.body
       )}
 
-      {/* Face Login Modal */}
+      {/* Face Login Modal - Lazy loaded to prevent iOS Safari issues */}
       {typeof document !== 'undefined' && showFaceLogin && createPortal(
-        <FaceLogin
-          isOpen={showFaceLogin}
-          onClose={() => setShowFaceLogin(false)}
-          username={username}
-          onSuccess={(admin) => {
-            onLogin(true)
-            setShowFaceLogin(false)
-            setError('')
-          }}
-          onShowAnotherMethod={() => {
-            setShowFaceLogin(false)
-            setShowLoginModal(true)
-          }}
-        />,
+        <React.Suspense fallback={<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[999999]"><div className="text-white">در حال بارگذاری...</div></div>}>
+          <FaceLogin
+            isOpen={showFaceLogin}
+            onClose={() => setShowFaceLogin(false)}
+            username={username}
+            onSuccess={(admin) => {
+              onLogin(true)
+              setShowFaceLogin(false)
+              setError('')
+            }}
+            onShowAnotherMethod={() => {
+              setShowFaceLogin(false)
+              setShowLoginModal(true)
+            }}
+          />
+        </React.Suspense>,
         document.body
       )}
 
-      {/* Biometric Setup Modal */}
+      {/* Biometric Setup Modal - Lazy loaded to prevent iOS Safari issues */}
       {typeof document !== 'undefined' && showFaceLockSetup && createPortal(
-        <FaceLockSetup
-          isOpen={showFaceLockSetup}
-          onClose={() => setShowFaceLockSetup(false)}
-          username={username}
-          onSuccess={() => {
-            // بیومتریک با موفقیت تنظیم شد
-          }}
-        />,
+        <React.Suspense fallback={<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[999999]"><div className="text-white">در حال بارگذاری...</div></div>}>
+          <FaceLockSetup
+            isOpen={showFaceLockSetup}
+            onClose={() => setShowFaceLockSetup(false)}
+            username={username}
+            onSuccess={() => {
+              // بیومتریک با موفقیت تنظیم شد
+            }}
+          />
+        </React.Suspense>,
         document.body
       )}
 

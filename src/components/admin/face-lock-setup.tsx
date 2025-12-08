@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { X, Fingerprint, Trash2, Smartphone, Shield, Lock, Eye, EyeOff, ChevronRight, Monitor } from 'lucide-react'
-import { startRegistration } from '@simplewebauthn/browser'
+// Lazy load WebAuthn to prevent iOS Safari issues on page load
+// Only import when actually needed (when user clicks register)
 
 interface DeviceInfo {
   deviceModel?: string
@@ -211,6 +212,8 @@ export function FaceLockSetup({
       setStatusMessage('لطفا با استفاده از Face ID، Touch ID یا قفل صفحه تأیید کنید...')
 
       // Step 2: Start WebAuthn registration (this triggers biometric prompt)
+      // Lazy load WebAuthn to prevent iOS Safari issues on page load
+      const { startRegistration } = await import('@simplewebauthn/browser')
       const credential = await startRegistration(optionsData.options)
 
       setStatusMessage('در حال ثبت در سرور...')

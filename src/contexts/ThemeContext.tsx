@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react'
 import { ThemeConfig, defaultTheme, ThemePreset, themePresets } from '@/types/theme'
+import { safeGetItem } from '@/lib/safari-safe-storage'
 
 interface ThemeContextType {
   currentTheme: ThemeConfig
@@ -21,53 +22,38 @@ interface ThemeProviderProps {
   children: ReactNode
 }
 
-// Helper function to get initial theme from localStorage (synchronously)
-// This runs on client-side only, so we can safely access localStorage
+// Helper function to get initial theme - always returns defaultTheme immediately
+// Actual theme will be loaded asynchronously to avoid blocking Safari
 function getInitialTheme(): ThemeConfig {
-  if (typeof window === 'undefined') {
-    return defaultTheme
-  }
-  
-  try {
-    const saved = localStorage.getItem('retro-theme')
-    if (saved) {
-      const parsedTheme = JSON.parse(saved)
-      // Validate that parsed theme has required structure
-      if (parsedTheme && parsedTheme.colors) {
-        return parsedTheme
-      }
-    }
-  } catch (error) {
-    console.error('Failed to parse saved theme on init:', error)
-  }
-  
+  // Always return defaultTheme immediately - async load will update it
   return defaultTheme
 }
 
-// Helper function to get initial preset ID from localStorage
+// Helper function to get initial preset ID - always returns default immediately
 function getInitialPresetId(): string | null {
-  if (typeof window === 'undefined') {
-    return 'default'
-  }
-  
-  try {
-    const saved = localStorage.getItem('retro-selected-preset')
-    if (saved) {
-      return saved
-    }
-  } catch (error) {
-    console.error('Failed to parse saved preset ID:', error)
-  }
-  
   return 'default'
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  // Initialize state with localStorage value (synchronously) to prevent flash
-  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(getInitialTheme)
-  const [savedTheme, setSavedTheme] = useState<ThemeConfig>(getInitialTheme)
+  // Initialize state with default theme immediately
+  // We'll sync with serverTheme from ThemeInitializer script immediately
+  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(() => {
+    // Try to get theme from window object set by ThemeInitializer script
+    if (typeof window !== 'undefined') {
+      const windowTheme = (window as any).__INITIAL_THEME__
+      if (windowTheme && windowTheme.colors) {
+        return windowTheme
+      }
+    }
+    return getInitialTheme()
+  })
+  const [savedTheme, setSavedTheme] = useState<ThemeConfig>(currentTheme)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(getInitialPresetId)
+  
+  // Track if initial load is complete
+  const initialLoadRef = useRef(false)
+  const hydrationCompleteRef = useRef(false)
   
   // Use ref to track current theme for comparison in async sync
   const currentThemeRef = useRef<ThemeConfig>(currentTheme)
@@ -101,18 +87,20 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           root.style.setProperty('--md-on-primary', currentTheme.colors.primaryForeground || '', 'important')
           root.style.setProperty('--md-on-surface', currentTheme.colors.cardForeground || '', 'important')
           
-          // Manage body/html background
+          // Manage body/html background - use requestAnimationFrame to avoid hydration mismatch
           const hasDynamicBackground = currentTheme.auroraBackground === true || 
                                       currentTheme.gradientBackground === true || 
                                       currentTheme.spectrumBackground === true || 
                                       !!currentTheme.backgroundImageUrl
           
-          if (hasDynamicBackground) {
-            body.style.setProperty('background', 'transparent', 'important')
-            body.style.setProperty('background-color', 'transparent', 'important')
-            html.style.setProperty('background', 'transparent', 'important')
-            html.style.setProperty('background-color', 'transparent', 'important')
-          }
+          requestAnimationFrame(() => {
+            if (hasDynamicBackground) {
+              body.style.setProperty('background', 'transparent', 'important')
+              body.style.setProperty('background-color', 'transparent', 'important')
+              html.style.setProperty('background', 'transparent', 'important')
+              html.style.setProperty('background-color', 'transparent', 'important')
+            }
+          })
         } catch (e) {
           // Ignore errors
         }
@@ -120,6 +108,57 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }, [currentTheme]) // Run when theme changes (but only once due to ref check)
 
+  // Sync theme from ThemeInitializer script immediately (critical for hydration)
+  useEffect(() => {
+    if (typeof window === 'undefined' || hydrationCompleteRef.current) return
+    
+    // Check if ThemeInitializer has set the theme
+    const checkInitialTheme = () => {
+      const windowTheme = (window as any).__INITIAL_THEME__
+      if (windowTheme && windowTheme.colors) {
+        setCurrentTheme(windowTheme)
+        setSavedTheme(windowTheme)
+        hydrationCompleteRef.current = true
+        return true
+      }
+      return false
+    }
+    
+    // Try immediately
+    if (checkInitialTheme()) {
+      return
+    }
+    
+    // If not available, wait a bit (ThemeInitializer might still be running)
+    const timeout = setTimeout(() => {
+      if (!checkInitialTheme()) {
+        // Fallback: load from localStorage
+        const loadThemeAsync = async () => {
+          try {
+            const { safeGetJson } = await import('@/lib/safari-safe-storage')
+            const savedTheme = await safeGetJson<ThemeConfig>('retro-theme', defaultTheme, 50)
+            
+            if (savedTheme && savedTheme.colors) {
+              setCurrentTheme(savedTheme)
+              setSavedTheme(savedTheme)
+            }
+            hydrationCompleteRef.current = true
+          } catch (error) {
+            hydrationCompleteRef.current = true
+          }
+        }
+        
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(loadThemeAsync, { timeout: 50 })
+        } else {
+          setTimeout(loadThemeAsync, 0)
+        }
+      }
+    }, 100)
+    
+    return () => clearTimeout(timeout)
+  }, [])
+  
   // Sync theme from Supabase in background (theme already loaded from localStorage in useState init)
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -149,7 +188,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
                 console.log(`   Server lastSaved: ${serverTheme?.lastSaved}, Local lastSaved: ${localTheme?.lastSaved}`)
                 setCurrentTheme(result.theme)
                 setSavedTheme(result.theme)
-                localStorage.setItem('retro-theme', newThemeStr)
+                localStorage.setItem('retro-theme', JSON.stringify(result.theme))
               } else {
                 console.log('✅ Theme already synced with Supabase')
               }
@@ -470,48 +509,52 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       }
       
       // Manage body and html background based on dynamic backgrounds
+      // Use requestAnimationFrame to avoid hydration mismatch
+      // Dynamic backgrounds are now optimized for Safari
       try {
-        const body = document.body
-        const html = document.documentElement
-        const hasDynamicBackground = currentTheme.auroraBackground === true || 
-                                    currentTheme.gradientBackground === true || 
-                                    currentTheme.spectrumBackground === true || 
-                                    !!currentTheme.backgroundImageUrl
-        
-        if (hasDynamicBackground) {
-          if (body) {
-            body.style.setProperty('background', 'transparent', 'important')
-            body.style.setProperty('background-color', 'transparent', 'important')
-          }
-          if (html) {
-            html.style.setProperty('background', 'transparent', 'important')
-            html.style.setProperty('background-color', 'transparent', 'important')
-          }
-        } else {
-          // Restore default background if no dynamic background
-          const bg = currentTheme.colors.background
-          const rgb = bg ? hslToRgb(bg) : ''
-          if (rgb) {
+        requestAnimationFrame(() => {
+          const body = document.body
+          const html = document.documentElement
+          const hasDynamicBackground = currentTheme.auroraBackground === true || 
+                                      currentTheme.gradientBackground === true || 
+                                      currentTheme.spectrumBackground === true || 
+                                      !!currentTheme.backgroundImageUrl
+          
+          if (hasDynamicBackground) {
             if (body) {
-              body.style.setProperty('background', rgb, 'important')
-              body.style.setProperty('background-color', rgb, 'important')
+              body.style.setProperty('background', 'transparent', 'important')
+              body.style.setProperty('background-color', 'transparent', 'important')
             }
             if (html) {
-              html.style.setProperty('background', rgb, 'important')
-              html.style.setProperty('background-color', rgb, 'important')
+              html.style.setProperty('background', 'transparent', 'important')
+              html.style.setProperty('background-color', 'transparent', 'important')
             }
           } else {
-            if (body) {
-              body.style.removeProperty('background')
-              body.style.removeProperty('background-color')
-            }
-            if (html) {
-              html.style.removeProperty('background')
-              html.style.removeProperty('background-color')
+            // Restore default background if no dynamic background
+            const bg = currentTheme.colors.background
+            const rgb = bg ? hslToRgb(bg) : ''
+            if (rgb) {
+              if (body) {
+                body.style.setProperty('background', rgb, 'important')
+                body.style.setProperty('background-color', rgb, 'important')
+              }
+              if (html) {
+                html.style.setProperty('background', rgb, 'important')
+                html.style.setProperty('background-color', rgb, 'important')
+              }
+            } else {
+              if (body) {
+                body.style.removeProperty('background')
+                body.style.removeProperty('background-color')
+              }
+              if (html) {
+                html.style.removeProperty('background')
+                html.style.removeProperty('background-color')
+              }
             }
           }
-        }
-        setTimeout(() => verifyThemeConsistency('after-apply'), 0)
+          setTimeout(() => verifyThemeConsistency('after-apply'), 0)
+        })
       } catch (e) {
         // Ignore background errors
       }
@@ -543,6 +586,8 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [currentTheme, savedTheme])
 
   const setTheme = (theme: ThemeConfig) => {
+    // Dynamic backgrounds are now optimized for Safari (CSS-based)
+    // No need to disable them - they will use optimized versions
     setCurrentTheme(theme)
   }
 
@@ -589,8 +634,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         },
         auroraBackground: preset.config.auroraBackground ?? false,
         gradientBackground: preset.config.gradientBackground ?? false,
+        spectrumBackground: preset.config.spectrumBackground ?? false,
         backgroundImageUrl: preservedBackgroundImage, // حفظ تصویر بک‌گراند
       }
+      
       console.log('🎨 Applying preset:', presetId, {
         auroraBackground: newTheme.auroraBackground,
         gradientBackground: newTheme.gradientBackground,
@@ -610,6 +657,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }
 
   const saveTheme = async () => {
+    // Dynamic backgrounds are now optimized for Safari - no need to disable
     if (typeof window !== 'undefined') {
       // Try to save to Supabase first (primary storage)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL

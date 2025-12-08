@@ -47,13 +47,16 @@ class StorageService {
     return `${this.config.prefix}:${key}`
   }
 
-  // Check if browser storage is available
+  // Check if browser storage is available (Safari-safe)
   private isBrowserStorageAvailable(): boolean {
     try {
       const test = '__storage_test__'
+      const startTime = Date.now()
       localStorage.setItem(test, test)
+      const accessTime = Date.now() - startTime
       localStorage.removeItem(test)
-      return true
+      // If access took more than 50ms, consider it unavailable (Safari private mode)
+      return accessTime < 50
     } catch {
       return false
     }
@@ -72,7 +75,13 @@ class StorageService {
         version: this.STORAGE_VERSION
       }
 
-      localStorage.setItem(this.getKey('menu-data'), JSON.stringify(storageData))
+      // Use Safari-safe storage with timeout
+      const { safeSetJson } = await import('./safari-safe-storage')
+      const success = await safeSetJson(this.getKey('menu-data'), storageData, 50)
+      
+      if (!success) {
+        throw new Error('Failed to save to browser storage (timeout or unavailable)')
+      }
       
       return {
         success: true,
@@ -163,51 +172,66 @@ class StorageService {
   private async loadFromServer(): Promise<StorageResult> {
     try {
       console.log('📥 Attempting to load from server (Supabase)...')
-      // Use API route for loading
-      const response = await fetch('/api/menu-data', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      // Use API route for loading with timeout for iOS Safari
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 5000) // 5 second timeout (increased for Safari)
+      
+      try {
+        const response = await fetch('/api/menu-data', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          signal: controller.signal,
+        })
+        
+        clearTimeout(timeoutId)
 
-      // Check if response is JSON before parsing
-      const contentType = response.headers.get('content-type')
-      if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('Invalid response format from server')
-      }
+        // Check if response is JSON before parsing
+        const contentType = response.headers.get('content-type')
+        if (!contentType || !contentType.includes('application/json')) {
+          throw new Error('Invalid response format from server')
+        }
 
-      const result = await response.json()
+        const result = await response.json()
 
-      if (!response.ok || !result.success) {
-        if (response.status === 404) {
-          // No data found is not an error, just return empty
-          console.warn('⚠️ No menu data found in Supabase')
+        if (!response.ok || !result.success) {
+          if (response.status === 404) {
+            // No data found is not an error, just return empty
+            console.warn('⚠️ No menu data found in Supabase')
+            return {
+              success: false,
+              error: 'No menu data found',
+              timestamp: new Date().toISOString()
+            }
+          }
+          console.error('❌ Server load failed:', result.error)
+          throw new Error(result.error || 'Failed to load menu data')
+        }
+        
+        // Validate data structure if loaded successfully
+        if (result.data && !this.validateDataStructure(result.data)) {
+          console.error('❌ Invalid data structure from server')
           return {
             success: false,
-            error: 'No menu data found',
+            error: 'Invalid data structure from server',
             timestamp: new Date().toISOString()
           }
         }
-        console.error('❌ Server load failed:', result.error)
-        throw new Error(result.error || 'Failed to load menu data')
-      }
-      
-      // Validate data structure if loaded successfully
-      if (result.data && !this.validateDataStructure(result.data)) {
-        console.error('❌ Invalid data structure from server')
-        return {
-          success: false,
-          error: 'Invalid data structure from server',
-          timestamp: new Date().toISOString()
-        }
-      }
 
-      console.log('✅ Successfully loaded from server (Supabase)')
-      return {
-        success: true,
-        data: result.data,
-        timestamp: result.timestamp || new Date().toISOString()
+        console.log('✅ Successfully loaded from server (Supabase)')
+        return {
+          success: true,
+          data: result.data,
+          timestamp: result.timestamp || new Date().toISOString()
+        }
+      } catch (fetchError: any) {
+        clearTimeout(timeoutId)
+        if (fetchError.name === 'AbortError' || fetchError.message?.includes('timeout')) {
+          console.warn('⚠️ Server load timeout - falling back to browser storage')
+          throw new Error('Request timeout - server took too long to respond')
+        }
+        throw fetchError
       }
     } catch (error: any) {
       // Only log network errors once, reduce console noise

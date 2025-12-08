@@ -1,53 +1,47 @@
 'use client'
 
-import { motion } from 'framer-motion'
-
+// Use CSS animations instead of framer-motion for better iOS Safari compatibility
 export default function PulsatingLoader() {
   return (
     <div className="flex items-center justify-center">
       <div className="flex space-x-2 rtl:space-x-reverse">
-        <motion.div
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: 'hsl(var(--md-primary))' }}
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.5, 1, 0.5],
-          }}
-          transition={{
-            duration: 1,
-            ease: 'easeInOut',
-            repeat: Infinity,
+        <div
+          className="h-3 w-3 rounded-full pulsating-dot"
+          style={{ 
+            backgroundColor: 'hsl(var(--md-primary))',
+            animationDelay: '0s'
           }}
         />
-        <motion.div
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: 'hsl(var(--md-primary))' }}
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.5, 1, 0.5],
-          }}
-          transition={{
-            duration: 1,
-            ease: 'easeInOut',
-            repeat: Infinity,
-            delay: 0.3,
+        <div
+          className="h-3 w-3 rounded-full pulsating-dot"
+          style={{ 
+            backgroundColor: 'hsl(var(--md-primary))',
+            animationDelay: '0.3s'
           }}
         />
-        <motion.div
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: 'hsl(var(--md-primary))' }}
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.5, 1, 0.5],
-          }}
-          transition={{
-            duration: 1,
-            ease: 'easeInOut',
-            repeat: Infinity,
-            delay: 0.6,
+        <div
+          className="h-3 w-3 rounded-full pulsating-dot"
+          style={{ 
+            backgroundColor: 'hsl(var(--md-primary))',
+            animationDelay: '0.6s'
           }}
         />
       </div>
+      <style jsx>{`
+        @keyframes pulsate {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 0.5;
+          }
+          50% {
+            transform: scale(1.5);
+            opacity: 1;
+          }
+        }
+        .pulsating-dot {
+          animation: pulsate 1s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   )
 }

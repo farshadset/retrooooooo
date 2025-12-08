@@ -7,6 +7,7 @@ import { MenuDataProvider } from '@/contexts/MenuDataContext'
 import { SelectedCardProvider } from '@/contexts/SelectedCardContext'
 import { IOSNavbarScript } from '@/components/layout/IOSNavbarScript'
 import { IOSDebugConsole } from '@/components/debug/IOSDebugConsole'
+import { SafariInteractionFix } from '@/components/safari/SafariInteractionFix'
 import { ConditionalAuroraBackground } from '@/components/radiant/ConditionalAuroraBackground'
 import { ConditionalGradientBackground } from '@/components/dynamic/ConditionalGradientBackground'
 import { ConditionalSpectrumBackground } from '@/components/spectrum/ConditionalSpectrumBackground'
@@ -125,7 +126,7 @@ export default async function RootLayout({
       style={{ ...(serverCssVars as any) }}
     >
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no, maximum-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1" />
         <meta name="theme-color" content={themeColorHex} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -134,9 +135,13 @@ export default async function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <ThemeInitializer serverTheme={serverTheme} />
       </head>
-      <body className={`${vazirmatn.variable} ${montserrat.variable} font-body antialiased`} style={{ background: 'transparent' }}>
+      <body 
+        className={`${vazirmatn.variable} ${montserrat.variable} font-body antialiased`} 
+        suppressHydrationWarning
+      >
         <IOSNavbarScript />
         <IOSDebugConsole />
+        <SafariInteractionFix />
         <ThemeProvider>
           <MenuDataProvider>
             <SelectedCardProvider>

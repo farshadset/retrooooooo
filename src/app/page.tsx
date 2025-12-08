@@ -27,8 +27,18 @@ export default function HomePage() {
   const headerRef = useRef<HTMLElement>(null)
   
   // Prevent hydration mismatch by only rendering header content after mount
+  // Also ensure hydration is complete before allowing interactions
   useEffect(() => {
-    setIsMounted(true)
+    // Use requestAnimationFrame to ensure DOM is ready
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsMounted(true)
+        // Force a re-render to ensure all event handlers are attached
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('resize'))
+        }
+      })
+    })
   }, [])
   
   // Apply header background color directly to ensure it's visible
@@ -421,8 +431,9 @@ export default function HomePage() {
   if (isMenuLoading) {
     return (
       <div 
-        className={`min-h-screen flex items-center justify-center ${hasDynamicBackground ? '' : 'bg-md-background'}`}
-        style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
+        className="min-h-screen flex items-center justify-center"
+        suppressHydrationWarning
+        style={{ background: 'transparent', backgroundColor: 'transparent' }}
       >
         <PulsatingLoader />
       </div>
@@ -436,8 +447,16 @@ export default function HomePage() {
           el.style.setProperty('background', 'transparent', 'important')
           el.style.setProperty('background-color', 'transparent', 'important')
         }
+        // Ensure element is interactive and scrollable
+        if (el) {
+          el.style.setProperty('overflow-x', 'hidden', 'important')
+          el.style.setProperty('overflow-y', 'auto', 'important')
+          el.style.setProperty('pointer-events', 'auto', 'important')
+          el.style.setProperty('touch-action', 'pan-y', 'important')
+        }
       }}
-      className={`min-h-screen mobile-portrait ${hasDynamicBackground ? '' : 'bg-md-background'}`}
+      className="min-h-screen mobile-portrait"
+      suppressHydrationWarning
       style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
     >
       {/* Header - Material Design 3 optimized */}
@@ -589,8 +608,18 @@ export default function HomePage() {
             el.style.setProperty('background', 'transparent', 'important')
             el.style.setProperty('background-color', 'transparent', 'important')
           }
+          // Ensure main content is interactive and scrollable
+          if (el) {
+            el.style.setProperty('overflow-x', 'hidden', 'important')
+            el.style.setProperty('overflow-y', 'auto', 'important')
+            el.style.setProperty('pointer-events', 'auto', 'important')
+            el.style.setProperty('touch-action', 'pan-y', 'important')
+            el.style.setProperty('position', 'relative', 'important')
+            el.style.setProperty('z-index', '10', 'important')
+          }
         }}
-        className={`content-section mobile-scroll-container relative z-10 ${hasDynamicBackground ? '' : 'bg-md-background'}`}
+        className="content-section mobile-scroll-container relative z-10"
+        suppressHydrationWarning
         style={hasDynamicBackground ? { background: 'transparent', backgroundColor: 'transparent' } : undefined}
       >
         <div className="mobile-container relative">

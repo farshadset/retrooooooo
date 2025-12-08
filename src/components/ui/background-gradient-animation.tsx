@@ -126,8 +126,8 @@ export const BackgroundGradientAnimation = ({
         right: 0,
         bottom: 0,
         width: '100vw',
-        height: '100vh',
-        minHeight: '100vh',
+        height: '-webkit-fill-available', // iOS Safari fix (last one wins)
+        minHeight: '-webkit-fill-available', // iOS Safari fix (last one wins)
         minWidth: '100vw',
         zIndex: 0,
       }}

@@ -9,7 +9,10 @@
     scroll-padding-top: 120px; /* Offset for sticky navbar */
     height: 100%;
     min-height: 100vh;
+    /* Use dvh for modern browsers, fallback to vh for iOS */
     min-height: 100dvh; /* Dynamic viewport height for mobile */
+    /* iOS Safari fix: use -webkit-fill-available for better compatibility */
+    min-height: -webkit-fill-available;
   }
   
   /* Global variable for navbar blur strength */
@@ -20,7 +23,15 @@
   body {
     height: 100%;
     min-height: 100vh;
+    /* Use dvh for modern browsers, fallback to vh for iOS */
     min-height: 100dvh; /* Dynamic viewport height for mobile */
+    /* iOS Safari fix: use -webkit-fill-available for better compatibility */
+    min-height: -webkit-fill-available;
+    /* Ensure body is scrollable and interactive */
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    touch-action: pan-y; /* Allow vertical scrolling */
   }
   
   /* Ensure fixed backgrounds cover entire viewport */
@@ -36,6 +47,9 @@
     right: 0 !important;
     bottom: 0 !important;
     z-index: 0 !important;
+    /* Ensure backgrounds don't block interactions */
+    pointer-events: none !important;
+    touch-action: none !important;
   }
   
   /* Remove background from body/html when dynamic backgrounds are active */
@@ -593,6 +607,17 @@
   }
   
   /* بهبود scroll behavior برای موبایل */
+  /* Ensure content section is always scrollable and interactive */
+  .content-section,
+  .mobile-scroll-container {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    pointer-events: auto !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: relative !important;
+  }
+  
   .mobile-scroll-container {
     scroll-snap-type: y proximity;
     -webkit-overflow-scrolling: touch;

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
 import './ColorBends.css'
 
 const MAX_COLORS = 8
@@ -158,125 +157,237 @@ export default function ColorBends({
   noise = 0.1
 }: ColorBendsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
+  const rendererRef = useRef<any>(null)
   const rafRef = useRef<number | null>(null)
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null)
+  const materialRef = useRef<any>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const rotationRef = useRef(rotation)
   const autoRotateRef = useRef(autoRotate)
-  const pointerTargetRef = useRef(new THREE.Vector2(0, 0))
-  const pointerCurrentRef = useRef(new THREE.Vector2(0, 0))
+  const pointerTargetRef = useRef<any>({ x: 0, y: 0 })
+  const pointerCurrentRef = useRef<any>({ x: 0, y: 0 })
   const pointerSmoothRef = useRef(8)
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
-    const scene = new THREE.Scene()
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-    const geometry = new THREE.PlaneGeometry(2, 2)
-    const uColorsArray = Array.from({ length: MAX_COLORS }, () => new THREE.Vector3(0, 0, 0))
-
-    const material = new THREE.ShaderMaterial({
-      vertexShader: vert,
-      fragmentShader: frag,
-      uniforms: {
-        uCanvas: { value: new THREE.Vector2(1, 1) },
-        uTime: { value: 0 },
-        uSpeed: { value: speed },
-        uRot: { value: new THREE.Vector2(1, 0) },
-        uColorCount: { value: 0 },
-        uColors: { value: uColorsArray },
-        uTransparent: { value: transparent ? 1 : 0 },
-        uScale: { value: scale },
-        uFrequency: { value: frequency },
-        uWarpStrength: { value: warpStrength },
-        uPointer: { value: new THREE.Vector2(0, 0) },
-        uMouseInfluence: { value: mouseInfluence },
-        uParallax: { value: parallax },
-        uNoise: { value: noise }
-      },
-      premultipliedAlpha: true,
-      transparent: true
-    })
-
-    materialRef.current = material
-
-    const mesh = new THREE.Mesh(geometry, material)
-    scene.add(mesh)
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      powerPreference: 'high-performance',
-      alpha: true
-    })
-
-    rendererRef.current = renderer
-    renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.setPixelRatio(typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1)
-    renderer.setClearColor(0x000000, transparent ? 0 : 1)
-    renderer.domElement.style.width = '100%'
-    renderer.domElement.style.height = '100%'
-    renderer.domElement.style.display = 'block'
-
-    container.appendChild(renderer.domElement)
-
-    const clock = new THREE.Clock()
-
-    const handleResize = () => {
-      const w = container.clientWidth || 1
-      const h = container.clientHeight || 1
-      renderer.setSize(w, h, false)
-      material.uniforms.uCanvas.value.set(w, h)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    
+    // Check WebGL support before initializing
+    let webglSupported = false
+    try {
+      const canvas = document.createElement('canvas')
+      const gl = canvas.getContext('webgl') || canvas.getContext('webgl2') || canvas.getContext('experimental-webgl')
+      webglSupported = !!gl
+    } catch (e) {
+      console.warn('WebGL check failed:', e)
+      webglSupported = false
     }
 
-    handleResize()
+    // Fallback gradient if WebGL not supported
+    const applyFallback = () => {
+      container.style.background = `linear-gradient(135deg, ${colors[0] || '#ff6b9d'}, ${colors[1] || '#c084fc'}, ${colors[2] || '#60a5fa'})`
+      container.style.backgroundSize = '200% 200%'
+      container.style.animation = 'gradient 15s ease infinite'
+    }
 
-    if (typeof window !== 'undefined') {
-      if ('ResizeObserver' in window) {
-        const ro = new ResizeObserver(handleResize)
-        ro.observe(container)
-        resizeObserverRef.current = ro
-      } else {
-        (window as Window).addEventListener('resize', handleResize)
+    if (!webglSupported) {
+      console.warn('WebGL not supported, using fallback gradient background')
+      applyFallback()
+      return
+    }
+
+    // Dynamic import Three.js with timeout for Safari
+    let cleanup: (() => void) | null = null
+    
+    const initThree = async () => {
+      let THREE: any = null
+      try {
+        THREE = await Promise.race([
+          import('three'),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Three.js import timeout')), 3000))
+        ]) as any
+      } catch (error) {
+        console.warn('Three.js import failed, using fallback:', error)
+        applyFallback()
+        return
+      }
+
+      if (!THREE) {
+        applyFallback()
+        return
+      }
+
+      let renderer: any = null
+      let scene: any = null
+      let camera: any = null
+      let geometry: any = null
+      let material: any = null
+      
+      try {
+        scene = new THREE.Scene()
+        camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+        geometry = new THREE.PlaneGeometry(2, 2)
+        const uColorsArray = Array.from({ length: MAX_COLORS }, () => new THREE.Vector3(0, 0, 0))
+
+        material = new THREE.ShaderMaterial({
+          vertexShader: vert,
+          fragmentShader: frag,
+          uniforms: {
+            uCanvas: { value: new THREE.Vector2(1, 1) },
+            uTime: { value: 0 },
+            uSpeed: { value: speed },
+            uRot: { value: new THREE.Vector2(1, 0) },
+            uColorCount: { value: 0 },
+            uColors: { value: uColorsArray },
+            uTransparent: { value: transparent ? 1 : 0 },
+            uScale: { value: scale },
+            uFrequency: { value: frequency },
+            uWarpStrength: { value: warpStrength },
+            uPointer: { value: new THREE.Vector2(0, 0) },
+            uMouseInfluence: { value: mouseInfluence },
+            uParallax: { value: parallax },
+            uNoise: { value: noise }
+          },
+          premultipliedAlpha: true,
+          transparent: true
+        })
+
+        materialRef.current = material
+
+        const mesh = new THREE.Mesh(geometry, material)
+        scene.add(mesh)
+
+        // Use lower power preference on iOS for better compatibility
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          powerPreference: isIOS ? 'default' : 'high-performance',
+          alpha: true,
+          failIfMajorPerformanceCaveat: false
+        })
+
+        rendererRef.current = renderer
+        renderer.outputColorSpace = THREE.SRGBColorSpace
+        renderer.setPixelRatio(typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, isIOS ? 1 : 2) : 1)
+        renderer.setClearColor(0x000000, transparent ? 0 : 1)
+        renderer.domElement.style.width = '100%'
+        renderer.domElement.style.height = '100%'
+        renderer.domElement.style.display = 'block'
+
+        container.appendChild(renderer.domElement)
+
+        const clock = new THREE.Clock()
+
+        const handleResize = () => {
+          if (!renderer || !material) return
+          const w = container.clientWidth || 1
+          const h = container.clientHeight || 1
+          try {
+            renderer.setSize(w, h, false)
+            material.uniforms.uCanvas.value.set(w, h)
+          } catch (error) {
+            console.error('Resize error:', error)
+          }
+        }
+
+        handleResize()
+
+        if (typeof window !== 'undefined') {
+          if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(handleResize)
+            ro.observe(container)
+            resizeObserverRef.current = ro
+          } else {
+            (window as Window).addEventListener('resize', handleResize)
+          }
+        }
+
+        const loop = () => {
+          if (!renderer || !material) return
+          
+          try {
+            const dt = clock.getDelta()
+            const elapsed = clock.elapsedTime
+            material.uniforms.uTime.value = elapsed
+
+            const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed
+            const rad = (deg * Math.PI) / 180
+            const c = Math.cos(rad)
+            const s = Math.sin(rad)
+            material.uniforms.uRot.value.set(c, s)
+
+            const cur = pointerCurrentRef.current
+            const tgt = pointerTargetRef.current
+            const amt = Math.min(1, dt * pointerSmoothRef.current)
+            cur.x += (tgt.x - cur.x) * amt
+            cur.y += (tgt.y - cur.y) * amt
+            material.uniforms.uPointer.value.set(cur.x, cur.y)
+
+            renderer.render(scene, camera)
+            rafRef.current = requestAnimationFrame(loop)
+          } catch (error) {
+            console.error('Render loop error:', error)
+            // Fallback to gradient on error
+            if (renderer?.domElement && renderer.domElement.parentElement === container) {
+              container.removeChild(renderer.domElement)
+            }
+            applyFallback()
+          }
+        }
+
+        rafRef.current = requestAnimationFrame(loop)
+
+        // Handle WebGL context loss
+        const handleContextLost = (event: Event) => {
+          event.preventDefault()
+          console.warn('WebGL context lost, using fallback')
+          if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current)
+            rafRef.current = null
+          }
+          applyFallback()
+        }
+
+        const handleContextRestored = () => {
+          console.log('WebGL context restored')
+        }
+
+        if (renderer.domElement) {
+          renderer.domElement.addEventListener('webglcontextlost', handleContextLost)
+          renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored)
+        }
+
+        cleanup = () => {
+          if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+          if (resizeObserverRef.current) resizeObserverRef.current.disconnect()
+          else if (typeof window !== 'undefined') window.removeEventListener('resize', handleResize)
+          if (renderer?.domElement) {
+            renderer.domElement.removeEventListener('webglcontextlost', handleContextLost)
+            renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored)
+          }
+          if (geometry) geometry.dispose()
+          if (material) material.dispose()
+          if (renderer) {
+            renderer.dispose()
+            if (renderer.domElement && renderer.domElement.parentElement === container) {
+              container.removeChild(renderer.domElement)
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Three.js initialization failed:', error)
+        applyFallback()
       }
     }
 
-    const loop = () => {
-      const dt = clock.getDelta()
-      const elapsed = clock.elapsedTime
-      material.uniforms.uTime.value = elapsed
-
-      const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed
-      const rad = (deg * Math.PI) / 180
-      const c = Math.cos(rad)
-      const s = Math.sin(rad)
-      material.uniforms.uRot.value.set(c, s)
-
-      const cur = pointerCurrentRef.current
-      const tgt = pointerTargetRef.current
-      const amt = Math.min(1, dt * pointerSmoothRef.current)
-      cur.lerp(tgt, amt)
-      material.uniforms.uPointer.value.copy(cur)
-
-      renderer.render(scene, camera)
-      rafRef.current = requestAnimationFrame(loop)
-    }
-
-    rafRef.current = requestAnimationFrame(loop)
+    // Start initialization
+    initThree()
 
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-      if (resizeObserverRef.current) resizeObserverRef.current.disconnect()
-      else if (typeof window !== 'undefined') window.removeEventListener('resize', handleResize)
-      geometry.dispose()
-      material.dispose()
-      renderer.dispose()
-      if (renderer.domElement && renderer.domElement.parentElement === container) {
-        container.removeChild(renderer.domElement)
-      }
+      if (cleanup) cleanup()
     }
-  }, [frequency, mouseInfluence, noise, parallax, scale, speed, transparent, warpStrength])
+  }, [frequency, mouseInfluence, noise, parallax, scale, speed, transparent, warpStrength, colors])
 
   useEffect(() => {
     const material = materialRef.current
@@ -299,17 +410,25 @@ export default function ColorBends({
         h.length === 3
           ? [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)]
           : [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
-      return new THREE.Vector3(v[0] / 255, v[1] / 255, v[2] / 255)
+      return { x: v[0] / 255, y: v[1] / 255, z: v[2] / 255 }
     }
 
-    const arr = (colors || []).filter(Boolean).slice(0, MAX_COLORS).map(toVec3)
-    for (let i = 0; i < MAX_COLORS; i++) {
-      const vec = material.uniforms.uColors.value[i]
-      if (i < arr.length) vec.copy(arr[i])
-      else vec.set(0, 0, 0)
+    if (material.uniforms && material.uniforms.uColors && material.uniforms.uColors.value) {
+      const arr = (colors || []).filter(Boolean).slice(0, MAX_COLORS).map(toVec3)
+      for (let i = 0; i < MAX_COLORS; i++) {
+        const vec = material.uniforms.uColors.value[i]
+        if (i < arr.length && vec) {
+          vec.x = arr[i].x
+          vec.y = arr[i].y
+          vec.z = arr[i].z
+        } else if (vec) {
+          vec.x = 0
+          vec.y = 0
+          vec.z = 0
+        }
+      }
+      material.uniforms.uColorCount.value = arr.length
     }
-
-    material.uniforms.uColorCount.value = arr.length
     material.uniforms.uTransparent.value = transparent ? 1 : 0
     if (renderer) renderer.setClearColor(0x000000, transparent ? 0 : 1)
   }, [
@@ -335,7 +454,7 @@ export default function ColorBends({
       const rect = container.getBoundingClientRect()
       const x = ((e.clientX - rect.left) / (rect.width || 1)) * 2 - 1
       const y = -(((e.clientY - rect.top) / (rect.height || 1)) * 2 - 1)
-      pointerTargetRef.current.set(x, y)
+      pointerTargetRef.current = { x, y }
     }
 
     container.addEventListener('pointermove', handlePointerMove)
@@ -346,4 +465,3 @@ export default function ColorBends({
 
   return <div ref={containerRef} className={`color-bends-container ${className || ''}`} style={style} />
 }
-

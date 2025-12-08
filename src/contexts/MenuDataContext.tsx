@@ -105,11 +105,40 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null)
   const isSavingRef = useRef(false)
 
+  // Use Safari-safe storage utility
+  const isLocalStorageAvailable = (): boolean => {
+    if (typeof window === 'undefined' || typeof Storage === 'undefined') {
+      return false
+    }
+    try {
+      const test = '__localStorage_test__'
+      const startTime = Date.now()
+      localStorage.setItem(test, test)
+      const accessTime = Date.now() - startTime
+      localStorage.removeItem(test)
+      // If access took more than 50ms, consider it unavailable (Safari private mode)
+      return accessTime < 50
+    } catch (e) {
+      return false
+    }
+  }
+
   // Load data from Supabase (if available) or localStorage
   // Always loads the saved state and sets both originalData and currentData to it
   // This ensures that on page refresh, unsaved changes are discarded and the system reverts to the last saved state
   const loadFromStorage = useCallback(async () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window === 'undefined') {
+      setIsLoading(false)
+      return
+    }
+
+    // Set a timeout to ensure loading completes even if something hangs (iOS Safari safety)
+    const loadingTimeout = setTimeout(() => {
+      console.warn('⚠️ Loading timeout - forcing completion to prevent infinite loading')
+      setIsLoading(false)
+    }, 3000) // 3 second timeout for iOS Safari (reduced from 5s)
+
+    try {
       // Default fallback data
       const defaultData = {
         menuItems: menuData.items,
@@ -132,10 +161,21 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
       // First try Supabase (primary source of truth)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      let supabaseLoaded = false
+      
       if (supabaseUrl) {
         try {
-          const { storageService } = await import('@/lib/storage-service')
-          const result = await storageService.loadData()
+          // Add timeout for Supabase import (iOS Safari safety)
+          const supabasePromise = import('@/lib/storage-service')
+          const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Import timeout')), 3000)
+          )
+          
+          const { storageService } = await Promise.race([supabasePromise, timeoutPromise]) as any
+          const result = await Promise.race([
+            storageService.loadData(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Load timeout')), 5000))
+          ]) as any
           
           if (result.success && result.data) {
             console.log('✅ Menu data loaded from Supabase (saved state)')
@@ -152,79 +192,154 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             // This ensures unsaved changes are discarded on refresh
             setOriginalData(loadedData)
             setCurrentData(loadedData)
-            // Sync to localStorage for fallback (overwrite any local changes)
-            localStorage.setItem('retro-menu-data', JSON.stringify(loadedData))
-            console.log('✅ localStorage synced with Supabase data')
+            // Sync to localStorage for fallback (overwrite any local changes) - with iOS Safari safety
+            if (isLocalStorageAvailable()) {
+              try {
+                localStorage.setItem('retro-menu-data', JSON.stringify(loadedData))
+                console.log('✅ localStorage synced with Supabase data')
+              } catch (e) {
+                console.warn('⚠️ Failed to sync to localStorage:', e)
+              }
+            }
             // Mark loading as complete
+            clearTimeout(loadingTimeout)
             setIsLoading(false)
+            supabaseLoaded = true
             return
           } else {
             console.warn('⚠️ Supabase returned no data, trying localStorage:', result.error)
           }
         } catch (error) {
           console.error('❌ Failed to load menu data from Supabase:', error)
-          console.warn('⚠️ Falling back to localStorage')
+          console.warn('⚠️ Falling back to localStorage immediately')
+          // Continue to localStorage fallback below - don't return here
         }
       }
       
-      // Fallback to localStorage only if Supabase failed or not configured
-      const saved = localStorage.getItem('retro-menu-data')
-      if (saved) {
-        try {
-          const parsedData = JSON.parse(saved)
-          // Set both originalData and currentData to the saved state
-          // This ensures unsaved changes are discarded on refresh
-          setOriginalData(parsedData)
-          setCurrentData(parsedData)
-          console.log('✅ Menu data loaded from localStorage (saved state)')
-          // Mark loading as complete
-          setIsLoading(false)
-          
-          // If Supabase is configured but we loaded from localStorage,
-          // try to sync localStorage data to Supabase (in background)
-          if (supabaseUrl) {
-            console.log('🔄 Attempting to sync localStorage data to Supabase...')
-            setTimeout(async () => {
-              try {
-                const { storageService } = await import('@/lib/storage-service')
-                const storageData = {
-                  menuItems: parsedData.menuItems || [],
-                  categories: parsedData.categories || [],
-                  navbarStyle: parsedData.navbarStyle || 'text-only',
-                  dessertsConfig: parsedData.dessertsConfig || {},
-                  dessertsDiscountConfig: parsedData.dessertsDiscountConfig || {},
-                  categoryDiscounts: parsedData.categoryDiscounts || {},
-                  selectedTemplate: parsedData.selectedTemplate || 'default',
-                  theme: {}
-                }
-                const syncResult = await storageService.saveData(storageData)
-                if (syncResult.success) {
-                  console.log('✅ Successfully synced localStorage data to Supabase')
-                } else {
-                  console.warn('⚠️ Failed to sync localStorage to Supabase:', syncResult.error)
-                }
-              } catch (error) {
-                console.error('❌ Error syncing to Supabase:', error)
-              }
-            }, 2000) // Delay to not block initial load
+      // Only continue to localStorage if Supabase didn't load successfully
+      if (!supabaseLoaded) {
+        // Fallback to localStorage only if Supabase failed or not configured
+        let saved: string | null = null
+        if (isLocalStorageAvailable()) {
+          try {
+            saved = localStorage.getItem('retro-menu-data')
+          } catch (e) {
+            console.warn('⚠️ localStorage not available:', e)
           }
-        } catch (error) {
-          console.error('Failed to parse saved menu data:', error)
-          // Mark loading as complete even on error (will show default data)
+        }
+        
+        if (saved) {
+          try {
+            // Use Safari-safe JSON parse
+            const { safeJsonParse } = await import('@/lib/safari-safe-storage')
+            // Define the expected type for parsed data
+            type ParsedMenuData = {
+              menuItems?: MenuItem[]
+              categories?: Category[]
+              navbarStyle?: NavbarStyle
+              dessertsConfig?: DessertsSectionConfig
+              dessertsDiscountConfig?: DessertsDiscountConfig
+              categoryDiscounts?: Record<string, CategoryDiscount>
+              selectedTemplate?: TemplateType
+              theme?: any
+            }
+            const parsedData = await safeJsonParse<ParsedMenuData | null>(saved, null)
+            
+            if (!parsedData) {
+              throw new Error('Failed to parse data')
+            }
+            // Convert parsedData to the required format with default values
+            const normalizedData = {
+              menuItems: parsedData.menuItems || [],
+              categories: parsedData.categories || [],
+              navbarStyle: parsedData.navbarStyle || 'text-only' as NavbarStyle,
+              selectedTemplate: parsedData.selectedTemplate || 'default' as TemplateType,
+              dessertsConfig: parsedData.dessertsConfig || {
+                isVisible: true,
+                title: 'کیک و دسر',
+                description: 'آیتم خوشمزه برای انتخاب شما',
+                order: 1,
+                icon: 'cake'
+              } as DessertsSectionConfig,
+              dessertsDiscountConfig: parsedData.dessertsDiscountConfig || {
+                isActive: false,
+                percentage: 10
+              } as DessertsDiscountConfig,
+              categoryDiscounts: parsedData.categoryDiscounts || {} as Record<string, CategoryDiscount>
+            }
+            // Set both originalData and currentData to the saved state
+            // This ensures unsaved changes are discarded on refresh
+            setOriginalData(normalizedData)
+            setCurrentData(normalizedData)
+            console.log('✅ Menu data loaded from localStorage (saved state)')
+            // Mark loading as complete
+            clearTimeout(loadingTimeout)
+            setIsLoading(false)
+            
+            // If Supabase is configured but we loaded from localStorage,
+            // try to sync localStorage data to Supabase (in background)
+            if (supabaseUrl) {
+              console.log('🔄 Attempting to sync localStorage data to Supabase...')
+              setTimeout(async () => {
+                try {
+                  const { storageService } = await import('@/lib/storage-service')
+                  const storageData = {
+                    menuItems: parsedData.menuItems || [],
+                    categories: parsedData.categories || [],
+                    navbarStyle: parsedData.navbarStyle || 'text-only',
+                    dessertsConfig: parsedData.dessertsConfig || {},
+                    dessertsDiscountConfig: parsedData.dessertsDiscountConfig || {},
+                    categoryDiscounts: parsedData.categoryDiscounts || {},
+                    selectedTemplate: parsedData.selectedTemplate || 'default',
+                    theme: {}
+                  }
+                  const syncResult = await storageService.saveData(storageData)
+                  if (syncResult.success) {
+                    console.log('✅ Successfully synced localStorage data to Supabase')
+                  } else {
+                    console.warn('⚠️ Failed to sync localStorage to Supabase:', syncResult.error)
+                  }
+                } catch (error) {
+                  console.error('❌ Error syncing to Supabase:', error)
+                }
+              }, 2000) // Delay to not block initial load
+            }
+          } catch (error) {
+            console.error('Failed to parse saved menu data:', error)
+            // Mark loading as complete even on error (will show default data)
+            clearTimeout(loadingTimeout)
+            setIsLoading(false)
+          }
+        } else {
+          // No saved data in localStorage, mark loading as complete (will show default data)
+          console.log('ℹ️ No saved menu data found, using defaults')
+          clearTimeout(loadingTimeout)
           setIsLoading(false)
         }
-      } else {
-        // No saved data in localStorage, mark loading as complete (will show default data)
-        console.log('ℹ️ No saved menu data found, using defaults')
-        setIsLoading(false)
       }
+    } catch (error) {
+      console.error('❌ Unexpected error in loadFromStorage:', error)
+      // Always mark loading as complete, even on error
+      clearTimeout(loadingTimeout)
+      setIsLoading(false)
     }
   }, [])
 
   // Load data from Supabase (if available) or localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      loadFromStorage()
+      // Add a safety timeout to ensure loading completes even if loadFromStorage hangs (iOS Safari safety)
+      const safetyTimeout = setTimeout(() => {
+        console.warn('⚠️ Safety timeout triggered - forcing loading to complete')
+        setIsLoading(false)
+      }, 4000) // 4 second absolute maximum (reduced from 8s for iOS Safari)
+      
+      loadFromStorage().finally(() => {
+        clearTimeout(safetyTimeout)
+      })
+    } else {
+      // Server-side: mark as not loading immediately
+      setIsLoading(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

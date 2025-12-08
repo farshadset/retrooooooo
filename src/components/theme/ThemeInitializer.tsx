@@ -18,6 +18,18 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
       dangerouslySetInnerHTML={{
         __html: `
           (function() {
+            'use strict';
+            
+            // Safari-compatible initialization - non-blocking
+            // Use requestIdleCallback if available, otherwise setTimeout
+            function scheduleInit(callback) {
+              if (typeof requestIdleCallback !== 'undefined') {
+                requestIdleCallback(callback, { timeout: 100 });
+              } else {
+                setTimeout(callback, 0);
+              }
+            }
+            
             function hslToHex(hsl) {
               // Parse HSL string like "0 68% 42%" or "45 56% 88%"
               const match = hsl.match(/(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/);
@@ -153,147 +165,189 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                 }
                 
                 // Remove background from body and html when dynamic backgrounds are active
-                const body = document.body;
-                const html = document.documentElement;
-                
-                if (theme.auroraBackground === true || theme.gradientBackground === true || theme.spectrumBackground === true || theme.backgroundImageUrl) {
-                  if (body) {
-                    body.style.setProperty('background', 'transparent', 'important');
-                    body.style.setProperty('background-color', 'transparent', 'important');
+                // Use requestAnimationFrame to avoid hydration mismatch
+                requestAnimationFrame(() => {
+                  const body = document.body;
+                  const html = document.documentElement;
+                  
+                  if (theme.auroraBackground === true || theme.gradientBackground === true || theme.spectrumBackground === true || theme.backgroundImageUrl) {
+                    if (body) {
+                      body.style.setProperty('background', 'transparent', 'important');
+                      body.style.setProperty('background-color', 'transparent', 'important');
+                    }
+                    if (html) {
+                      html.style.setProperty('background', 'transparent', 'important');
+                      html.style.setProperty('background-color', 'transparent', 'important');
+                    }
+                  } else {
+                    // Restore default background if no dynamic background
+                    if (body) {
+                      body.style.removeProperty('background');
+                      body.style.removeProperty('background-color');
+                    }
+                    if (html) {
+                      html.style.removeProperty('background');
+                      html.style.removeProperty('background-color');
+                    }
                   }
-                  if (html) {
-                    html.style.setProperty('background', 'transparent', 'important');
-                    html.style.setProperty('background-color', 'transparent', 'important');
-                  }
-                } else {
-                  // Restore default background if no dynamic background
-                  if (body) {
-                    body.style.removeProperty('background');
-                    body.style.removeProperty('background-color');
-                  }
-                  if (html) {
-                    html.style.removeProperty('background');
-                    html.style.removeProperty('background-color');
-                  }
-                }
+                });
               } catch (error) {
                 // Silently fail - theme will load normally via React
               }
             }
             
+            // Simplified waitForBody for Safari - avoid MutationObserver blocking
             function waitForBody(callback) {
               if (document.body) {
                 callback();
                 return;
               }
               
-              // Wait for body to be available using MutationObserver
-              const observer = new MutationObserver(function(mutations, obs) {
-                if (document.body) {
-                  obs.disconnect();
-                  callback();
+              // Use simple polling instead of MutationObserver for Safari compatibility
+              let attempts = 0;
+              const maxAttempts = 50; // 500ms max wait
+              const checkInterval = setInterval(function() {
+                attempts++;
+                if (document.body || attempts >= maxAttempts) {
+                  clearInterval(checkInterval);
+                  if (document.body) {
+                    callback();
+                  }
                 }
-              });
-              
-              observer.observe(document.documentElement, {
-                childList: true,
-                subtree: true
-              });
+              }, 10);
               
               // Fallback: also try on DOMContentLoaded
               if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', function() {
+                  clearInterval(checkInterval);
                   if (document.body) {
-                    observer.disconnect();
                     callback();
                   }
-                });
+                }, { once: true });
               }
-              
-              // Fallback: timeout after 1 second
-              setTimeout(function() {
-                observer.disconnect();
-                if (document.body) {
-                  callback();
-                }
-              }, 1000);
             }
             
-            try {
-              // Theme loaded from Supabase in server-side
-              const serverTheme = ${themeJson};
-              
-              // Try localStorage first (might be newer), fallback to server theme
-              let theme = serverTheme;
+            function initTheme() {
               try {
-                const savedTheme = localStorage.getItem('retro-theme');
-                if (savedTheme) {
-                  const parsedTheme = JSON.parse(savedTheme);
-                  // Use localStorage if it exists (user might have made changes)
-                  theme = parsedTheme;
-                }
-              } catch (e) {
-                // Use server theme if localStorage parse fails
-              }
+                // Theme loaded from Supabase in server-side
+                const serverTheme = ${themeJson};
               
-              // Apply theme to root immediately if available
-              if (document.documentElement) {
-                // IMPORTANT: Always use serverTheme for theme-color (browser top bar)
-                // because serverTheme is the authoritative source from Supabase
-                // localStorage might have old/stale theme data
-                updateThemeColor(serverTheme);
-                
-                // Apply CSS variables to root immediately (body not needed for this)
+                // Try localStorage first (might be newer), fallback to server theme
+                // Use try-catch with timeout for Safari localStorage access
+                let theme = serverTheme;
                 try {
-                  const root = document.documentElement;
-                  if (theme.colors) {
-                    Object.entries(theme.colors).forEach(([key, value]) => {
-                      const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
-                      try {
-                        root.style.setProperty('--' + cssVar, value, 'important');
-                      } catch (e) {}
-                    });
-                    
-                    root.style.setProperty('--md-background', theme.colors.background || '', 'important');
-                    root.style.setProperty('--md-primary', theme.colors.primary || '', 'important');
-                    root.style.setProperty('--md-surface', theme.colors.card || '', 'important');
-                    root.style.setProperty('--md-on-primary', theme.colors.primaryForeground || '', 'important');
-                    root.style.setProperty('--md-on-surface', theme.colors.cardForeground || '', 'important');
-                  }
+                  // Safari localStorage access can be slow, use timeout
+                  const startTime = Date.now();
+                  const savedTheme = localStorage.getItem('retro-theme');
+                  const accessTime = Date.now() - startTime;
                   
-                  // Apply background classes
-                  root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
-                  if (theme.auroraBackground === true) root.classList.add('aurora-background-active');
-                  if (theme.gradientBackground === true) root.classList.add('gradient-background-active');
-                  if (theme.spectrumBackground === true) root.classList.add('spectrum-background-active');
-                } catch (e) {}
-              }
-              
-              // Wait for body to be available before applying full theme
-              waitForBody(function() {
-                applyTheme(theme);
-              });
-              
-              // Also apply on DOMContentLoaded
-              if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', function() {
-                  applyTheme(theme);
+                  // If localStorage access took too long (>100ms), skip it for Safari
+                  if (accessTime < 100 && savedTheme) {
+                    const parsedTheme = JSON.parse(savedTheme);
+                    // Use localStorage if it exists (user might have made changes)
+                    theme = parsedTheme;
+                  }
+                } catch (e) {
+                  // Use server theme if localStorage parse fails or access is slow
+                  // Silently continue with serverTheme
+                }
+                
+                // Make theme available to React immediately (critical for hydration)
+                if (typeof window !== 'undefined') {
+                  (window as any).__INITIAL_THEME__ = theme;
+                }
+                
+                // Apply theme to root immediately if available
+                if (document.documentElement) {
+                  // IMPORTANT: Always use serverTheme for theme-color (browser top bar)
+                  // because serverTheme is the authoritative source from Supabase
+                  // localStorage might have old/stale theme data
+                  updateThemeColor(serverTheme);
+                  
+                  // Apply CSS variables to root immediately (body not needed for this)
+                  try {
+                    const root = document.documentElement;
+                    if (theme.colors) {
+                      Object.entries(theme.colors).forEach(([key, value]) => {
+                        const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                        try {
+                          root.style.setProperty('--' + cssVar, value, 'important');
+                        } catch (e) {}
+                      });
+                      
+                      root.style.setProperty('--md-background', theme.colors.background || '', 'important');
+                      root.style.setProperty('--md-primary', theme.colors.primary || '', 'important');
+                      root.style.setProperty('--md-surface', theme.colors.card || '', 'important');
+                      root.style.setProperty('--md-on-primary', theme.colors.primaryForeground || '', 'important');
+                      root.style.setProperty('--md-on-surface', theme.colors.cardForeground || '', 'important');
+                    }
+                    
+                    // Apply background classes
+                    root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
+                    if (theme.auroraBackground === true) root.classList.add('aurora-background-active');
+                    if (theme.gradientBackground === true) root.classList.add('gradient-background-active');
+                    if (theme.spectrumBackground === true) root.classList.add('spectrum-background-active');
+                  } catch (e) {}
+                }
+                
+                // Wait for body to be available before applying full theme
+                // Use scheduleInit to avoid blocking Safari
+                waitForBody(function() {
+                  scheduleInit(function() {
+                    applyTheme(theme);
+                  });
                 });
+                
+                // Also apply on DOMContentLoaded (non-blocking)
+                if (document.readyState === 'loading') {
+                  document.addEventListener('DOMContentLoaded', function() {
+                    scheduleInit(function() {
+                      applyTheme(theme);
+                    });
+                  }, { once: true });
+                }
+                
+                // Apply again on load event to ensure everything is set (non-blocking)
+                window.addEventListener('load', function() {
+                  scheduleInit(function() {
+                    applyTheme(theme);
+                  });
+                }, { once: true });
+                
+                // Sync server theme to localStorage if not exists (non-blocking)
+                // Use setTimeout to avoid blocking Safari
+                setTimeout(function() {
+                  try {
+                    if (!localStorage.getItem('retro-theme')) {
+                      localStorage.setItem('retro-theme', JSON.stringify(serverTheme));
+                    }
+                  } catch (e) {
+                    // Ignore localStorage errors in Safari
+                  }
+                }, 0);
+              } catch (error) {
+                // Silently fail - theme will load normally via React
+                console.warn('Theme initialization error (non-critical):', error);
               }
-              
-              // Apply again on load event to ensure everything is set
-              window.addEventListener('load', function() {
-                applyTheme(theme);
-              });
-              
-              // Sync server theme to localStorage if not exists
-              if (!localStorage.getItem('retro-theme')) {
-                localStorage.setItem('retro-theme', JSON.stringify(serverTheme));
-              }
-            } catch (error) {
-              // Silently fail - theme will load normally via React
             }
-          })();
+          
+          // Initialize theme IMMEDIATELY (critical for React hydration)
+          // Don't wait for idle - theme must be available before React hydrates
+          if (document.readyState === 'loading') {
+            // If still loading, wait for DOMContentLoaded but don't delay too much
+            document.addEventListener('DOMContentLoaded', function() {
+              initTheme();
+            }, { once: true });
+            
+            // Also try immediately in case DOM is ready
+            if (document.documentElement) {
+              initTheme();
+            }
+          } else {
+            // Document already loaded, initialize immediately
+            initTheme();
+          }
+        })();
         `,
       }}
     />

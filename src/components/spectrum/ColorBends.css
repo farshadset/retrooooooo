@@ -21,3 +21,16 @@
   mix-blend-mode: multiply;
 }
 
+/* Fallback gradient animation for when WebGL is not available */
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
