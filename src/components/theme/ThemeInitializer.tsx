@@ -103,27 +103,11 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                     const lightnessRaw = bgParts[2] || '50%';
                     const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''));
                     const isDarkBackground = lightnessValue < 50; // false برای تم پیش‌فرض
-                    const isSpectrumBackground = theme.spectrumBackground === true;
-                    const isGradientBackground = theme.gradientBackground === true;
                     
                     // Auto colors for fallback - استفاده از منطق تم پیش‌فرض
-                    const autoTitleColor = isSpectrumBackground 
-                      ? '0 0% 100%'
-                      : (isGradientBackground 
-                        ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-                        : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
-                    
-                    const autoDescriptionColor = isSpectrumBackground
-                      ? '0 0% 85%'
-                      : (isGradientBackground
-                        ? (isDarkBackground ? '0 0% 85%' : '0 0% 40%')
-                        : (isDarkBackground ? '0 0% 85%' : '0 0% 40%'));
-                    
-                    const autoTextColor = isSpectrumBackground
-                      ? '0 0% 100%'
-                      : (isGradientBackground
-                        ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-                        : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'));
+                    const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%';
+                    const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : '0 0% 40%';
+                    const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%';
                     
                     // Apply menu item colors with fallback
                     root.style.setProperty('--item-title-color', theme.colors.itemTitleColor || autoTitleColor, 'important');
@@ -152,16 +136,10 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                 
                 // Apply background settings
                 // Remove existing background classes first
-                root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
+                root.classList.remove('aurora-background-active');
                 
                 if (theme.auroraBackground === true) {
                   root.classList.add('aurora-background-active');
-                }
-                if (theme.gradientBackground === true) {
-                  root.classList.add('gradient-background-active');
-                }
-                if (theme.spectrumBackground === true) {
-                  root.classList.add('spectrum-background-active');
                 }
                 
                 // Remove background from body and html when dynamic backgrounds are active
@@ -170,7 +148,7 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                   const body = document.body;
                   const html = document.documentElement;
                   
-                  if (theme.auroraBackground === true || theme.gradientBackground === true || theme.spectrumBackground === true || theme.backgroundImageUrl) {
+                  if (theme.auroraBackground === true || theme.backgroundImageUrl) {
                     if (body) {
                       body.style.setProperty('background', 'transparent', 'important');
                       body.style.setProperty('background-color', 'transparent', 'important');
@@ -283,10 +261,8 @@ export function ThemeInitializer({ serverTheme }: ThemeInitializerProps) {
                     }
                     
                     // Apply background classes
-                    root.classList.remove('aurora-background-active', 'gradient-background-active', 'spectrum-background-active');
+                    root.classList.remove('aurora-background-active');
                     if (theme.auroraBackground === true) root.classList.add('aurora-background-active');
-                    if (theme.gradientBackground === true) root.classList.add('gradient-background-active');
-                    if (theme.spectrumBackground === true) root.classList.add('spectrum-background-active');
                   } catch (e) {}
                 }
                 

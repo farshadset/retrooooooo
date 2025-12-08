@@ -49,8 +49,6 @@ export default function HomePage() {
         if (headerRef.current) {
           const header = headerRef.current
           const hasDynamicBackground = currentTheme.auroraBackground === true || 
-                                       currentTheme.gradientBackground === true || 
-                                       currentTheme.spectrumBackground === true || 
                                        !!currentTheme.backgroundImageUrl
           
           if (currentTheme.header.showBackground) {
@@ -362,8 +360,6 @@ export default function HomePage() {
   }
 
   const hasDynamicBackground = currentTheme.auroraBackground === true || 
-                               currentTheme.gradientBackground === true || 
-                               currentTheme.spectrumBackground === true || 
                                !!currentTheme.backgroundImageUrl
 
   // Ensure all containers are transparent when dynamic backgrounds are active
@@ -463,7 +459,7 @@ export default function HomePage() {
       <header 
         ref={headerRef}
         suppressHydrationWarning
-        className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}
+        className={`${currentTheme.header.showBackground ? 'md-primary' : 'md-surface'} safe-area-top ${(currentTheme.auroraBackground || currentTheme.backgroundImageUrl) ? 'relative z-10 halloween-header-transparent' : ''}`}
       >
         <div className="mobile-container py-md-lg">
           <div className="flex justify-between items-center relative">
@@ -701,7 +697,7 @@ export default function HomePage() {
       </main>
 
       {/* Footer - Material Design 3 optimized */}
-      <footer className={`md-surface-container safe-area-bottom ${(currentTheme.auroraBackground || currentTheme.gradientBackground || currentTheme.spectrumBackground || currentTheme.backgroundImageUrl) ? 'relative z-10' : ''}`}>
+      <footer className={`md-surface-container safe-area-bottom ${(currentTheme.auroraBackground || currentTheme.backgroundImageUrl) ? 'relative z-10' : ''}`}>
         <div className="mobile-container py-md-lg text-center">
           <p className="md-title-medium mobile-title text-md-on-surface mb-md-sm">کافه RETRO</p>
           <p className="md-body-medium mobile-body text-md-on-surface-variant">

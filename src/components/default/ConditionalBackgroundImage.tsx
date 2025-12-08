@@ -25,9 +25,7 @@ export function ConditionalBackgroundImage() {
       currentTheme.colors.background === defaultPreset.config.colors.background &&
       currentTheme.colors.primary === defaultPreset.config.colors.primary &&
       currentTheme.colors.accent === defaultPreset.config.colors.accent &&
-      !currentTheme.auroraBackground &&
-      !currentTheme.gradientBackground &&
-      !currentTheme.spectrumBackground
+      !currentTheme.auroraBackground
     )
     
     setIsDefaultTheme(isDefault)

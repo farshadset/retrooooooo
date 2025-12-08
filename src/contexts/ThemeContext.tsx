@@ -89,8 +89,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           
           // Manage body/html background - use requestAnimationFrame to avoid hydration mismatch
           const hasDynamicBackground = currentTheme.auroraBackground === true || 
-                                      currentTheme.gradientBackground === true || 
-                                      currentTheme.spectrumBackground === true || 
                                       !!currentTheme.backgroundImageUrl
           
           requestAnimationFrame(() => {
@@ -335,63 +333,31 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         const lightnessValue = parseFloat(String(lightnessRaw).replace('%', ''))
         
         // Determine if background is dark
-        // For gradient background, use dynamic color like spectrum (based on background lightness)
-        const isGradientBackground = currentTheme.gradientBackground === true
-        const isSpectrumBackground = currentTheme.spectrumBackground === true
         const isDarkBackground = lightnessValue < 50
         
-        // For spectrum background: always white
-        // For gradient background: use dynamic colors based on lightness
-        const autoForeground = isSpectrumBackground
-          ? '0 0% 100%'
-          : (isGradientBackground 
-            ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-            : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
+        // Auto foreground based on background lightness
+        const autoForeground = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
         try {
           root.style.setProperty('--auto-foreground', autoForeground)
 
           // Auto muted-foreground: when background is dark, use near-white (#f1f1f1)
-          // For spectrum background: always white
-          // For gradient background: use dynamic colors
-          const autoMutedForeground = isSpectrumBackground
-            ? '0 0% 100%'
-            : (isGradientBackground
-              ? (isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground)
-              : (isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground))
+          const autoMutedForeground = isDarkBackground ? '0 0% 95%' : currentTheme.colors.mutedForeground
           root.style.setProperty('--auto-muted-foreground', autoMutedForeground)
 
           // Auto title color: pure white when dark background, dark when light background
-          // For spectrum background: always white
-          // For gradient background: use dynamic colors
-          const autoTitleColor = isSpectrumBackground
-            ? '0 0% 100%'
-            : (isGradientBackground
-              ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-              : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
+          const autoTitleColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
           root.style.setProperty('--auto-title-color', autoTitleColor)
 
           // Auto description color: dimmed white when dark background, muted when light background
-          // For spectrum background: always white
-          const autoDescriptionColor = isSpectrumBackground
-            ? '0 0% 100%'
-            : (isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground)
+          const autoDescriptionColor = isDarkBackground ? '0 0% 85%' : currentTheme.colors.mutedForeground
           root.style.setProperty('--auto-description-color', autoDescriptionColor)
 
           // Auto text color: white when dark background, dark when light background
-          // For spectrum background: always white
-          // For gradient background: use dynamic colors
-          const autoTextColor = isSpectrumBackground
-            ? '0 0% 100%'
-            : (isGradientBackground
-              ? (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
-              : (isDarkBackground ? '0 0% 100%' : '0 0% 9%'))
+          const autoTextColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
           root.style.setProperty('--auto-text-color', autoTextColor)
 
           // Auto price color: white when dark background, dark when light background
-          // For spectrum background: always white
-          const autoPriceColor = isSpectrumBackground
-            ? '0 0% 100%'
-            : (isDarkBackground ? '0 0% 100%' : '0 0% 9%')
+          const autoPriceColor = isDarkBackground ? '0 0% 100%' : '0 0% 9%'
           root.style.setProperty('--auto-price-color', autoPriceColor)
 
           // Apply menu item font colors (use theme colors if set, otherwise fallback to auto colors)
@@ -510,14 +476,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       
       // Manage body and html background based on dynamic backgrounds
       // Use requestAnimationFrame to avoid hydration mismatch
-      // Dynamic backgrounds are now optimized for Safari
       try {
         requestAnimationFrame(() => {
           const body = document.body
           const html = document.documentElement
           const hasDynamicBackground = currentTheme.auroraBackground === true || 
-                                      currentTheme.gradientBackground === true || 
-                                      currentTheme.spectrumBackground === true || 
                                       !!currentTheme.backgroundImageUrl
           
           if (hasDynamicBackground) {
@@ -586,8 +549,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [currentTheme, savedTheme])
 
   const setTheme = (theme: ThemeConfig) => {
-    // Dynamic backgrounds are now optimized for Safari (CSS-based)
-    // No need to disable them - they will use optimized versions
     setCurrentTheme(theme)
   }
 
@@ -624,7 +585,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         ? currentTheme.backgroundImageUrl 
         : undefined
       
-      // اطمینان از اینکه تمام فیلدها شامل auroraBackground و gradientBackground کپی می‌شوند
+      // اطمینان از اینکه تمام فیلدها شامل auroraBackground کپی می‌شوند
       const newTheme = {
         ...preset.config,
         header: preservedHeader, // حفظ تنظیمات header
@@ -633,14 +594,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           ...preservedMenuColors, // حفظ رنگ‌های فونت منو
         },
         auroraBackground: preset.config.auroraBackground ?? false,
-        gradientBackground: preset.config.gradientBackground ?? false,
-        spectrumBackground: preset.config.spectrumBackground ?? false,
         backgroundImageUrl: preservedBackgroundImage, // حفظ تصویر بک‌گراند
       }
       
       console.log('🎨 Applying preset:', presetId, {
         auroraBackground: newTheme.auroraBackground,
-        gradientBackground: newTheme.gradientBackground,
         preservedHeader: preservedHeader,
         preservedMenuColors: preservedMenuColors
       })
@@ -657,7 +615,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }
 
   const saveTheme = async () => {
-    // Dynamic backgrounds are now optimized for Safari - no need to disable
     if (typeof window !== 'undefined') {
       // Try to save to Supabase first (primary storage)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -667,9 +624,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           console.log('📦 Theme data to save:', {
             background: currentTheme.colors.background,
             primary: currentTheme.colors.primary,
-            auroraBackground: currentTheme.auroraBackground,
-            gradientBackground: currentTheme.gradientBackground,
-            spectrumBackground: currentTheme.spectrumBackground
+            auroraBackground: currentTheme.auroraBackground
           })
           
           const { supabaseThemeService } = await import('@/lib/supabase-theme-service')
@@ -698,9 +653,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
                     loadedBackground: verify.theme.colors.background,
                   colorsMatch: matches,
                   savedAurora: currentTheme.auroraBackground,
-                  loadedAurora: verify.theme.auroraBackground,
-                  savedGradient: currentTheme.gradientBackground,
-                  loadedGradient: verify.theme.gradientBackground
+                  loadedAurora: verify.theme.auroraBackground
                 })
                 
                 if (!matches) {

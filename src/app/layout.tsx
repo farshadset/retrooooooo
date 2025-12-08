@@ -9,8 +9,6 @@ import { IOSNavbarScript } from '@/components/layout/IOSNavbarScript'
 import { IOSDebugConsole } from '@/components/debug/IOSDebugConsole'
 import { SafariInteractionFix } from '@/components/safari/SafariInteractionFix'
 import { ConditionalAuroraBackground } from '@/components/radiant/ConditionalAuroraBackground'
-import { ConditionalGradientBackground } from '@/components/dynamic/ConditionalGradientBackground'
-import { ConditionalSpectrumBackground } from '@/components/spectrum/ConditionalSpectrumBackground'
 import { ConditionalBackgroundImage } from '@/components/default/ConditionalBackgroundImage'
 import { ThemeInitializer } from '@/components/theme/ThemeInitializer'
 import { getServerTheme } from '@/lib/get-server-theme'
@@ -109,8 +107,6 @@ export default async function RootLayout({
   // Mark dynamic backgrounds on HTML for CSS to react immediately (no JS needed)
   const htmlDynamicClasses = [
     serverTheme.auroraBackground ? 'aurora-background-active' : '',
-    serverTheme.gradientBackground ? 'gradient-background-active' : '',
-    serverTheme.spectrumBackground ? 'spectrum-background-active' : '',
   ].filter(Boolean).join(' ')
   
   // Always use primary color for theme-color meta tag (browser top bar)
@@ -147,8 +143,6 @@ export default async function RootLayout({
             <SelectedCardProvider>
               <ConditionalBackgroundImage />
               <ConditionalAuroraBackground />
-              <ConditionalGradientBackground />
-              <ConditionalSpectrumBackground />
               {children}
               <Analytics />
             </SelectedCardProvider>

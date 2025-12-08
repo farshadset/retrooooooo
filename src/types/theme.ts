@@ -93,36 +93,6 @@ export interface ThemeEffects {
   backdropBlur: string
 }
 
-export interface SpectrumConfig {
-  colors?: string[]
-  rotation?: number
-  autoRotate?: number
-  speed?: number
-  scale?: number
-  frequency?: number
-  warpStrength?: number
-  mouseInfluence?: number
-  parallax?: number
-  noise?: number
-}
-
-export interface GradientConfig {
-  gradientBackgroundStart?: string // رنگ شروع گرادیان پس‌زمینه
-  gradientBackgroundEnd?: string // رنگ پایان گرادیان پس‌زمینه
-  firstColor?: string // رنگ اول (RGB بدون rgb)
-  secondColor?: string // رنگ دوم
-  thirdColor?: string // رنگ سوم
-  fourthColor?: string // رنگ چهارم
-  fifthColor?: string // رنگ پنجم
-  pointerColor?: string // رنگ اشاره‌گر ماوس
-  size?: string // اندازه دایره‌های گرادیان
-  blendingValue?: string // حالت ترکیب (blend mode)
-  interactive?: boolean // تعاملی بودن با ماوس
-  speed?: number // سرعت انیمیشن دایره‌ها (0.5 تا 2.0)
-  maxDistance?: number // حداکثر فاصله دایره‌ها از هم (200 تا 800)
-  numberOfCircles?: number // تعداد دایره‌ها (1 تا 5)
-}
-
 export interface ThemeConfig {
   colors: ThemeColors
   typography: ThemeTypography
@@ -131,10 +101,6 @@ export interface ThemeConfig {
   effects: ThemeEffects
   backgroundImageUrl?: string // URL تصویر بک‌گراند (فقط برای تم پیش‌فرض)
   auroraBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Aurora (درخشان)
-  gradientBackground?: boolean // فعال/غیرفعال کردن بک‌گراند گرادیان پویا
-  gradientConfig?: GradientConfig // تنظیمات بک‌گراند گرادیان پویا
-  spectrumBackground?: boolean // فعال/غیرفعال کردن بک‌گراند Spectrum (طیفی)
-  spectrumConfig?: SpectrumConfig // تنظیمات بک‌گراند Spectrum
 }
 
 export interface ThemePreset {
@@ -233,8 +199,6 @@ export const defaultTheme: ThemeConfig = {
     backdropBlur: '12px',
   },
   auroraBackground: false, // بک‌گراند Aurora (درخشان) به صورت پیش‌فرض غیرفعال است
-  gradientBackground: false, // بک‌گراند گرادیان پویا به صورت پیش‌فرض غیرفعال است
-  spectrumBackground: false, // بک‌گراند Spectrum (طیفی) به صورت پیش‌فرض غیرفعال است
 }
 
 // Theme presets
@@ -251,74 +215,6 @@ export const themePresets: ThemePreset[] = [
       ...defaultTheme,
       // تم تصویر از همان رنگ‌های پیش‌فرض استفاده می‌کند
       // و امکان آپلود تصویر بک‌گراند را فراهم می‌کند
-    },
-  },
-  {
-    id: 'dynamic',
-    name: 'پویا',
-    config: {
-      ...defaultTheme,
-      colors: {
-        ...defaultTheme.colors,
-        background: '31 70% 64%', // #E3A563 - Light orange-beige background
-        foreground: '0 0% 98%', // White text
-        primary: '15 92% 41%', // #C93808 - Dark red-orange
-        primaryForeground: '0 0% 98%',
-        accent: '15 92% 41%', // Match primary for consistency
-        accentForeground: '0 0% 98%',
-        card: '31 60% 70%', // Lighter card for contrast
-        cardForeground: '0 0% 20%', // Dark text on cards
-        border: '31 50% 60%', // Medium border
-        muted: '31 40% 65%',
-        mutedForeground: '31 30% 30%', // Darker muted foreground for light background
-      },
-      gradientBackground: true, // فعال کردن بک‌گراند گرادیان پویا
-      gradientConfig: {
-        gradientBackgroundStart: "rgb(220, 194, 132)", // #DCC284
-        gradientBackgroundEnd: "rgb(226, 163, 111)", // #E2A36F
-        firstColor: "60, 175, 163", // #3CAFA3
-        secondColor: "237, 86, 59", // #ED563B
-        thirdColor: "102, 219, 255", // #66DBFF
-        size: "80%",
-        blendingValue: "soft-light",
-        speed: 1.0,
-        maxDistance: 400,
-        numberOfCircles: 3,
-      },
-    },
-  },
-  {
-    id: 'spectrum',
-    name: 'طیفی',
-    config: {
-      ...defaultTheme,
-      colors: {
-        ...defaultTheme.colors,
-        background: '270 40% 8%', // Dark purple background for spectrum theme
-        foreground: '0 0% 98%', // White text
-        primary: '270 80% 60%', // Purple
-        primaryForeground: '0 0% 98%',
-        accent: '350 70% 55%', // Pink-red accent
-        accentForeground: '0 0% 98%',
-        card: '270 35% 12%', // Dark card for contrast
-        cardForeground: '0 0% 98%', // White text on cards
-        border: '270 30% 20%', // Darker border
-        muted: '270 20% 55%',
-        mutedForeground: '270 15% 75%', // Lighter muted foreground for dark background
-      },
-      spectrumBackground: true, // فعال کردن بک‌گراند Spectrum
-      spectrumConfig: {
-        colors: ['#ff6b9d', '#c084fc', '#60a5fa', '#34d399'],
-        rotation: 0,
-        autoRotate: 0,
-        speed: 0.15,
-        scale: 1.2,
-        frequency: 0.8,
-        warpStrength: 0.6,
-        mouseInfluence: 0.8,
-        parallax: 0.4,
-        noise: 0.05,
-      },
     },
   },
 ]
