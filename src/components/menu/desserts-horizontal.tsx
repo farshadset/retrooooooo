@@ -417,7 +417,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                             </div>
                           </div>
                         ) : (
-                          <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full">
+                          <span className="text-sm sm:text-base font-bold text-green-600 bg-green-100 border border-green-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full min-h-[28px] sm:min-h-[32px] flex items-center">
                             {item.price.toLocaleString('en-US')} تومان
                           </span>
                         )}
