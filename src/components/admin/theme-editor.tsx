@@ -995,7 +995,7 @@ export function ThemeEditor({
 
 
 
-  const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | 'spectrum' | 'gradient' | 'background-image' | null>(null)
+  const [activeSection, setActiveSection] = useState<'colors' | 'header' | 'typography' | 'presets' | 'templates' | 'items' | 'desserts' | 'storage' | 'spectrum' | 'background-image' | null>(null)
   
   // State برای نگه‌داری فونت قبلی تا زمانی که ذخیره شود
   const [previousFont, setPreviousFont] = useState<{ customFontUrl?: string; customFontName?: string } | null>(null)
@@ -1599,7 +1599,6 @@ export function ThemeEditor({
                         <div className="flex justify-center">
                           <div 
                             className="glass-radio-group"
-                            data-gradient-theme="false"
                           >
                             <input 
                               type="radio" 
@@ -1625,9 +1624,6 @@ export function ThemeEditor({
                             />
                             <label 
                               htmlFor="glass-gold"
-                              style={currentTheme.gradientBackground ? { 
-                                color: currentTheme.header.type === 'logo' ? '#34C759' : '#080702'
-                              } : undefined}
                             >
                               فقط لوگو
                             </label>
@@ -1642,9 +1638,6 @@ export function ThemeEditor({
                             />
                             <label 
                               htmlFor="glass-platinum"
-                              style={currentTheme.gradientBackground ? { 
-                                color: currentTheme.header.type === 'textAndLogo' ? '#34C759' : '#080702'
-                              } : undefined}
                             >
                               متن و لوگو
                             </label>
@@ -2157,7 +2150,6 @@ export function ThemeEditor({
                       <div className="flex justify-center">
                         <div 
                           className="glass-radio-group"
-                          data-gradient-theme={currentTheme.gradientBackground ? "true" : "false"}
                         >
                           <input 
                             type="radio" 
@@ -2183,9 +2175,6 @@ export function ThemeEditor({
                           />
                           <label 
                             htmlFor="glass-navbar-icon"
-                            style={currentTheme.gradientBackground ? { 
-                              color: navbarStyle === 'icon-only' ? '#34C759' : '#080702'
-                            } : undefined}
                           >
                             فقط آیکن
                           </label>
@@ -2200,9 +2189,6 @@ export function ThemeEditor({
                           />
                           <label 
                             htmlFor="glass-navbar-icon-text"
-                            style={currentTheme.gradientBackground ? { 
-                              color: navbarStyle === 'icon-with-text' ? '#34C759' : '#080702'
-                            } : undefined}
                           >
                             متن و آیکن
                           </label>
