@@ -65,32 +65,36 @@ interface MenuDataProviderProps {
   children: ReactNode
 }
 
-export function MenuDataProvider({ children }: MenuDataProviderProps) {
-  // Original data (saved state)
-  const [originalData, setOriginalData] = useState({
-    menuItems: menuData.items,
-    categories: menuData.categories,
-    navbarStyle: 'text-only' as NavbarStyle,
-    selectedTemplate: 'default' as TemplateType,
-    dessertsConfig: {
-      isVisible: true,
-      title: 'کیک و دسر',
-      description: 'آیتم خوشمزه برای انتخاب شما',
-      order: 1,
-      icon: 'cake'
-    } as DessertsSectionConfig,
-    dessertsDiscountConfig: {
-      isActive: false,
-      percentage: 10
-    } as DessertsDiscountConfig,
-    categoryDiscounts: {} as Record<string, CategoryDiscount>
-  })
+// Default data structure - defined outside component to ensure stability
+const defaultData = {
+  menuItems: menuData.items,
+  categories: menuData.categories,
+  navbarStyle: 'text-only' as NavbarStyle,
+  selectedTemplate: 'default' as TemplateType,
+  dessertsConfig: {
+    isVisible: true,
+    title: 'کیک و دسر',
+    description: 'آیتم خوشمزه برای انتخاب شما',
+    order: 1,
+    icon: 'cake'
+  } as DessertsSectionConfig,
+  dessertsDiscountConfig: {
+    isActive: false,
+    percentage: 10
+  } as DessertsDiscountConfig,
+  categoryDiscounts: {} as Record<string, CategoryDiscount>
+}
 
-  // Current data (working state)
-  const [currentData, setCurrentData] = useState(originalData)
+export function MenuDataProvider({ children }: MenuDataProviderProps) {
+
+  // Original data (saved state) - start as null to prevent showing stale data
+  const [originalData, setOriginalData] = useState<typeof defaultData | null>(null)
+
+  // Current data (working state) - start as null to prevent showing stale data
+  const [currentData, setCurrentData] = useState<typeof defaultData | null>(null)
   
-  // Pending changes
-  const [pendingChanges, setPendingChanges] = useState<Partial<typeof originalData>>({})
+  // Pending changes - use defaultData type to avoid null issues
+  const [pendingChanges, setPendingChanges] = useState<Partial<typeof defaultData>>({})
   
   // Unsaved changes flag
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
@@ -139,26 +143,6 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
     }, 3000) // 3 second timeout for iOS Safari (reduced from 5s)
 
     try {
-      // Default fallback data
-      const defaultData = {
-        menuItems: menuData.items,
-        categories: menuData.categories,
-        navbarStyle: 'text-only' as NavbarStyle,
-        selectedTemplate: 'default' as TemplateType,
-        dessertsConfig: {
-          isVisible: true,
-          title: 'کیک و دسر',
-          description: 'آیتم خوشمزه برای انتخاب شما',
-          order: 1,
-          icon: 'cake'
-        } as DessertsSectionConfig,
-        dessertsDiscountConfig: {
-          isActive: false,
-          percentage: 10
-        } as DessertsDiscountConfig,
-        categoryDiscounts: {} as Record<string, CategoryDiscount>
-      }
-
       // First try Supabase (primary source of truth)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
       let supabaseLoaded = false
@@ -311,8 +295,10 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             setIsLoading(false)
           }
         } else {
-          // No saved data in localStorage, mark loading as complete (will show default data)
+          // No saved data in localStorage, use default data
           console.log('ℹ️ No saved menu data found, using defaults')
+          setOriginalData(defaultData)
+          setCurrentData(defaultData)
           clearTimeout(loadingTimeout)
           setIsLoading(false)
         }
@@ -432,14 +418,19 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
   // Check for unsaved changes
   useEffect(() => {
+    // Don't check for changes if data is still loading
+    if (!currentData || !originalData) {
+      return
+    }
+    
     const hasChanges = JSON.stringify(currentData) !== JSON.stringify(originalData)
     setHasUnsavedChanges(hasChanges)
     
     // Update pending changes
     if (hasChanges) {
-      const changes: Partial<typeof originalData> = {}
+      const changes: Partial<typeof defaultData> = {}
       Object.keys(currentData).forEach(key => {
-        const k = key as keyof typeof currentData
+        const k = key as keyof typeof defaultData
         if (JSON.stringify(currentData[k]) !== JSON.stringify(originalData[k])) {
           (changes as any)[k] = currentData[k]
         }
@@ -454,7 +445,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   // updateSavedState: if true, updates the saved state in storage (used by explicit Save)
   //                   if false, skips saving (used by auto-save to prevent overwriting saved state)
   const saveToStorage = useCallback(async (updateSavedState: boolean = true) => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && currentData) {
       // If this is auto-save (backup only), don't update the saved state in storage
       // This ensures that unsaved changes are not persisted and will be discarded on refresh
       if (!updateSavedState) {
@@ -495,36 +486,49 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
             console.log('✅ Menu data saved to Supabase successfully (saved state updated)')
             // Only sync to localStorage after successful Supabase save
             // This ensures localStorage is always in sync with Supabase
-            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-            console.log('✅ localStorage synced with Supabase')
+            if (currentData) {
+              localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+              console.log('✅ localStorage synced with Supabase')
+            }
             return
           } else {
             console.error('❌ Supabase save failed:', result.error)
             // If Supabase save fails, still save to localStorage as backup
-            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            if (currentData) {
+              localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+              console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+            }
             throw new Error(result.error || 'Failed to save to Supabase')
           }
         } catch (error) {
           console.error('❌ Failed to save menu data to Supabase:', error)
           // If Supabase save fails, still save to localStorage as backup
-          localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-          console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+          if (currentData) {
+            localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+            console.warn('⚠️ Saved to localStorage as backup. Please check Supabase connection.')
+          }
           throw error // Re-throw to let caller handle
         }
       } else {
         // No Supabase configured - use localStorage only
-        localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
-        console.log('✅ Menu data saved to localStorage (Supabase not configured, saved state updated)')
+        if (currentData) {
+          localStorage.setItem('retro-menu-data', JSON.stringify(currentData))
+          console.log('✅ Menu data saved to localStorage (Supabase not configured, saved state updated)')
+        }
       }
     }
   }, [currentData])
 
   // Auto-save effect: automatically save changes to database after debounce period
   useEffect(() => {
-    // Skip auto-save if there are no changes or if already saving
+    // Skip auto-save if data is still loading or if already saving
+    if (!currentData || !originalData || isSavingRef.current) {
+      return
+    }
+    
+    // Skip auto-save if there are no changes
     const hasChanges = JSON.stringify(currentData) !== JSON.stringify(originalData)
-    if (!hasChanges || isSavingRef.current) {
+    if (!hasChanges) {
       return
     }
 
@@ -566,7 +570,7 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
 
   // Update functions
   const updateMenuItems = (items: MenuItem[]) => {
-    setCurrentData(prev => ({ ...prev, menuItems: items }))
+    setCurrentData(prev => prev ? { ...prev, menuItems: items } : null)
   }
 
   const updateCategories = (categories: Category[]) => {
@@ -576,31 +580,32 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
       if (b.id === 'desserts') return 1
       return 0
     })
-    setCurrentData(prev => ({ ...prev, categories: sortedCategories }))
+    setCurrentData(prev => prev ? { ...prev, categories: sortedCategories } : null)
   }
 
   const updateNavbarStyle = (style: NavbarStyle) => {
-    setCurrentData(prev => ({ ...prev, navbarStyle: style }))
+    setCurrentData(prev => prev ? { ...prev, navbarStyle: style } : null)
   }
 
   const updateTemplate = (template: TemplateType) => {
-    setCurrentData(prev => ({ ...prev, selectedTemplate: template }))
+    setCurrentData(prev => prev ? { ...prev, selectedTemplate: template } : null)
   }
 
   const updateDessertsConfig = (config: DessertsSectionConfig) => {
-    setCurrentData(prev => ({ ...prev, dessertsConfig: config }))
+    setCurrentData(prev => prev ? { ...prev, dessertsConfig: config } : null)
   }
 
   const updateDessertsDiscountConfig = (config: DessertsDiscountConfig) => {
-    setCurrentData(prev => ({ ...prev, dessertsDiscountConfig: config }))
+    setCurrentData(prev => prev ? { ...prev, dessertsDiscountConfig: config } : null)
   }
 
   const updateCategoryDiscounts = (discounts: Record<string, CategoryDiscount>) => {
-    setCurrentData(prev => ({ ...prev, categoryDiscounts: discounts }))
+    setCurrentData(prev => prev ? { ...prev, categoryDiscounts: discounts } : null)
   }
 
   // Change confirmation functions
   const confirmChanges = async () => {
+    if (!currentData) return
     // Update originalData to match currentData (this becomes the new saved state)
     setOriginalData(currentData)
     setHasUnsavedChanges(false)
@@ -611,26 +616,28 @@ export function MenuDataProvider({ children }: MenuDataProviderProps) {
   }
 
   const cancelChanges = () => {
+    if (!originalData) return
     setCurrentData(originalData)
     setHasUnsavedChanges(false)
     setPendingChanges({})
   }
 
   const resetToOriginal = () => {
+    if (!originalData) return
     setCurrentData(originalData)
     setHasUnsavedChanges(false)
     setPendingChanges({})
   }
 
   const value: MenuDataContextType = {
-    // Current data
-    menuItems: currentData.menuItems,
-    categories: currentData.categories,
-    navbarStyle: currentData.navbarStyle,
-    selectedTemplate: currentData.selectedTemplate,
-    dessertsConfig: currentData.dessertsConfig,
-    dessertsDiscountConfig: currentData.dessertsDiscountConfig,
-    categoryDiscounts: currentData.categoryDiscounts,
+    // Current data - use default data if still loading
+    menuItems: currentData?.menuItems ?? defaultData.menuItems,
+    categories: currentData?.categories ?? defaultData.categories,
+    navbarStyle: currentData?.navbarStyle ?? defaultData.navbarStyle,
+    selectedTemplate: currentData?.selectedTemplate ?? defaultData.selectedTemplate,
+    dessertsConfig: currentData?.dessertsConfig ?? defaultData.dessertsConfig,
+    dessertsDiscountConfig: currentData?.dessertsDiscountConfig ?? defaultData.dessertsDiscountConfig,
+    categoryDiscounts: currentData?.categoryDiscounts ?? defaultData.categoryDiscounts,
     
     // Loading state
     isLoading,
