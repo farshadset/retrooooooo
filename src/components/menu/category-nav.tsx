@@ -547,7 +547,15 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
           onWheel={handleWheel}
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          style={{ 
+            scrollbarWidth: 'none', 
+            msOverflowStyle: 'none',
+            WebkitOverflowScrolling: 'touch',
+            willChange: 'scroll-position',
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
+            touchAction: 'pan-x'
+          }}
         >
           {categories.map((category) => {
             const isActive = selectedCategory === category.id

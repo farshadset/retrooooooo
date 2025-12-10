@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Star, Sparkles, Flame, Gift, Heart, Cake, Co
 import { useTheme } from '@/contexts/ThemeContext'
 import { useMenuData } from '@/contexts/MenuDataContext'
 import { useSelectedCard } from '@/contexts/SelectedCardContext'
+import { useIOSDetection } from '@/hooks/useIOSDetection'
 import { DessertsSectionConfig, MenuItem } from '@/types/menu'
 
 interface DessertsHorizontalProps {
@@ -53,6 +54,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   const { currentTheme } = useTheme()
   const { menuItems, dessertsDiscountConfig } = useMenuData()
   const { selectedCardId, setSelectedCardId } = useSelectedCard()
+  const iosConfig = useIOSDetection()
   
   // Use refs for drag state to avoid re-renders (causes choppy scrolling)
   const isDraggingRef = useRef(false)
@@ -61,6 +63,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   const scrollLeftRef = useRef(0)
   const isHorizontalDragRef = useRef(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const rafIdRef = useRef<number | null>(null)
 
   // Get all desserts items from props or fallback to context
   const dessertsItems = items.filter((item: MenuItem) => item.category === 'desserts').length > 0 
@@ -158,9 +161,25 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
     
     // Only scroll if it's a horizontal drag
     if (isHorizontalDragRef.current) {
+      // Cancel any pending animation frame
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current)
+      }
+      
       // Direct scroll update - 1:1 ratio for natural feel
       const walk = e.touches[0].pageX - startXRef.current
-      scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
+      
+      // For iOS, use requestAnimationFrame for smoother scrolling
+      if (iosConfig.isIOS) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
+          }
+        })
+      } else {
+        // For other platforms, direct update is fine
+        scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk
+      }
     }
     // If vertical drag, allow default page scroll behavior
   }
@@ -168,6 +187,11 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
   const handleTouchEnd = () => {
     isDraggingRef.current = false
     isHorizontalDragRef.current = false
+    // Cancel any pending animation frame
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current)
+      rafIdRef.current = null
+    }
   }
 
   // Handle card selection
@@ -283,7 +307,11 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
               style={{ 
                 scrollbarWidth: 'none', 
                 msOverflowStyle: 'none',
-                WebkitOverflowScrolling: 'touch'
+                WebkitOverflowScrolling: 'touch',
+                willChange: 'scroll-position',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+                touchAction: 'pan-x'
               }}
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}

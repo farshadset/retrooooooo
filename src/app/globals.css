@@ -1411,6 +1411,53 @@
     margin-top: 0 !important;
     padding-top: 0.25rem !important;
   }
+
+  /* iOS-specific optimizations for horizontal scrolling - smooth performance */
+  .is-ios [class*="overflow-x-auto"],
+  .is-ios .no-scrollbar,
+  .is-ios .scrollbar-hide {
+    /* Hardware acceleration for smooth scrolling */
+    -webkit-overflow-scrolling: touch !important;
+    will-change: scroll-position;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* Smooth scrolling behavior */
+    scroll-behavior: smooth;
+    /* Optimize touch interactions */
+    touch-action: pan-x;
+    /* Prevent flickering */
+    -webkit-perspective: 1000px;
+    perspective: 1000px;
+    /* Force GPU acceleration */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* iOS-specific optimization for category navigation horizontal scroll */
+  .is-ios .sticky-nav [class*="overflow-x-auto"],
+  .is-ios .sticky-nav .no-scrollbar {
+    -webkit-overflow-scrolling: touch !important;
+    will-change: scroll-position !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    touch-action: pan-x !important;
+  }
+
+  /* iOS-specific optimization for desserts horizontal scroll container */
+  .is-ios .desserts-horizontal-section [class*="overflow-x-auto"],
+  .is-ios .desserts-horizontal-section .scrollbar-hide {
+    -webkit-overflow-scrolling: touch !important;
+    will-change: scroll-position !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    touch-action: pan-x !important;
+  }
 }
 
 /* Neumorphic Button Styles */
