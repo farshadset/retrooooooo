@@ -11,11 +11,20 @@ authenticator.options = {
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, password, token } = await request.json()
+    const { username, password, token, useAlternativeMethod } = await request.json()
 
-    if (!username || !password || !token) {
+    // اگر از روش جایگزین استفاده می‌شود، token اختیاری است
+    if (!username || !password) {
       return NextResponse.json(
-        { error: 'نام کاربری، رمز عبور و کد تأیید الزامی است' },
+        { error: 'نام کاربری و رمز عبور الزامی است' },
+        { status: 400 }
+      )
+    }
+
+    // اگر از روش عادی استفاده می‌شود، token الزامی است
+    if (!useAlternativeMethod && !token) {
+      return NextResponse.json(
+        { error: 'کد تأیید 2FA الزامی است' },
         { status: 400 }
       )
     }
@@ -76,25 +85,28 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // بررسی وجود secret
-    if (!admin.two_factor_secret) {
-      return NextResponse.json(
-        { error: 'خطا در اطلاعات 2FA' },
-        { status: 400 }
-      )
-    }
+    // اگر از روش جایگزین استفاده نمی‌شود، باید کد OTP را بررسی کنیم
+    if (!useAlternativeMethod) {
+      // بررسی وجود secret
+      if (!admin.two_factor_secret) {
+        return NextResponse.json(
+          { error: 'خطا در اطلاعات 2FA' },
+          { status: 400 }
+        )
+      }
 
-    // بررسی اعتبار کد OTP
-    const isValid = authenticator.verify({
-      token,
-      secret: admin.two_factor_secret,
-    })
+      // بررسی اعتبار کد OTP
+      const isValid = authenticator.verify({
+        token,
+        secret: admin.two_factor_secret,
+      })
 
-    if (!isValid) {
-      return NextResponse.json(
-        { error: 'کد تأیید نامعتبر است. لطفاً کد جدیدی از Google Authenticator دریافت کنید.' },
-        { status: 401 }
-      )
+      if (!isValid) {
+        return NextResponse.json(
+          { error: 'کد تأیید نامعتبر است. لطفاً کد جدیدی از Google Authenticator دریافت کنید.' },
+          { status: 401 }
+        )
+      }
     }
 
     // غیرفعال کردن 2FA و پاک کردن secret

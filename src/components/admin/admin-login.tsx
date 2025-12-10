@@ -110,6 +110,9 @@ export function AdminLogin({
   const [passwordResetToken, setPasswordResetToken] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [useAlternativeDisableMethod, setUseAlternativeDisableMethod] = useState(false)
+  const [disableUsername, setDisableUsername] = useState('')
+  const [disablePassword, setDisablePassword] = useState('')
 
   // Picture Password states
   const [showPicturePasswordSetup, setShowPicturePasswordSetup] = useState(false)
@@ -356,18 +359,43 @@ export function AdminLogin({
 
   const handleTwoFactorDisable = async () => {
     setError('')
-    if (!twoFactorToken || twoFactorToken.length !== 6) {
-      setError('لطفاً کد 6 رقمی را وارد کنید')
-      return
+    
+    // اگر از روش جایگزین استفاده می‌شود
+    if (useAlternativeDisableMethod) {
+      if (!disableUsername || !disableUsername.trim()) {
+        setError('لطفاً نام کاربری را وارد کنید')
+        return
+      }
+      if (!disablePassword || !disablePassword.trim()) {
+        setError('لطفاً رمز عبور را وارد کنید')
+        return
+      }
+    } else {
+      // روش عادی با کد 2FA
+      if (!twoFactorToken || twoFactorToken.length !== 6) {
+        setError('لطفاً کد 6 رقمی را وارد کنید')
+        return
+      }
     }
 
     try {
+      const requestBody: any = {
+        username: useAlternativeDisableMethod ? disableUsername : username,
+        password: useAlternativeDisableMethod ? disablePassword : password,
+        useAlternativeMethod: useAlternativeDisableMethod
+      }
+      
+      // فقط اگر از روش عادی استفاده می‌شود، token را اضافه می‌کنیم
+      if (!useAlternativeDisableMethod) {
+        requestBody.token = twoFactorToken
+      }
+
       const response = await fetch('/api/admin/2fa/disable', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username, password, token: twoFactorToken }),
+        body: JSON.stringify(requestBody),
       })
 
       const data = await response.json()
@@ -376,11 +404,14 @@ export function AdminLogin({
         setTwoFactorEnabled(false)
         setTwoFactorVerified(false)
         setTwoFactorToken('')
+        setDisableUsername('')
+        setDisablePassword('')
+        setUseAlternativeDisableMethod(false)
         setShowTwoFactorModal(false)
         setError('')
         alert('2FA با موفقیت غیرفعال شد')
       } else {
-        setError(data.error || 'کد تأیید نامعتبر است')
+        setError(data.error || 'خطا در غیرفعال‌سازی 2FA')
       }
     } catch (error) {
       console.error('2FA Disable error:', error)
@@ -1333,6 +1364,9 @@ export function AdminLogin({
               setTwoFactorQrCode(null)
               setTwoFactorSecret(null)
               setTwoFactorToken('')
+              setUseAlternativeDisableMethod(false)
+              setDisableUsername('')
+              setDisablePassword('')
             }
           }}
         >
@@ -1356,6 +1390,9 @@ export function AdminLogin({
                 setTwoFactorQrCode(null)
                 setTwoFactorSecret(null)
                 setTwoFactorToken('')
+                setUseAlternativeDisableMethod(false)
+                setDisableUsername('')
+                setDisablePassword('')
               }}
               className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent"
               style={{ color: '#080702' }}
@@ -1373,32 +1410,99 @@ export function AdminLogin({
                     <ShieldCheck size={20} />
                     <span className="font-medium">2FA فعال است</span>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-black mb-2">
-                      کد تأیید 2FA برای غیرفعال کردن
-                    </label>
-                    <input
-                      type="text"
-                      value={twoFactorToken}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, '').slice(0, 6)
-                        setTwoFactorToken(value)
-                      }}
-                      className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
-                      placeholder="000000"
-                      maxLength={6}
-                    />
-                  </div>
-                  {error && (
-                    <p className="text-red-500 text-sm text-center">{error}</p>
+                  
+                  {!useAlternativeDisableMethod ? (
+                    // روش عادی با کد 2FA
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-black mb-2">
+                          کد تأیید 2FA برای غیرفعال کردن
+                        </label>
+                        <input
+                          type="text"
+                          value={twoFactorToken}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+                            setTwoFactorToken(value)
+                          }}
+                          className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                          placeholder="000000"
+                          maxLength={6}
+                        />
+                      </div>
+                      {error && (
+                        <p className="text-red-500 text-sm text-center">{error}</p>
+                      )}
+                      <Button 
+                        onClick={handleTwoFactorDisable} 
+                        className="w-full bg-red-600 hover:bg-red-700"
+                        disabled={!twoFactorToken || twoFactorToken.length !== 6}
+                      >
+                        غیرفعال کردن 2FA
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUseAlternativeDisableMethod(true)
+                          setError('')
+                          setTwoFactorToken('')
+                        }}
+                        className="w-full text-sm text-blue-600 hover:text-blue-800 underline transition-colors text-center"
+                      >
+                        روش دیگر
+                      </button>
+                    </>
+                  ) : (
+                    // روش جایگزین با نام کاربری و رمز عبور
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-black mb-2">
+                          نام کاربری
+                        </label>
+                        <input
+                          type="text"
+                          value={disableUsername}
+                          onChange={(e) => setDisableUsername(e.target.value)}
+                          className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                          placeholder="نام کاربری"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-black mb-2">
+                          رمز عبور
+                        </label>
+                        <input
+                          type="password"
+                          value={disablePassword}
+                          onChange={(e) => setDisablePassword(e.target.value)}
+                          className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                          placeholder="رمز عبور"
+                        />
+                      </div>
+                      {error && (
+                        <p className="text-red-500 text-sm text-center">{error}</p>
+                      )}
+                      <Button 
+                        onClick={handleTwoFactorDisable} 
+                        className="w-full bg-red-600 hover:bg-red-700"
+                        disabled={!disableUsername || !disablePassword}
+                      >
+                        غیرفعال کردن 2FA
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUseAlternativeDisableMethod(false)
+                          setError('')
+                          setDisableUsername('')
+                          setDisablePassword('')
+                        }}
+                        className="w-full text-sm text-blue-600 hover:text-blue-800 underline transition-colors text-center"
+                      >
+                        بازگشت به روش کد 2FA
+                      </button>
+                    </>
                   )}
-                  <Button 
-                    onClick={handleTwoFactorDisable} 
-                    className="w-full bg-red-600 hover:bg-red-700"
-                    disabled={!twoFactorToken || twoFactorToken.length !== 6}
-                  >
-                    غیرفعال کردن 2FA
-                  </Button>
                 </div>
               ) : (
                 // 2FA is not enabled - show setup option
