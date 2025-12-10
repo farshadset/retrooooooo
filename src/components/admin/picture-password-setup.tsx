@@ -30,7 +30,8 @@ export function PicturePasswordSetup({
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [acceptableRadius, setAcceptableRadius] = useState(30)
+  const [acceptableRadius, setAcceptableRadius] = useState<string>('30')
+  const [radiusError, setRadiusError] = useState('')
   const [existingPicturePassword, setExistingPicturePassword] = useState<any>(null)
   const [isLoadingExisting, setIsLoadingExisting] = useState(false)
   
@@ -54,7 +55,8 @@ export function PicturePasswordSetup({
       setSelectedPoint(null)
       setSelectedNumber(null)
       setError('')
-      setAcceptableRadius(30)
+      setAcceptableRadius('30')
+      setRadiusError('')
       setExistingPicturePassword(null)
       setVerifyPassword('')
       setIsVerified(false)
@@ -83,7 +85,7 @@ export function PicturePasswordSetup({
           setImageUrl(data.picturePassword.imageUrl)
         }
         if (data.picturePassword.acceptableRadius) {
-          setAcceptableRadius(data.picturePassword.acceptableRadius)
+          setAcceptableRadius(String(data.picturePassword.acceptableRadius))
         }
         setStep('check')
       } else {
@@ -247,6 +249,23 @@ export function PicturePasswordSetup({
       return
     }
 
+    // اعتبارسنجی شعاع قابل قبول
+    let radiusValue = parseInt(acceptableRadius)
+    
+    // اگر خالی بود یا نامعتبر بود، به 30 برگردان
+    if (isNaN(radiusValue) || !acceptableRadius || acceptableRadius.trim() === '') {
+      radiusValue = 30
+      setAcceptableRadius('30')
+    }
+    
+    if (radiusValue < 30) {
+      setRadiusError('شعاع باید بالای 30 پیکسل باشد')
+      setError('لطفاً شعاع قابل قبول را اصلاح کنید')
+      return
+    }
+    
+    setRadiusError('')
+
     setLoading(true)
     setError('')
 
@@ -274,7 +293,7 @@ export function PicturePasswordSetup({
           pointX: selectedPoint.x,
           pointY: selectedPoint.y,
           selectedNumber,
-          acceptableRadius
+          acceptableRadius: radiusValue
         }),
       })
 
@@ -578,13 +597,40 @@ export function PicturePasswordSetup({
                       شعاع قابل قبول (پیکسل) - پیش‌فرض: 30
                     </label>
                     <input
-                      type="number"
-                      min="10"
-                      max="100"
+                      type="text"
                       value={acceptableRadius}
-                      onChange={(e) => setAcceptableRadius(parseInt(e.target.value) || 30)}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '') // فقط اعداد
+                        setAcceptableRadius(value)
+                        setRadiusError('')
+                        
+                        // اعتبارسنجی در زمان تایپ
+                        if (value && parseInt(value) < 30) {
+                          setRadiusError('شعاع باید بالای 30 پیکسل باشد')
+                        } else {
+                          setRadiusError('')
+                        }
+                      }}
+                      onBlur={(e) => {
+                        // اگر خالی بود، به 30 برگردان
+                        if (!e.target.value || e.target.value.trim() === '') {
+                          setAcceptableRadius('30')
+                          setRadiusError('')
+                        } else {
+                          const numValue = parseInt(e.target.value)
+                          if (isNaN(numValue) || numValue < 30) {
+                            setRadiusError('شعاع باید بالای 30 پیکسل باشد')
+                          } else {
+                            setRadiusError('')
+                          }
+                        }
+                      }}
                       className="w-full px-4 py-3 border-none outline-none rounded-[15px] bg-[#ccc] shadow-[inset_2px_5px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 text-[#333] focus:bg-white"
+                      placeholder="30"
                     />
+                    {radiusError && (
+                      <p className="text-red-500 text-sm mt-1">{radiusError}</p>
+                    )}
                   </div>
                   
                   <div className="flex gap-2">
