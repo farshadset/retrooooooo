@@ -57,9 +57,11 @@ interface CategoryNavProps {
 export default function CategoryNav({ categories, selectedCategory, onCategoryChange, navbarStyle = 'icon-with-text', onDisableScrollSpy }: CategoryNavProps) {
   const { currentTheme } = useTheme()
   const navRef = useRef<HTMLDivElement>(null)
+  const navElementRef = useRef<HTMLElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
+  const [isScrolled, setIsScrolled] = useState(false)
   
   // Touch interaction states for mobile
   const [touchedButton, setTouchedButton] = useState<string | null>(null)
@@ -151,6 +153,65 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
       return () => clearTimeout(timeoutId)
     }
   }, [selectedCategory, scrollActiveItemIntoView])
+
+  // Desktop scroll detection for sticky navbar behavior
+  useEffect(() => {
+    // Only apply to desktop (≥768px)
+    const isDesktop = () => window.innerWidth >= 768
+    
+    if (!isDesktop() || !navElementRef.current) return
+
+    const handleScroll = () => {
+      if (!isDesktop()) return
+      
+      const scrollY = window.scrollY || window.pageYOffset
+      const header = document.querySelector('header') as HTMLElement
+      
+      if (!header || !navElementRef.current) return
+
+      // Calculate header height
+      const headerHeight = header.offsetHeight
+      const threshold = headerHeight - 10 // Small threshold to prevent flickering
+      
+      // If scrolled past header, make navbar fixed at top
+      if (scrollY > threshold) {
+        if (!isScrolled) {
+          setIsScrolled(true)
+        }
+        // Apply fixed positioning to stick to viewport top
+        navElementRef.current.style.position = 'fixed'
+        navElementRef.current.style.top = '0'
+        navElementRef.current.style.left = '0'
+        navElementRef.current.style.right = '0'
+        navElementRef.current.style.width = '100%'
+        navElementRef.current.style.zIndex = '9999'
+      } else {
+        // At top, return to normal flow position (after header)
+        if (isScrolled) {
+          setIsScrolled(false)
+        }
+        // Use relative positioning to keep it in normal flow (after header)
+        navElementRef.current.style.position = 'relative'
+        navElementRef.current.style.top = ''
+        navElementRef.current.style.left = ''
+        navElementRef.current.style.right = ''
+        navElementRef.current.style.width = ''
+        navElementRef.current.style.zIndex = ''
+      }
+    }
+
+    // Initial check
+    handleScroll()
+
+    // Listen to scroll events
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [isScrolled])
 
   // Mobile-optimized scroll function with combined approach
   const performSmoothScroll = useCallback((targetPosition: number, categoryId: string) => {
@@ -472,7 +533,11 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   }
 
   return (
-    <nav className="sticky-nav sticky-nav-backdrop z-40 bg-background/90 backdrop-blur-md shadow-sm">
+    <nav 
+      ref={navElementRef}
+      className="sticky-nav sticky-nav-backdrop z-40 bg-background/90 backdrop-blur-md shadow-sm"
+      style={{ transition: 'box-shadow 0.3s ease-in-out' }}
+    >
       <div className="mobile-container">
         <div 
           ref={navRef}
