@@ -4,12 +4,13 @@
  * این فایل z-index های تمام لایه‌ها را مدیریت می‌کند تا از تداخل جلوگیری شود
  * 
  * سلسله مراتب:
- * 1. صفحه اصلی: z-index پایه (0-40)
- * 2. Theme Editor: پاپ‌آپ اصلی (50)
- * 3. پاپ‌آپ‌های درونی Theme Editor: (60)
- * 4. ItemManagement: (70)
- * 5. پاپ‌آپ‌های درونی ItemManagement: (80)
- * 6. پاپ‌آپ‌های فوری/تأییدیه: (90)
+ * 1. صفحه اصلی: z-index پایه (0-20)
+ * 2. Admin Panel: پاپ‌آپ اصلی ادمین (30)
+ * 3. Theme Editor: پاپ‌آپ اصلی (50)
+ * 4. پاپ‌آپ‌های درونی Theme Editor: (60)
+ * 5. ItemManagement: (70)
+ * 6. پاپ‌آپ‌های درونی ItemManagement: (80)
+ * 7. پاپ‌آپ‌های فوری/تأییدیه: (90)
  */
 
 export const Z_INDEX = {
@@ -17,6 +18,9 @@ export const Z_INDEX = {
   BASE: 0,
   NAVBAR: 10,
   SIDEBAR: 20,
+  
+  // پاپ‌آپ اصلی Admin Panel
+  ADMIN_PANEL: 30,
   
   // پاپ‌آپ اصلی Theme Editor
   THEME_EDITOR: 50,
@@ -27,7 +31,7 @@ export const Z_INDEX = {
   // ItemManagement (پاپ‌آپ مدیریت منو که از Theme Editor باز می‌شود)
   ITEM_MANAGEMENT: 70,
   
-  // پاپ‌آپ‌های درونی ItemManagement (افزودن آیتم جدید، ویرایش آیتم و غیره)
+  // پاپ‌آپ‌های درونی ItemManagement (افزودن بخش جدید، افزودن آیتم جدید، ویرایش آیتم و غیره)
   ITEM_MANAGEMENT_NESTED: 80,
   
   // پاپ‌آپ‌های فوری و تأییدیه (بالاتر از همه)

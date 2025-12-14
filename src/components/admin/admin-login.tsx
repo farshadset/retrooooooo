@@ -12,6 +12,7 @@ import { useMenuData } from '@/contexts/MenuDataContext'
 import { uploadImage } from '@/lib/image-upload'
 import { PicturePasswordSetup } from './picture-password-setup'
 import { PicturePasswordLogin } from './picture-password-login'
+import { Z_INDEX } from '@/constants/z-index'
 // Lazy load biometric components to prevent iOS Safari issues on page load
 // These components import @simplewebauthn/browser which can cause issues in iOS Safari
 const FaceLogin = React.lazy(() => import('./face-login').then(module => ({ default: module.FaceLogin })))
@@ -540,12 +541,19 @@ export function AdminLogin({
            <>
              {/* Backdrop overlay */}
              <div 
-               className="modal-overlay bg-black/20 backdrop-blur-sm z-[999998]" 
-               style={{ zIndex: 999998 }}
-               onClick={() => setShowAdminPanel(false)}
+               className="modal-overlay bg-black/20 backdrop-blur-sm" 
+               style={{ 
+                 zIndex: Z_INDEX.ADMIN_PANEL - 1,
+                 pointerEvents: showThemeEditor ? 'none' : 'auto'
+               }}
+               onClick={() => {
+                 if (!showThemeEditor) {
+                   setShowAdminPanel(false)
+                 }
+               }}
              />
-             <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4" style={{ zIndex: 999999, position: 'fixed' }}>
-               <Card className="modal-content w-full max-w-sm sm:max-w-md lg:w-96 max-h-96 overflow-y-auto bg-card/95 backdrop-blur-md border border-border shadow-xl relative z-[999999]" style={{ zIndex: 999999 }}>
+             <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: Z_INDEX.ADMIN_PANEL, position: 'fixed' }}>
+               <Card className="modal-content w-full max-w-sm sm:max-w-md lg:w-96 max-h-96 overflow-y-auto bg-card/95 backdrop-blur-md border border-border shadow-xl relative" style={{ zIndex: Z_INDEX.ADMIN_PANEL }}>
               <CardHeader>
                 <CardTitle className="text-center text-lg">پنل ادمین</CardTitle>
               </CardHeader>

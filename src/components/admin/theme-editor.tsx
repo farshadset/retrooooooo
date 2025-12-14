@@ -3941,10 +3941,16 @@ export function ThemeEditor({
               className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
 
               style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
                 zIndex: Z_INDEX.THEME_EDITOR_NESTED,
                 background: 'rgba(0, 0, 0, 0.5)',
                 WebkitBackdropFilter: 'blur(10px)',
-                backdropFilter: 'blur(10px)'
+                backdropFilter: 'blur(10px)',
+                pointerEvents: 'auto'
               }}
 
               onClick={(e) => {
@@ -3966,10 +3972,21 @@ export function ThemeEditor({
               <div 
                 className="w-[500px] max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl flex flex-col overflow-hidden"
                 style={{
+                  position: 'relative',
+                  zIndex: Z_INDEX.THEME_EDITOR_NESTED + 1,
                   background: 'rgba(255,255,255,0.6)',
                   WebkitBackdropFilter: 'blur(50px)',
                   backdropFilter: 'blur(50px)',
-                  border: '1px solid rgba(255,255,255,0.3)'
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  pointerEvents: 'auto'
+                }}
+                onClick={(e) => {
+                  // Prevent modal from closing when clicking on the card itself
+                  e.stopPropagation()
+                }}
+                onMouseDown={(e) => {
+                  // Prevent clicks from propagating to elements behind
+                  e.stopPropagation()
                 }}
               >
 
