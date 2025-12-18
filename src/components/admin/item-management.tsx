@@ -1825,11 +1825,6 @@ export function ItemManagement({
         <div 
           className="fixed inset-0 flex items-center justify-center p-4 theme-editor-modal-overlay"
           style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
             zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED,
             background: 'rgba(0, 0, 0, 0.5)',
             WebkitBackdropFilter: 'blur(10px)',
@@ -1845,22 +1840,18 @@ export function ItemManagement({
         >
 
           <Card 
-            className="w-96 max-w-[90vw] shadow-2xl relative"
+            className="w-96 max-w-[90vw] shadow-2xl"
             style={{
-              position: 'relative',
-              zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED + 1,
               background: 'rgba(255,255,255,0.7)',
               WebkitBackdropFilter: 'blur(50px)',
               backdropFilter: 'blur(50px)',
               border: '1px solid rgba(255,255,255,0.35)',
-              pointerEvents: 'auto'
+              pointerEvents: 'auto',
+              position: 'relative',
+              zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED + 1
             }}
             onClick={(e) => {
               // Prevent modal from closing when clicking on the card itself
-              e.stopPropagation()
-            }}
-            onMouseDown={(e) => {
-              // Prevent clicks from propagating to elements behind
               e.stopPropagation()
             }}
           >
@@ -1874,12 +1865,13 @@ export function ItemManagement({
                   setShowAddCategory(false)
                   setCategoryForm({ name: '', description: '', icon: 'coffee' })
                 }}
-                className="absolute top-0 left-0 p-2 h-8 w-8 rounded-full text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent z-10"
+                style={{ color: '#080702' }}
               >
                 <X size={16} />
               </Button>
 
-              <CardTitle className="text-xl font-bold text-gray-800 text-center">افزودن بخش جدید</CardTitle>
+              <CardTitle className="text-xl font-bold text-gray-800">افزودن بخش جدید</CardTitle>
 
             </CardHeader>
 
@@ -1987,7 +1979,7 @@ export function ItemManagement({
 
                   onClick={handleAddCategory} 
 
-                  className="flex-1"
+                  className="flex-1 flex items-center gap-2"
 
                   disabled={!categoryForm.name.trim()}
 
@@ -2011,7 +2003,7 @@ export function ItemManagement({
 
                   }}
 
-                  className="flex-1"
+                  className="flex-1 flex items-center gap-2"
 
                 >
 
@@ -2045,7 +2037,8 @@ export function ItemManagement({
             zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED,
             background: 'rgba(0, 0, 0, 0.5)',
             WebkitBackdropFilter: 'blur(10px)',
-            backdropFilter: 'blur(10px)'
+            backdropFilter: 'blur(10px)',
+            pointerEvents: 'auto'
           }}
           onClick={(e) => {
 
@@ -2073,7 +2066,10 @@ export function ItemManagement({
 
               backdropFilter: 'blur(50px)',
 
-              border: '1px solid rgba(255,255,255,0.35)'
+              border: '1px solid rgba(255,255,255,0.35)',
+              pointerEvents: 'auto',
+              position: 'relative',
+              zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED + 1
 
             }}
 
@@ -2494,7 +2490,8 @@ export function ItemManagement({
                   zIndex: Z_INDEX.ITEM_MANAGEMENT,
                   background: 'rgba(0, 0, 0, 0.5)',
                   WebkitBackdropFilter: 'blur(10px)',
-                  backdropFilter: 'blur(10px)'
+                  backdropFilter: 'blur(10px)',
+                  pointerEvents: 'auto'
                 }}
                 onClick={(e) => {
 
@@ -2520,15 +2517,32 @@ export function ItemManagement({
 
               backdropFilter: 'blur(50px)',
 
-              border: '1px solid rgba(255,255,255,0.35)'
+              border: '1px solid rgba(255,255,255,0.35)',
+              pointerEvents: 'auto',
+              position: 'relative',
+              zIndex: Z_INDEX.ITEM_MANAGEMENT + 1
 
+            }}
+            onClick={(e) => {
+              // Prevent modal from closing when clicking on the card itself
+              e.stopPropagation()
             }}
 
           >
 
-            <CardHeader>
+            <CardHeader className="relative">
 
-              <CardTitle className="text-xl font-bold text-gray-800">ویرایش نوبار</CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCancelCategoryEdit}
+                className="absolute top-2 left-2 p-1 h-8 w-8 hover:bg-transparent z-10"
+                style={{ color: '#080702' }}
+              >
+                <X size={16} />
+              </Button>
+
+              <CardTitle className="text-xl font-bold text-gray-800">ویرایش بخش</CardTitle>
 
             </CardHeader>
 
@@ -2716,7 +2730,8 @@ export function ItemManagement({
               zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED,
               background: 'rgba(0, 0, 0, 0.5)',
               WebkitBackdropFilter: 'blur(10px)',
-              backdropFilter: 'blur(10px)'
+              backdropFilter: 'blur(10px)',
+              pointerEvents: 'auto'
             }}
             onClick={(e) => {
 
@@ -2742,8 +2757,15 @@ export function ItemManagement({
 
                 backdropFilter: 'blur(50px)',
 
-                border: '1px solid rgba(255,255,255,0.35)'
+                border: '1px solid rgba(255,255,255,0.35)',
+                pointerEvents: 'auto',
+                position: 'relative',
+                zIndex: Z_INDEX.ITEM_MANAGEMENT_NESTED + 1
 
+              }}
+              onClick={(e) => {
+                // Prevent modal from closing when clicking on the card itself
+                e.stopPropagation()
               }}
 
             >

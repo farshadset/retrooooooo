@@ -2129,7 +2129,7 @@ export function ThemeEditor({
 
                 <CollapsibleSection 
 
-                  title="مدیریت منو عمودی و نوبار" 
+                  title="مدیریت منو عمودی و نویگیشن بار" 
 
                   icon={Settings}
 
