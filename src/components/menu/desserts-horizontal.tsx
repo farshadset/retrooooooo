@@ -218,7 +218,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
     }
   }
 
-  // Handle wheel events for horizontal scrolling
+  // Handle wheel events for horizontal scrolling with direction detection
   // Use native event listener with { passive: false } to allow preventDefault
   useEffect(() => {
     const container = scrollContainerRef.current
@@ -227,15 +227,25 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
     const handleWheel = (e: WheelEvent) => {
       // Only handle wheel events when the event target is within the container
       const target = e.target as Node
-      if (container.contains(target)) {
+      if (!container.contains(target)) return
+      
+      // Detect scroll direction: check if horizontal scroll (deltaX) is greater than vertical (deltaY)
+      // Also check if shift key is pressed (common way to scroll horizontally)
+      const isHorizontalScroll = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey
+      
+      // Only handle horizontal scrolling - allow vertical scrolling to pass through
+      if (isHorizontalScroll) {
         // Check if container can scroll horizontally
         const canScrollHorizontally = container.scrollWidth > container.clientWidth
         if (canScrollHorizontally) {
           e.preventDefault()
-          const scrollAmount = e.deltaY * 2 // Adjust scroll sensitivity
+          e.stopPropagation()
+          // Use deltaX if available (native horizontal scroll), otherwise use deltaY with shift
+          const scrollAmount = e.deltaX !== 0 ? e.deltaX * 2 : e.deltaY * 2
           container.scrollLeft += scrollAmount
         }
       }
+      // If vertical scroll, don't prevent default - allow page to scroll naturally
     }
 
     // Add event listener with { passive: false } to allow preventDefault
@@ -311,7 +321,7 @@ export const DessertsHorizontal = forwardRef<HTMLElement, DessertsHorizontalProp
                 willChange: 'scroll-position',
                 transform: 'translateZ(0)',
                 backfaceVisibility: 'hidden',
-                touchAction: 'pan-x'
+                touchAction: 'pan-x pan-y' // Allow both horizontal and vertical panning
               }}
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}

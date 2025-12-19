@@ -1425,8 +1425,8 @@
     -webkit-backface-visibility: hidden;
     /* Smooth scrolling behavior */
     scroll-behavior: smooth;
-    /* Optimize touch interactions */
-    touch-action: pan-x;
+    /* Optimize touch interactions - allow both horizontal and vertical panning */
+    touch-action: pan-x pan-y;
     /* Prevent flickering */
     -webkit-perspective: 1000px;
     perspective: 1000px;
@@ -1444,7 +1444,7 @@
     -webkit-transform: translateZ(0) !important;
     backface-visibility: hidden !important;
     -webkit-backface-visibility: hidden !important;
-    touch-action: pan-x !important;
+    touch-action: pan-x pan-y !important;
   }
 
   /* iOS-specific optimization for desserts horizontal scroll container */
@@ -1456,7 +1456,7 @@
     -webkit-transform: translateZ(0) !important;
     backface-visibility: hidden !important;
     -webkit-backface-visibility: hidden !important;
-    touch-action: pan-x !important;
+    touch-action: pan-x pan-y !important;
   }
 }
 

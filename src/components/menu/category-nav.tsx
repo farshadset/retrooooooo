@@ -58,10 +58,14 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
   const { currentTheme } = useTheme()
   const navRef = useRef<HTMLDivElement>(null)
   const navElementRef = useRef<HTMLElement>(null)
-  const [isDragging, setIsDragging] = useState(false)
-  const [startX, setStartX] = useState(0)
-  const [scrollLeft, setScrollLeft] = useState(0)
   const [isScrolled, setIsScrolled] = useState(false)
+  
+  // Use refs for drag state to avoid re-renders (causes choppy scrolling)
+  const isDraggingRef = useRef(false)
+  const startXRef = useRef(0)
+  const startYRef = useRef(0)
+  const scrollLeftRef = useRef(0)
+  const isHorizontalDragRef = useRef(false)
   
   // Touch interaction states for mobile
   const [touchedButton, setTouchedButton] = useState<string | null>(null)
@@ -396,49 +400,133 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
     }
   }, [onCategoryChange, performSmoothScroll, onDisableScrollSpy])
 
-  // Mouse drag-to-scroll functionality
+  // Mouse drag-to-scroll functionality with direction detection
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!navRef.current) return
     
-    setIsDragging(true)
-    setStartX(e.pageX - navRef.current.offsetLeft)
-    setScrollLeft(navRef.current.scrollLeft)
+    isDraggingRef.current = true
+    startXRef.current = e.pageX
+    startYRef.current = e.pageY
+    scrollLeftRef.current = navRef.current.scrollLeft
+    isHorizontalDragRef.current = false
     navRef.current.style.cursor = 'grabbing'
   }, [])
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isDragging || !navRef.current) return
+    if (!isDraggingRef.current || !navRef.current) return
     
-    e.preventDefault()
-    const x = e.pageX - navRef.current.offsetLeft
-    const walk = (x - startX) * 2
-    navRef.current.scrollLeft = scrollLeft - walk
-  }, [isDragging, startX, scrollLeft])
+    const deltaX = Math.abs(e.pageX - startXRef.current)
+    const deltaY = Math.abs(e.pageY - startYRef.current)
+    
+    // Determine drag direction on first significant movement
+    if (!isHorizontalDragRef.current && deltaX < 5 && deltaY < 5) {
+      return // Wait for more movement to determine direction
+    }
+    
+    // If horizontal movement is greater, treat as horizontal drag
+    if (!isHorizontalDragRef.current && deltaX > deltaY) {
+      isHorizontalDragRef.current = true
+    }
+    
+    // Only prevent default and scroll if it's a horizontal drag
+    if (isHorizontalDragRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      
+      // Direct scroll update - 1:1 ratio for natural feel
+      const walk = e.pageX - startXRef.current
+      navRef.current.scrollLeft = scrollLeftRef.current - walk
+    }
+    // If vertical drag, allow default page scroll behavior
+  }, [])
 
   const handleMouseUp = useCallback(() => {
-    setIsDragging(false)
+    isDraggingRef.current = false
+    isHorizontalDragRef.current = false
     if (navRef.current) {
       navRef.current.style.cursor = 'grab'
     }
   }, [])
 
-  // Handle wheel events for horizontal scrolling
+  // Handle wheel events for horizontal scrolling with direction detection
   const handleWheel = useCallback((e: React.WheelEvent) => {
-    if (navRef.current) {
-      e.preventDefault()
-      const scrollAmount = e.deltaY * 2 // Adjust scroll sensitivity
-      navRef.current.scrollLeft += scrollAmount
+    if (!navRef.current) return
+    
+    // Detect scroll direction: check if horizontal scroll (deltaX) is greater than vertical (deltaY)
+    // Also check if shift key is pressed (common way to scroll horizontally)
+    const isHorizontalScroll = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey
+    
+    // Only handle horizontal scrolling - allow vertical scrolling to pass through
+    if (isHorizontalScroll) {
+      // Check if container can scroll horizontally
+      const canScrollHorizontally = navRef.current.scrollWidth > navRef.current.clientWidth
+      if (canScrollHorizontally) {
+        e.preventDefault()
+        e.stopPropagation()
+        // Use deltaX if available (native horizontal scroll), otherwise use deltaY with shift
+        const scrollAmount = e.deltaX !== 0 ? e.deltaX * 2 : e.deltaY * 2
+        navRef.current.scrollLeft += scrollAmount
+      }
     }
+    // If vertical scroll, don't prevent default - allow page to scroll naturally
   }, [])
 
   const handleMouseLeave = useCallback(() => {
-    setIsDragging(false)
+    isDraggingRef.current = false
+    isHorizontalDragRef.current = false
     if (navRef.current) {
       navRef.current.style.cursor = 'grab'
     }
   }, [])
 
-  // Touch event handlers for mobile interaction
+  // Touch event handlers for container drag scrolling with direction detection
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (!navRef.current) return
+    
+    // Check if touch started on a button - if so, let button handle it
+    const target = e.target as HTMLElement
+    if (target.closest('button')) {
+      return
+    }
+    
+    isDraggingRef.current = true
+    startXRef.current = e.touches[0].pageX
+    startYRef.current = e.touches[0].pageY
+    scrollLeftRef.current = navRef.current.scrollLeft
+    isHorizontalDragRef.current = false
+  }, [])
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!isDraggingRef.current || !navRef.current) return
+    
+    const deltaX = Math.abs(e.touches[0].pageX - startXRef.current)
+    const deltaY = Math.abs(e.touches[0].pageY - startYRef.current)
+    
+    // Determine drag direction on first significant movement
+    if (!isHorizontalDragRef.current && deltaX < 5 && deltaY < 5) {
+      return // Wait for more movement to determine direction
+    }
+    
+    // If horizontal movement is greater, treat as horizontal drag
+    if (!isHorizontalDragRef.current && deltaX > deltaY) {
+      isHorizontalDragRef.current = true
+    }
+    
+    // Only scroll if it's a horizontal drag
+    if (isHorizontalDragRef.current) {
+      // Direct scroll update - 1:1 ratio for natural feel
+      const walk = e.touches[0].pageX - startXRef.current
+      navRef.current.scrollLeft = scrollLeftRef.current - walk
+    }
+    // If vertical drag, allow default page scroll behavior
+  }, [])
+
+  const handleTouchEnd = useCallback(() => {
+    isDraggingRef.current = false
+    isHorizontalDragRef.current = false
+  }, [])
+
+  // Touch event handlers for button interaction
   const handleButtonTouchStart = useCallback((categoryId: string) => {
     setTouchedButton(categoryId)
     setTouchStartTime(Date.now())
@@ -547,6 +635,9 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
           onWheel={handleWheel}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
           style={{ 
             scrollbarWidth: 'none', 
             msOverflowStyle: 'none',
@@ -554,7 +645,7 @@ export default function CategoryNav({ categories, selectedCategory, onCategoryCh
             willChange: 'scroll-position',
             transform: 'translateZ(0)',
             backfaceVisibility: 'hidden',
-            touchAction: 'pan-x'
+            touchAction: 'pan-x pan-y' // Allow both horizontal and vertical panning
           }}
         >
           {categories.map((category) => {
